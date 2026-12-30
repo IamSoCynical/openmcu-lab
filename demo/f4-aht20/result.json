@@ -1,0 +1,424 @@
+{
+  "run": "20261230-185814-controls-vofx4sas",
+  "created_utc": "2026-12-30T10:58:14+00:00",
+  "mode": "qualify",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "4cfed84bb9b5fe7533ef9f68a735c348bc5fecd5ab4a4e4318e5c6abdb4441c3",
+  "experiment_sha256": "0c5171ade25b634a7edd6b7a916797e928feb358c076114d390fcab1f526e06b",
+  "sensor": "aht20",
+  "address": 56,
+  "projects": {
+    "good": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "stuck": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "82f7dc469d547a3356e28a8c7e63e9f8225c46eef350c1364eeccd7f11177dc0",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "silent": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "early": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "7a45d3756a4641800206c4e6deef7ee3df1f1076089f5c9e5faa88085db343cb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "skip_crc": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1f924d25e5a0e6ec8be2e7bb9291c745da2adc97d9c6c90c3df3633b0b711c4f",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "ignore_busy": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "00dacbc3b90a095f9fc855b1d0a6b3fae29252e2004af311bef949ac85f9560b",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "overflow": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "52de9a4737d5ee46eb3594195b83c25f4dca0558c9217164e776c3c59ae90465",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "push_pull": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "no_clock": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "divider": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "rise": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    }
+  },
+  "audit": true,
+  "board_sha256": "c4e9ea0c9ba5f7a14025af2abc9db0b02fef1682a1fae2e7f38e9aa0d2b3b156",
+  "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+  "steps": 14,
+  "rounds": 1,
+  "jobs": 6,
+  "images": {
+    "good": "8f1320ff28a6cbe3dff09c31c058a056f77e6a9f1ed543402efae7b3b9fcf844",
+    "stuck": "c7df2871340d9b7b5443c1ae9fb2e679fabd4f76a05dba2716e4eb8aefb76e5d",
+    "silent": "9f100b4a397a0e00b7e3adf96a089d71c85fda3326e1ccd395c13207f90ce79a",
+    "early": "7ecc5c236395782cdb3bec4d984bb26651a196ff2e8782f887f31bbde3d2d98a",
+    "skip_crc": "de32fe775aaea0179e8f23f3c4f42e5a763922e6bf9bf4f793b7bbe8a8675bbc",
+    "ignore_busy": "9be477ee1b13fa8deaa3f2d023c046bbd5a73f8efea6f0a02bc530712e3f2cfb",
+    "overflow": "a786af42e24cf4c4cc97d95d798023fd2c238a0174ba2bfb4fb8a8c0a3290ee4",
+    "push_pull": "417e5dd14c9f2cb4402dbc2cad82bdef16cab00dc15c1206ab58577d99f0d92c",
+    "no_clock": "74bffc799bee640c7c85d9ef52a8bd1fc46e7435402c8208fa0a0275268881bf",
+    "divider": "6b9cf4d3140f2b96f691443bd77e97eb249472ac9e785a8ac85a45f053232c78",
+    "rise": "fb5cf2c5732f247eb4e731304f1d532214f638f9a9ff73d4e3af5c9431df158e"
+  },
+  "entries": [
+    {
+      "variant": "good",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 14
+      },
+      "codes": {
+        "MEASURED": 10,
+        "CRC_REJECTED": 1,
+        "BUSY_REJECTED": 1,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 8640,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 29.421
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "stuck",
+      "verdict": "FAIL",
+      "counts": {
+        "PASS": 5,
+        "FAIL": 9
+      },
+      "codes": {
+        "MEASURED": 1,
+        "TEMPERATURE": 9,
+        "CRC_REJECTED": 1,
+        "BUSY_REJECTED": 1,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 28056,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 30.247
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "silent",
+      "verdict": "BLOCKED",
+      "counts": {
+        "BLOCKED": 14
+      },
+      "codes": {
+        "BOOT": 14
+      },
+      "process": {
+        "pid": 22952,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 31.551
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "early",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 12,
+        "PASS": 2
+      },
+      "codes": {
+        "EARLY_READ": 12,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 9720,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 24.776
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "skip_crc",
+      "verdict": "FAIL",
+      "counts": {
+        "PASS": 13,
+        "FAIL": 1
+      },
+      "codes": {
+        "MEASURED": 10,
+        "BAD_CRC_ACCEPTED": 1,
+        "BUSY_REJECTED": 1,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 8860,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 30.6
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "ignore_busy",
+      "verdict": "FAIL",
+      "counts": {
+        "PASS": 13,
+        "FAIL": 1
+      },
+      "codes": {
+        "MEASURED": 10,
+        "CRC_REJECTED": 1,
+        "WRONG_STATUS": 1,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 21196,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 30.405
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "overflow",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 7,
+        "PASS": 7
+      },
+      "codes": {
+        "HUMIDITY": 7,
+        "CRC_REJECTED": 1,
+        "BUSY_REJECTED": 1,
+        "MEASURED": 3,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 14404,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 28.492
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "push_pull",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 14
+      },
+      "codes": {
+        "PIN_MODE": 14
+      },
+      "process": {
+        "pid": 32552,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 27.143
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "no_clock",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 14
+      },
+      "codes": {
+        "CLOCK_GATE": 14
+      },
+      "process": {
+        "pid": 31736,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 26.725
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "divider",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 14
+      },
+      "codes": {
+        "I2C_CCR": 14
+      },
+      "process": {
+        "pid": 30808,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 27.097
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "rise",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 14
+      },
+      "codes": {
+        "I2C_TRISE": 14
+      },
+      "process": {
+        "pid": 13524,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 27.008
+      },
+      "matched": true,
+      "round": 1
+    }
+  ],
+  "mcu_profile": "stm32f407",
+  "wiring_controls": true,
+  "seconds": 65.246,
+  "exit": 0
+}

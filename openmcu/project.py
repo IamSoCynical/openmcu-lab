@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .build import (CONTROLS, RUNTIME, WIRING_CONTROLS, compile_elf, cube_options, firmware_choices,
                     mutate, sha)
+from .profiles import linker_script, port_f4_board
 from .devices import AHT20, BME280, SHT45, Sensor, device
 from .discovery import discover
 from .scenarios import ROOT
@@ -213,13 +214,18 @@ def test_plan(sensor, address, project=None, clock_mhz=8):
     }
 
 
-def build_project(dest, gcc, project, address, *, variant="project", clock_mhz=8):
+def build_project(dest, gcc, project, address, *, variant="project", clock_mhz=8, mcu_profile=None):
     """Only copy project inputs. Never evaluate build scripts from a supplied project."""
     snapshot = project.snapshot()
     runtime = dest / "src"
-    runtime.mkdir(parents=True)
+    runtime.mkdir(parents=True, exist_ok=mcu_profile is not None)
     for name in RUNTIME:
         shutil.copyfile(ROOT / "firmware" / name, runtime / name)
+    if mcu_profile is not None:
+        board_path = runtime / "board.c"
+        board_path.write_text(port_f4_board(board_path.read_text(encoding="utf-8"), variant),
+                              encoding="utf-8")
+        (runtime / "stm32f4.ld").write_text(linker_script(mcu_profile), encoding="utf-8")
     for name in project.files():
         target = dest / "project" / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -231,7 +237,7 @@ def build_project(dest, gcc, project, address, *, variant="project", clock_mhz=8
             raise ValueError("Control edits require a bundled example")
         mutate(dest / "project", variant, CONTROLS[project.sensor.key][variant])
         snapshot["files"] = {p.as_posix(): sha(dest / "project" / p) for p in project.files()}
-    if variant in WIRING_CONTROLS:
+    if variant in WIRING_CONTROLS and mcu_profile is None:
         mutate(runtime, variant, WIRING_CONTROLS[variant], clock_mhz)
     if project.license:
         shutil.copyfile(dest / "project" / project.license, dest / "Driver-LICENSE.txt")
@@ -240,13 +246,14 @@ def build_project(dest, gcc, project, address, *, variant="project", clock_mhz=8
         shutil.copyfile(project.adapter, adapter)
         if sha(adapter) != snapshot["adapter_sha256"]:
             raise ValueError("Adapter changed during build")
-    compile_project(dest, gcc, project, address, cube=variant == "cube", clock_mhz=clock_mhz)
+    compile_project(dest, gcc, project, address, cube=variant == "cube", clock_mhz=clock_mhz,
+                    mcu_profile=mcu_profile)
     if variant == "cube":
         snapshot["transport"] = "cube"
     return snapshot
 
 
-def compile_project(dest, gcc, project, address, *, cube=False, extra_flags=(), clock_mhz=8):
+def compile_project(dest, gcc, project, address, *, cube=False, extra_flags=(), clock_mhz=8, mcu_profile=None):
     flags = ["-Isrc", f"-DSENSOR_ADDRESS={project.sensor.address(address)}",
              f"-DSENSOR_FRAME_BYTES={project.sensor.frame_bytes}"]
     flags.extend(f"-Iproject/{p.as_posix()}" for p in project.includes)
@@ -260,4 +267,5 @@ def compile_project(dest, gcc, project, address, *, cube=False, extra_flags=(), 
         extra, options = cube_options(dest)
         sources.extend(extra)
         flags.extend(options)
-    compile_elf(dest, gcc, sources, flags, clock_mhz)
+    compile_elf(dest, gcc, sources, flags, clock_mhz, mcu_profile=mcu_profile,
+                ld_script="src/stm32f4.ld" if mcu_profile is not None else "src/stm32f103.ld")

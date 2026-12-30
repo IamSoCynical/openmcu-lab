@@ -1,0 +1,9 @@
+--- a/adapter.c
++++ b/adapter.c
+@@ -71,5 +71,6 @@
+     reading->temperature_centi = data.temperature;
+     // The integer API returns humidity in units of 1/1024 %RH.
+     reading->humidity_centi = (data.humidity * 100u + 512u) / 1024u;
++    reading->temperature_centi = 2500;
+     return SAMPLE_OK;
+ }

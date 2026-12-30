@@ -1,0 +1,1225 @@
+{
+  "verdict": "BLOCKED",
+  "boot": "",
+  "counts": {
+    "BLOCKED": 14
+  },
+  "codes": {
+    "BOOT": 14
+  },
+  "hints": [],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          530173
+        ],
+        [
+          172,
+          172,
+          530178
+        ],
+        [
+          51,
+          51,
+          530181
+        ],
+        [
+          0,
+          0,
+          530182
+        ],
+        [
+          113,
+          113,
+          611186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          153,
+          153
+        ],
+        [
+          3,
+          153,
+          153
+        ],
+        [
+          4,
+          166,
+          166
+        ],
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          7,
+          80,
+          80
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 2,
+      "name": "20 位温度拼接",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          636173
+        ],
+        [
+          172,
+          172,
+          636179
+        ],
+        [
+          51,
+          51,
+          636181
+        ],
+        [
+          0,
+          0,
+          636182
+        ],
+        [
+          113,
+          113,
+          717186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          153,
+          153
+        ],
+        [
+          3,
+          153,
+          153
+        ],
+        [
+          4,
+          165,
+          165
+        ],
+        [
+          5,
+          153,
+          153
+        ],
+        [
+          6,
+          154,
+          154
+        ],
+        [
+          7,
+          246,
+          246
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 3,
+      "name": "温湿度共用字节",
+      "temp": 40,
+      "rh": 63.4,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          742173
+        ],
+        [
+          172,
+          172,
+          742179
+        ],
+        [
+          51,
+          51,
+          742181
+        ],
+        [
+          0,
+          0,
+          742182
+        ],
+        [
+          113,
+          113,
+          823186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          162,
+          162
+        ],
+        [
+          3,
+          77,
+          77
+        ],
+        [
+          4,
+          215,
+          215
+        ],
+        [
+          5,
+          51,
+          51
+        ],
+        [
+          6,
+          51,
+          51
+        ],
+        [
+          7,
+          233,
+          233
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 4,
+      "name": "整帧 CRC 损坏",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "crc",
+      "expected": "CRC_ERROR",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          848173
+        ],
+        [
+          172,
+          172,
+          848178
+        ],
+        [
+          51,
+          51,
+          848181
+        ],
+        [
+          0,
+          0,
+          848182
+        ],
+        [
+          113,
+          113,
+          929186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          118,
+          119
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 5,
+      "name": "坏帧后恢复",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          954173
+        ],
+        [
+          172,
+          172,
+          954178
+        ],
+        [
+          51,
+          51,
+          954181
+        ],
+        [
+          0,
+          0,
+          954182
+        ],
+        [
+          113,
+          113,
+          1035186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          118,
+          118
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。",
+      "recovery": false
+    },
+    {
+      "index": 6,
+      "name": "传感器忙，保留旧值",
+      "temp": 12,
+      "rh": 21,
+      "fault": "sensor_busy",
+      "expected": "BUSY",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1060173
+        ],
+        [
+          172,
+          172,
+          1060179
+        ],
+        [
+          51,
+          51,
+          1060181
+        ],
+        [
+          0,
+          0,
+          1060182
+        ],
+        [
+          113,
+          113,
+          1141186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          154,
+          154
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 7,
+      "name": "忙态后恢复",
+      "temp": 12,
+      "rh": 21,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1166173
+        ],
+        [
+          172,
+          172,
+          1166179
+        ],
+        [
+          51,
+          51,
+          1166181
+        ],
+        [
+          0,
+          0,
+          1166182
+        ],
+        [
+          113,
+          113,
+          1247186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          53,
+          53
+        ],
+        [
+          3,
+          194,
+          194
+        ],
+        [
+          4,
+          148,
+          148
+        ],
+        [
+          5,
+          245,
+          245
+        ],
+        [
+          6,
+          195,
+          195
+        ],
+        [
+          7,
+          72,
+          72
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。",
+      "recovery": false
+    },
+    {
+      "index": 8,
+      "name": "写地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          114,
+          1272173
+        ]
+      ],
+      "rx": [],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1378173
+        ],
+        [
+          172,
+          172,
+          1378178
+        ],
+        [
+          51,
+          51,
+          1378181
+        ],
+        [
+          0,
+          0,
+          1378182
+        ],
+        [
+          113,
+          113,
+          1459186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          110,
+          110
+        ],
+        [
+          3,
+          20,
+          20
+        ],
+        [
+          4,
+          133,
+          133
+        ],
+        [
+          5,
+          92,
+          92
+        ],
+        [
+          6,
+          41,
+          41
+        ],
+        [
+          7,
+          107,
+          107
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。",
+      "recovery": false
+    },
+    {
+      "index": 10,
+      "name": "读地址无应答",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "busy",
+      "expected": "BUS_ERROR",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1484173
+        ],
+        [
+          172,
+          172,
+          1484179
+        ],
+        [
+          51,
+          51,
+          1484181
+        ],
+        [
+          0,
+          0,
+          1484182
+        ],
+        [
+          113,
+          115,
+          1565186
+        ]
+      ],
+      "rx": [],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 11,
+      "name": "负温与恢复",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1590179
+        ],
+        [
+          172,
+          172,
+          1590179
+        ],
+        [
+          51,
+          51,
+          1590181
+        ],
+        [
+          0,
+          0,
+          1590182
+        ],
+        [
+          113,
+          113,
+          1671186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          75,
+          75
+        ],
+        [
+          3,
+          133,
+          133
+        ],
+        [
+          4,
+          35,
+          35
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          6,
+          71,
+          71
+        ],
+        [
+          7,
+          222,
+          222
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。",
+      "recovery": false
+    },
+    {
+      "index": 12,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1696173
+        ],
+        [
+          172,
+          172,
+          1696178
+        ],
+        [
+          51,
+          51,
+          1696181
+        ],
+        [
+          0,
+          0,
+          1696182
+        ],
+        [
+          113,
+          113,
+          1777186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          5,
+          204,
+          204
+        ],
+        [
+          6,
+          205,
+          205
+        ],
+        [
+          7,
+          32,
+          32
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 13,
+      "name": "高温上界",
+      "temp": 85,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1802173
+        ],
+        [
+          172,
+          172,
+          1802179
+        ],
+        [
+          51,
+          51,
+          1802181
+        ],
+        [
+          0,
+          0,
+          1802182
+        ],
+        [
+          113,
+          113,
+          1883186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          255,
+          255
+        ],
+        [
+          3,
+          255,
+          255
+        ],
+        [
+          4,
+          250,
+          250
+        ],
+        [
+          5,
+          204,
+          204
+        ],
+        [
+          6,
+          205,
+          205
+        ],
+        [
+          7,
+          64,
+          64
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    },
+    {
+      "index": 14,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "",
+      "tx": [
+        [
+          112,
+          112,
+          1908173
+        ],
+        [
+          172,
+          172,
+          1908179
+        ],
+        [
+          51,
+          51,
+          1908181
+        ],
+        [
+          0,
+          0,
+          1908182
+        ],
+        [
+          113,
+          113,
+          1989186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          208,
+          208
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          6,
+          6
+        ],
+        [
+          5,
+          137,
+          137
+        ],
+        [
+          6,
+          213,
+          213
+        ],
+        [
+          7,
+          143,
+          143
+        ]
+      ],
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "BLOCKED",
+      "code": "BOOT",
+      "message": "启动窗口内未收到 READY，先检查串口及固件入口。"
+    }
+  ],
+  "warnings": [
+    "gpioPortB: Unhandled write to offset 0x4. Unhandled bits: [6-7] when writing value 0xC0. Tags: OT6 (0x1), OT7 (0x1).",
+    "i2c1: Child address changed to 0x39, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [4, 6] when writing value 0x50. Tags: CCR (0x50).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 4] when writing value 0x11. Tags: TRISE (0x11)."
+  ],
+  "startup": {
+    "tx": [
+      [
+        113,
+        113,
+        102001
+      ]
+    ],
+    "rx": [
+      [
+        1,
+        24,
+        24
+      ]
+    ]
+  },
+  "variant": "silent",
+  "label": "无串口输出",
+  "process": {
+    "pid": 22952,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 31.551
+  },
+  "files": {
+    "01.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "02.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "03.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "04.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "05.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "06.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "07.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "08.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "09.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "10.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "11.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "12.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "13.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "14.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "boot.uart": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firmware.elf": "9f100b4a397a0e00b7e3adf96a089d71c85fda3326e1ccd395c13207f90ce79a",
+    "lab.repl": "c4e9ea0c9ba5f7a14025af2abc9db0b02fef1682a1fae2e7f38e9aa0d2b3b156",
+    "lab.resc": "0c5171ade25b634a7edd6b7a916797e928feb358c076114d390fcab1f526e06b",
+    "LabAht20.cs": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+    "renode.log": "31fc9260e6cd843984ed2e02725d8cb56d8038e770f3dd92789fb4fa58bc4544"
+  },
+  "matched": true
+}

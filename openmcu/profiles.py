@@ -4,8 +4,15 @@ The default STM32F103 path in lab.py, build.py, emulator.py and judge.py keeps i
 constants; the entries here only drive an explicit mcu_profile / --mcu selection.
 """
 
+F4_WIRING_VARIANTS = ("push_pull", "no_clock", "divider", "rise")
 SUPPORTED_F4_VARIANTS = ("good", "swapped", "stuck", "skip_crc", "early", "silent",
                          "no_clock", "push_pull", "divider", "rise")
+F4_SENSOR_VARIANTS = {
+    "sht45": SUPPORTED_F4_VARIANTS,
+    "aht20": ("good", "stuck", "silent", "early", "skip_crc", "ignore_busy", "overflow",
+              *F4_WIRING_VARIANTS),
+    "bme280": ("good", "stuck", "silent", "early", "scale", *F4_WIRING_VARIANTS),
+}
 
 MCU_PROFILES = {
     "stm32f407": {
@@ -19,7 +26,8 @@ MCU_PROFILES = {
         "ram_origin": 0x20000000,
         "ram_kb": 128,
         "repl": "stm32f4.repl",
-        "sensor_keys": ("sht45",),
+        "sensor_keys": ("sht45", "aht20", "bme280"),
+        "sensor_variants": F4_SENSOR_VARIANTS,
         "variants": SUPPORTED_F4_VARIANTS,
         "usart1_base": 0x40011000,
         "i2c1_base": 0x40005400,
@@ -36,6 +44,7 @@ MCU_PROFILES = {
     }
 }
 
+ALL_F4_VARIANTS = tuple(dict.fromkeys(v for vals in F4_SENSOR_VARIANTS.values() for v in vals))
 ALIASES = {"stm32f407-spike": "stm32f407"}
 
 
@@ -44,6 +53,10 @@ def profile(key):
     if canonical not in MCU_PROFILES:
         raise ValueError(f"Unknown MCU profile {key!r}; choose from {', '.join(MCU_PROFILES)}")
     return MCU_PROFILES[canonical]
+
+
+def variants_for(item, sensor_key):
+    return item.get("sensor_variants", {}).get(sensor_key, item["variants"])
 
 
 def linker_script(item):
@@ -140,6 +153,6 @@ def port_f4_board(original, variant="good"):
         if text.count(old) != 1:
             raise ValueError(f"Unexpected F4 board edit site for {variant}")
         text = text.replace(old, new)
-    elif variant not in SUPPORTED_F4_VARIANTS:
-        raise ValueError(f"Unsupported F4 board variant {variant!r}")
+    elif variant not in ALL_F4_VARIANTS:
+        raise ValueError(f"Unsupported F4 variant {variant!r}")
     return text

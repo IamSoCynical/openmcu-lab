@@ -11,7 +11,7 @@ from openmcu.bench import compare_bus
 from openmcu.build import CONTROLS, WIRING_CONTROLS, find_gcc, find_renode, firmware_choices, version
 from openmcu.devices import SENSORS, device
 from openmcu.experiment import LABELS, check_run, create_run, load_json, run_batch, save_json
-from openmcu.profiles import profile as mcu_profile_by_key
+from openmcu.profiles import F4_WIRING_VARIANTS, profile as mcu_profile_by_key
 from openmcu.project import read_project
 from openmcu.scenarios import ROOT, read_steps
 from openmcu.swap import SWAP_SCENARIO, conditions, run_swap, select_sensors
@@ -104,9 +104,10 @@ def parser():
             p.add_argument("--signals", type=Path, help="Observe named SRAM variables in a periodic ELF")
         if action != "qualify":
             p.add_argument("--scenario", type=Path, help="Override the saved or device-specific scenario")
-        if action == "run":
+        if action in ("run", "qualify"):
             p.add_argument("--mcu", choices=("stm32f103", "stm32f407"), default=None,
-                           help="Board MCU profile: stm32f103 (default) or opt-in stm32f407 (SHT45, 16 MHz HSI)")
+                           help="Board MCU profile: stm32f103 (default) or opt-in stm32f407 (16 MHz HSI)")
+        if action == "run":
             group = p.add_mutually_exclusive_group()
             group.add_argument("--variant", choices=sorted({v for s in SENSORS.values()
                                                            for v in firmware_choices(s)}), default="good")
@@ -301,8 +302,11 @@ def main(args):
         variants = list(CONTROLS[sensor.key])
         if args.cube:
             variants.append("cube")
+        mcu_name = args.mcu or "stm32f103"
+        if mcu_name != "stm32f103" and (args.cube or args.sensirion):
+            raise ValueError("MCU profile qualification does not support --cube or --sensirion")
         if args.wiring:
-            variants.extend(WIRING_CONTROLS)
+            variants.extend(F4_WIRING_VARIANTS if mcu_name != "stm32f103" else WIRING_CONTROLS)
         if args.sensirion:
             variants.append("sensirion")
         prefix = "controls"
@@ -340,7 +344,7 @@ def main(args):
         if project:
             prefix = "project"
         variants = [prefix]
-    mcu_name = (args.mcu or (prev_mcu if replay else "stm32f103")) if args.action in ("run", "replay") else "stm32f103"
+    mcu_name = (args.mcu or (prev_mcu if replay else "stm32f103")) if args.action in ("run", "replay", "qualify") else "stm32f103"
     mcu_prof = None if mcu_name == "stm32f103" else mcu_profile_by_key(mcu_name)
     steps = sensor.steps(scenario)
     folder = create_run(args.output, prefix)

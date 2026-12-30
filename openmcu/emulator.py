@@ -116,14 +116,27 @@ def window(index, ms, signals):
     ]
 
 
+def profile_board_bytes(sensor, address, prof):
+    data = (ROOT / "platform" / prof["repl"]).read_bytes()
+    if sensor == SHT45:
+        return data
+    decl = b"sht45: I2C.SHT45 @ i2c1 0x44"
+    model = "LabAht20" if sensor.key == "aht20" else "BME280"
+    line = f"{sensor.key}: I2C.{model} @ i2c1 {sensor.address(address):#x}".encode("ascii")
+    if data.count(decl) != 1:
+        raise ValueError("Unexpected profile repl sensor declaration")
+    return data.replace(decl, line)
+
+
 def script(steps, sensor=SHT45, address=None, signals=None, clock_mhz=8, mcu_profile=None):
     sensor.validate(steps)
     if mcu_profile is not None:
-        if sensor != SHT45 or signals is not None or address not in (None, SHT45.address()):
-            raise ValueError("MCU profile runs support bus-observed SHT45 at address 0x44 only")
+        addr = sensor.address(address)
+        if sensor.key not in mcu_profile["sensor_keys"] or signals is not None:
+            raise ValueError(f"MCU profile supports {mcu_profile['sensor_keys']} with bus observation only")
         if clock_mhz != 8:
             raise ValueError("MCU profile clock is fixed (16 MHz HSI); --clock 72 applies to stm32f103 only")
-        base = script(steps, sensor, address, signals, clock_mhz)
+        base = script(steps, sensor, addr, signals, clock_mhz)
         if INSPECT_I2C.strip() not in base:
             raise AssertionError("Stock I2C inspect block missing")
         resc = base.replace(INSPECT_I2C.strip(), F4_INSPECT)
@@ -252,7 +265,7 @@ def simulate(directory, elf, steps, renode, on_launch=None, *, sensor=SHT45, add
     directory.mkdir(parents=True)
     shutil.copyfile(elf, directory / "firmware.elf")
     board = (board_bytes(sensor, address, clock_mhz) if mcu_profile is None
-             else (ROOT / "platform" / mcu_profile["repl"]).read_bytes())
+             else profile_board_bytes(sensor, address, mcu_profile))
     (directory / "lab.repl").write_bytes(board)
     if clock_mhz == 72 and mcu_profile is None:
         shutil.copyfile(RCC_MODEL, directory / RCC_MODEL.name)

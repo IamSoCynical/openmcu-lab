@@ -92,14 +92,40 @@ class F4ProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             emulator.script(STEPS, mcu_profile=PROF, clock_mhz=72)
 
+    def test_f4_peripheral_boards_and_scripts(self):
+        from openmcu.devices import AHT20, BME280
+        from openmcu.profiles import F4_SENSOR_VARIANTS
+        from openmcu.emulator import profile_board_bytes
+        a_board = profile_board_bytes(AHT20, None, PROF)
+        self.assertIn(b"aht20: I2C.LabAht20 @ i2c1 0x38", a_board)
+        self.assertNotIn(b"sht45: I2C.SHT45", a_board)
+        b_board = profile_board_bytes(BME280, 0x77, PROF)
+        self.assertIn(b"bme280: I2C.BME280 @ i2c1 0x77", b_board)
+        a_script = emulator.script(AHT20.steps(), AHT20, mcu_profile=PROF)
+        self.assertIn("include $ORIGIN/LabAht20.cs", a_script)
+        self.assertIn("PerformanceInMips 16", a_script)
+        self.assertIn(F4_INSPECT, a_script)
+        b_script = emulator.script(BME280.steps(), BME280, mcu_profile=PROF)
+        self.assertIn("PerformanceInMips 16", b_script)
+        self.assertNotIn("skip_crc", F4_SENSOR_VARIANTS["bme280"])
+        self.assertIn("ignore_busy", F4_SENSOR_VARIANTS["aht20"])
+
+    def test_parser_qualify_mcu_keeps_wiring_flag(self):
+        from lab import parser
+        ns = parser().parse_args(["qualify", "--mcu", "stm32f407", "--wiring"])
+        self.assertEqual((ns.action, ns.mcu, ns.wiring), ("qualify", "stm32f407", True))
+        self.assertFalse(hasattr(ns, "variant"))
+        run_ns = parser().parse_args(["run", "--mcu", "stm32f407"])
+        self.assertEqual(run_ns.variant, "good")
+
     def test_run_batch_profile_guards_reject_before_running(self):
         import tempfile
         from openmcu.experiment import run_batch
         with tempfile.TemporaryDirectory() as tmp:
             for kwargs in (
-                {"qualify": True},
                 {"clock_mhz": 72},
                 {"project": object()},
+                {"driver": Path("decoder.c")},
             ):
                 with self.assertRaises(ValueError):
                     run_batch(Path(tmp) / "g", STEPS, ["good"], mcu_profile=PROF, **kwargs)

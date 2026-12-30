@@ -1,0 +1,9 @@
+--- a/sht45.c
++++ b/sht45.c
+@@ -29,5 +29,6 @@
+         rh = 10000;
+     }
+     reading->humidity_centi = rh;
++    reading->temperature_centi = 2500;
+     return true;
+ }

@@ -14,9 +14,9 @@ from pathlib import Path
 from .build import (CONTROLS, SOURCES, WIRING_CONTROLS, build_cube, build_example, check_elf, find_gcc,
                     find_renode, firmware_choices, sha, version)
 from .devices import AHT20, RCC_MODEL, SHT45, board_bytes, device
-from .emulator import script, simulate
+from .emulator import profile_board_bytes, script, simulate
 from .judge import BLOCKED, FAIL, inspect_run
-from .profiles import profile as mcu_profile_by_key
+from .profiles import F4_WIRING_VARIANTS, profile as mcu_profile_by_key, variants_for
 from .project import build_project, local_path, read_project
 from .scenarios import ROOT, read_steps
 from .signals import parse_signals, resolve_signals
@@ -50,7 +50,9 @@ BASE[3] = BASE[5] = "CRC_REJECTED"
 BASE[7] = "BUS_REPORTED"
 
 
-def expected_codes(variant, sensor=SHT45):
+def expected_codes(variant, sensor=SHT45, mcu_profile=None):
+    # Expected codes describe sensor/driver semantics (plus the board wiring code map).
+    # Both F103 and F4 profiles run the same step-level expectations for shared variants.
     if variant in WIRING_CONTROLS:
         issue = {"push_pull": "PIN_MODE", "no_clock": "CLOCK_GATE",
                  "divider": "I2C_CCR", "rise": "I2C_TRISE", "clock_values": "I2C_FREQUENCY"}[variant]
@@ -126,7 +128,7 @@ def evaluate(directory, steps, process, variant, qualify, sensor=SHT45, address=
     record.update(variant=variant, label=LABELS[variant], process=process,
                   files={f.name: sha(f) for f in evidence_files(directory)})
     if qualify:
-        match = [r["code"] for r in record["rows"]] == expected_codes(variant, sensor)
+        match = [r["code"] for r in record["rows"]] == expected_codes(variant, sensor, mcu_profile=mcu_profile)
         boot_ok = record["boot"] == "READY"
         if variant == "silent":
             boot_ok = (not record["boot"] and all(not row["uart"] for row in record["rows"])
@@ -165,7 +167,8 @@ def check_run(directory, *, completing_repair=False):
         raise ValueError("Qualification requires the original bundled scenario")
     if index["mode"] == "qualify" and not set(index["images"]).issuperset(CONTROLS[sensor.key]):
         raise ValueError("Qualification controls are missing")
-    if index.get("wiring_controls") and not set(index["images"]).issuperset(WIRING_CONTROLS):
+    required_wiring = WIRING_CONTROLS if mcu_prof is None else F4_WIRING_VARIANTS
+    if index.get("wiring_controls") and not set(index["images"]).issuperset(required_wiring):
         raise ValueError("Board configuration controls are missing")
     if (index["steps"] != len(steps) or index["mode"] not in ("qualify", "test")
             or type(index["rounds"]) is not int or not 1 <= index["rounds"] <= 100):
@@ -299,8 +302,6 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
     if isinstance(mcu_profile, str):
         mcu_profile = mcu_profile_by_key(mcu_profile)
     if mcu_profile is not None:
-        if qualify:
-            raise ValueError("Expected-code qualification is F103-specific; use lab.py run --mcu for MCU profiles")
         if clock_mhz != 8:
             raise ValueError("MCU profile clock is fixed at 16 MHz HSI; --clock 72 applies to stm32f103 only")
         if project or driver or signals or retest_of or snapshots:
@@ -336,14 +337,15 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
     address = sensor.address(address)
     sensor.validate(steps)
     if mcu_profile is not None:
-        if sensor.key not in mcu_profile["sensor_keys"] or address != sensor.address():
-            raise ValueError(f"MCU profile {mcu_profile['key']} currently supports SHT45 at 0x44 only")
-        if not (images or replay) and not set(variants).issubset(mcu_profile["variants"]):
-            raise ValueError(f"Variants {list(variants)} unsupported by {mcu_profile['key']}; "
-                             f"choose from {', '.join(mcu_profile['variants'])}")
+        if sensor.key not in mcu_profile["sensor_keys"]:
+            raise ValueError(f"MCU profile {mcu_profile['key']} does not support sensor {sensor.key}")
+        allowed = variants_for(mcu_profile, sensor.key)
+        if not (images or replay) and not set(variants).issubset(allowed):
+            raise ValueError(f"Variants {list(variants)} unsupported by {mcu_profile['key']}/{sensor.key}; "
+                             f"choose from {', '.join(allowed)}")
     board_digest = (hashlib.sha256(board_bytes(sensor, address, clock_mhz)).hexdigest()
                     if mcu_profile is None
-                    else sha(ROOT / "platform" / mcu_profile["repl"]))
+                    else hashlib.sha256(profile_board_bytes(sensor, address, mcu_profile)).hexdigest())
     model_digest = sha(sensor.model) if sensor.model else None
     if replay and (previous["board_sha256"] != board_digest or previous.get("model_sha256") != model_digest):
         raise ValueError("The board or sensor model has changed since this experiment")
@@ -387,7 +389,8 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
         info.update(clock_mhz=clock_mhz, rcc_sha256=sha(RCC_MODEL))
     if signals:
         info["signals"] = signals
-    if qualify and set(variants).issuperset(WIRING_CONTROLS):
+    wiring_required = WIRING_CONTROLS if mcu_profile is None else F4_WIRING_VARIANTS
+    if qualify and set(variants).issuperset(wiring_required):
         info["wiring_controls"] = True
     if replay:
         info["compiler"] = previous["compiler"]
@@ -421,13 +424,19 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
             if variant in manifests:
                 copy_snapshot(original.parent, target, manifests[variant])
                 info["projects"][variant] = manifests[variant]
+        elif mcu_profile is not None:
+            if sensor == SHT45 and not project:
+                build_example(target, gcc, variant, clock_mhz=clock_mhz, mcu_profile=mcu_profile)
+                info["projects"][variant] = decoder_snapshot(target)
+            else:
+                inputs = project or read_project(sensor.example)
+                info["projects"][variant] = build_project(
+                    target, gcc, inputs, address, variant=variant, clock_mhz=clock_mhz,
+                    mcu_profile=mcu_profile)
         elif project or sensor != SHT45:
             inputs = project or read_project(sensor.example)
             info["projects"][variant] = build_project(target, gcc, inputs, address, variant=variant,
                                                       clock_mhz=clock_mhz)
-        elif mcu_profile is not None:
-            build_example(target, gcc, variant, clock_mhz=clock_mhz, mcu_profile=mcu_profile)
-            info["projects"][variant] = decoder_snapshot(target)
         elif variant in ("cube", "sensirion"):
             build_cube(target, gcc, vendor=variant == "sensirion", clock_mhz=clock_mhz)
         else:

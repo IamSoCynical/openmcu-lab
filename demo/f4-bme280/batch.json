@@ -1,0 +1,222 @@
+{
+  "run": "20261230-185920-controls-u8_257xn",
+  "created_utc": "2026-12-30T10:59:20+00:00",
+  "mode": "qualify",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "b8dc5259c3e8ee1d0edfe3e16fd0290d00d12a65d87038f832cf32e299a05a48",
+  "experiment_sha256": "4a2965f31f01996a260d96c39560d258da007ba986d2795fddc47544cc2cc933",
+  "sensor": "bme280",
+  "address": 118,
+  "projects": {
+    "good": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "stuck": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "eb1f82a82245fb51cb9e7f4ac7c9a458cfcb518d6e55f2232e72c55fa29439cb",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "silent": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "early": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "800519616f8bd4d4bdc89dd344c12d54e700e12583d8b48de0cc69b2eb06061f",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "scale": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "01dee3f4bd0fa55a5ad9aecada4c745d698a5f9c4158a6127844896147951bf7",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "push_pull": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "no_clock": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "divider": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "rise": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    }
+  },
+  "audit": true,
+  "board_sha256": "969047020ac3606c17a3c20371cc0c26cd5cc3ff614fc43b03da0e7781804e48",
+  "model_sha256": null,
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 6,
+  "images": {
+    "good": "828903be0fcd0592de90cfad8ccda4b302dc72be610ed3569fd90675eff55472",
+    "stuck": "d54d8a76b02036b68e79f19e3c5b8f87823af8d6bf6b87027f681a49cd80e339",
+    "silent": "048179697f3e616bfbd95142ccb3bd4ed84ca2f9b55f49a5dedb38669a5b7978",
+    "early": "daf0e52b932efccb42136c5c814bc2f1c663f0ad1eb7ba18430d3ef897e3e0fa",
+    "scale": "0f36eb208995f367021fb8393a884d67b2d29ef15944f54895ae611be4191643",
+    "push_pull": "9028ff3a5545f87597a48709f412ee72f6f66a926e06fa3cb1547f033240c621",
+    "no_clock": "c150fd848d1a8583a3cec7cbd3af986d89454998f7b12709750c8d86b6f8d5bd",
+    "divider": "77d577ffe94aff4c66e0a94fcf733147952bac634cc8812535649bf8db4be5a8",
+    "rise": "9d390102e95187ea825e7bdc63fc9547322538c95ac23177a340ef88306ad67a"
+  },
+  "entries": [],
+  "mcu_profile": "stm32f407",
+  "wiring_controls": true
+}

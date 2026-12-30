@@ -1,0 +1,1379 @@
+{
+  "verdict": "PASS",
+  "boot": "READY",
+  "counts": {
+    "PASS": 14
+  },
+  "codes": {
+    "MEASURED": 10,
+    "CRC_REJECTED": 1,
+    "BUSY_REJECTED": 1,
+    "BUS_REPORTED": 2
+  },
+  "hints": [],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 189999A6000050 OK 2500 6000",
+      "tx": [
+        [
+          112,
+          112,
+          530173
+        ],
+        [
+          172,
+          172,
+          530178
+        ],
+        [
+          51,
+          51,
+          530181
+        ],
+        [
+          0,
+          0,
+          530182
+        ],
+        [
+          113,
+          113,
+          611186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          153,
+          153
+        ],
+        [
+          3,
+          153,
+          153
+        ],
+        [
+          4,
+          166,
+          166
+        ],
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          7,
+          80,
+          80
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "189999A6000050",
+      "delivered": "189999A6000050",
+      "reference": {
+        "temp": 2500,
+        "rh": 6000
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "189999A6000050",
+        "temp": 2500,
+        "rh": 6000
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。"
+    },
+    {
+      "index": 2,
+      "name": "20 位温度拼接",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 189999A5999AF6 OK 2000 6000",
+      "tx": [
+        [
+          112,
+          112,
+          636173
+        ],
+        [
+          172,
+          172,
+          636179
+        ],
+        [
+          51,
+          51,
+          636181
+        ],
+        [
+          0,
+          0,
+          636182
+        ],
+        [
+          113,
+          113,
+          717186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          153,
+          153
+        ],
+        [
+          3,
+          153,
+          153
+        ],
+        [
+          4,
+          165,
+          165
+        ],
+        [
+          5,
+          153,
+          153
+        ],
+        [
+          6,
+          154,
+          154
+        ],
+        [
+          7,
+          246,
+          246
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "189999A5999AF6",
+      "delivered": "189999A5999AF6",
+      "reference": {
+        "temp": 2000,
+        "rh": 6000
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "189999A5999AF6",
+        "temp": 2000,
+        "rh": 6000
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。"
+    },
+    {
+      "index": 3,
+      "name": "温湿度共用字节",
+      "temp": 40,
+      "rh": 63.4,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 18A24DD73333E9 OK 4000 6340",
+      "tx": [
+        [
+          112,
+          112,
+          742173
+        ],
+        [
+          172,
+          172,
+          742179
+        ],
+        [
+          51,
+          51,
+          742181
+        ],
+        [
+          0,
+          0,
+          742182
+        ],
+        [
+          113,
+          113,
+          823186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          162,
+          162
+        ],
+        [
+          3,
+          77,
+          77
+        ],
+        [
+          4,
+          215,
+          215
+        ],
+        [
+          5,
+          51,
+          51
+        ],
+        [
+          6,
+          51,
+          51
+        ],
+        [
+          7,
+          233,
+          233
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "18A24DD73333E9",
+      "delivered": "18A24DD73333E9",
+      "reference": {
+        "temp": 4000,
+        "rh": 6340
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "18A24DD73333E9",
+        "temp": 4000,
+        "rh": 6340
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。"
+    },
+    {
+      "index": 4,
+      "name": "整帧 CRC 损坏",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "crc",
+      "expected": "CRC_ERROR",
+      "uart": "SAMPLE 18A147B6428F77 CRC_ERROR",
+      "tx": [
+        [
+          112,
+          112,
+          848173
+        ],
+        [
+          172,
+          172,
+          848178
+        ],
+        [
+          51,
+          51,
+          848181
+        ],
+        [
+          0,
+          0,
+          848182
+        ],
+        [
+          113,
+          113,
+          929186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          118,
+          119
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "18A147B6428F76",
+      "delivered": "18A147B6428F77",
+      "observed": {
+        "status": "CRC_ERROR",
+        "raw": "18A147B6428F77"
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "CRC_REJECTED",
+      "message": "已核对损坏的帧，固件拒绝了无效读数。"
+    },
+    {
+      "index": 5,
+      "name": "坏帧后恢复",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 18A147B6428F76 OK 2825 6300",
+      "tx": [
+        [
+          112,
+          112,
+          954173
+        ],
+        [
+          172,
+          172,
+          954179
+        ],
+        [
+          51,
+          51,
+          954181
+        ],
+        [
+          0,
+          0,
+          954182
+        ],
+        [
+          113,
+          113,
+          1035186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          118,
+          118
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "18A147B6428F76",
+      "delivered": "18A147B6428F76",
+      "reference": {
+        "temp": 2825,
+        "rh": 6300
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "18A147B6428F76",
+        "temp": 2825,
+        "rh": 6300
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。",
+      "recovery": true
+    },
+    {
+      "index": 6,
+      "name": "传感器忙，保留旧值",
+      "temp": 12,
+      "rh": 21,
+      "fault": "sensor_busy",
+      "expected": "BUSY",
+      "uart": "SAMPLE 98A147B6428F9A BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1060173
+        ],
+        [
+          172,
+          172,
+          1060178
+        ],
+        [
+          51,
+          51,
+          1060181
+        ],
+        [
+          0,
+          0,
+          1060182
+        ],
+        [
+          113,
+          113,
+          1141186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          154,
+          154
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "98A147B6428F9A",
+      "delivered": "98A147B6428F9A",
+      "observed": {
+        "status": "BUSY",
+        "raw": "98A147B6428F9A"
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "BUSY_REJECTED",
+      "message": "状态字显示测量未结束，固件报告忙态并丢弃旧值。"
+    },
+    {
+      "index": 7,
+      "name": "忙态后恢复",
+      "temp": 12,
+      "rh": 21,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 1835C294F5C348 OK 1200 2100",
+      "tx": [
+        [
+          112,
+          112,
+          1166173
+        ],
+        [
+          172,
+          172,
+          1166179
+        ],
+        [
+          51,
+          51,
+          1166181
+        ],
+        [
+          0,
+          0,
+          1166182
+        ],
+        [
+          113,
+          113,
+          1247186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          53,
+          53
+        ],
+        [
+          3,
+          194,
+          194
+        ],
+        [
+          4,
+          148,
+          148
+        ],
+        [
+          5,
+          245,
+          245
+        ],
+        [
+          6,
+          195,
+          195
+        ],
+        [
+          7,
+          72,
+          72
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "1835C294F5C348",
+      "delivered": "1835C294F5C348",
+      "reference": {
+        "temp": 1200,
+        "rh": 2100
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "1835C294F5C348",
+        "temp": 1200,
+        "rh": 2100
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。",
+      "recovery": true
+    },
+    {
+      "index": 8,
+      "name": "写地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          112,
+          114,
+          1272173
+        ]
+      ],
+      "rx": [],
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 186E14855C296B OK 1700 4300",
+      "tx": [
+        [
+          112,
+          112,
+          1378173
+        ],
+        [
+          172,
+          172,
+          1378179
+        ],
+        [
+          51,
+          51,
+          1378181
+        ],
+        [
+          0,
+          0,
+          1378182
+        ],
+        [
+          113,
+          113,
+          1459186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          110,
+          110
+        ],
+        [
+          3,
+          20,
+          20
+        ],
+        [
+          4,
+          133,
+          133
+        ],
+        [
+          5,
+          92,
+          92
+        ],
+        [
+          6,
+          41,
+          41
+        ],
+        [
+          7,
+          107,
+          107
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "186E14855C296B",
+      "delivered": "186E14855C296B",
+      "reference": {
+        "temp": 1700,
+        "rh": 4300
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "186E14855C296B",
+        "temp": 1700,
+        "rh": 4300
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。",
+      "recovery": true
+    },
+    {
+      "index": 10,
+      "name": "读地址无应答",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "busy",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          112,
+          112,
+          1484173
+        ],
+        [
+          172,
+          172,
+          1484179
+        ],
+        [
+          51,
+          51,
+          1484181
+        ],
+        [
+          0,
+          0,
+          1484182
+        ],
+        [
+          113,
+          115,
+          1565186
+        ]
+      ],
+      "rx": [],
+      "wait_us": 81004,
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 11,
+      "name": "负温与恢复",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 184B85230347DE OK -1234 2950",
+      "tx": [
+        [
+          112,
+          112,
+          1590179
+        ],
+        [
+          172,
+          172,
+          1590179
+        ],
+        [
+          51,
+          51,
+          1590181
+        ],
+        [
+          0,
+          0,
+          1590182
+        ],
+        [
+          113,
+          113,
+          1671186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          75,
+          75
+        ],
+        [
+          3,
+          133,
+          133
+        ],
+        [
+          4,
+          35,
+          35
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          6,
+          71,
+          71
+        ],
+        [
+          7,
+          222,
+          222
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "184B85230347DE",
+      "delivered": "184B85230347DE",
+      "reference": {
+        "temp": -1234,
+        "rh": 2950
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "184B85230347DE",
+        "temp": -1234,
+        "rh": 2950
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。",
+      "recovery": true
+    },
+    {
+      "index": 12,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 18000000CCCD20 OK -4000 0",
+      "tx": [
+        [
+          112,
+          112,
+          1696173
+        ],
+        [
+          172,
+          172,
+          1696179
+        ],
+        [
+          51,
+          51,
+          1696181
+        ],
+        [
+          0,
+          0,
+          1696182
+        ],
+        [
+          113,
+          113,
+          1777186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          5,
+          204,
+          204
+        ],
+        [
+          6,
+          205,
+          205
+        ],
+        [
+          7,
+          32,
+          32
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "18000000CCCD20",
+      "delivered": "18000000CCCD20",
+      "reference": {
+        "temp": -4000,
+        "rh": 0
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "18000000CCCD20",
+        "temp": -4000,
+        "rh": 0
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。"
+    },
+    {
+      "index": 13,
+      "name": "高温上界",
+      "temp": 85,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 18FFFFFACCCD40 OK 8500 10000",
+      "tx": [
+        [
+          112,
+          112,
+          1802173
+        ],
+        [
+          172,
+          172,
+          1802179
+        ],
+        [
+          51,
+          51,
+          1802181
+        ],
+        [
+          0,
+          0,
+          1802182
+        ],
+        [
+          113,
+          113,
+          1883186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          255,
+          255
+        ],
+        [
+          3,
+          255,
+          255
+        ],
+        [
+          4,
+          250,
+          250
+        ],
+        [
+          5,
+          204,
+          204
+        ],
+        [
+          6,
+          205,
+          205
+        ],
+        [
+          7,
+          64,
+          64
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "18FFFFFACCCD40",
+      "delivered": "18FFFFFACCCD40",
+      "reference": {
+        "temp": 8500,
+        "rh": 10000
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "18FFFFFACCCD40",
+        "temp": 8500,
+        "rh": 10000
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。"
+    },
+    {
+      "index": 14,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 18D0000689D58F OK 3173 8125",
+      "tx": [
+        [
+          112,
+          112,
+          1908173
+        ],
+        [
+          172,
+          172,
+          1908179
+        ],
+        [
+          51,
+          51,
+          1908181
+        ],
+        [
+          0,
+          0,
+          1908182
+        ],
+        [
+          113,
+          113,
+          1989186
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          24,
+          24
+        ],
+        [
+          2,
+          208,
+          208
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          6,
+          6
+        ],
+        [
+          5,
+          137,
+          137
+        ],
+        [
+          6,
+          213,
+          213
+        ],
+        [
+          7,
+          143,
+          143
+        ]
+      ],
+      "wait_us": 81004,
+      "original": "18D0000689D58F",
+      "delivered": "18D0000689D58F",
+      "reference": {
+        "temp": 3173,
+        "rh": 8125
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "18D0000689D58F",
+        "temp": 3173,
+        "rh": 8125
+      },
+      "wiring": {
+        "CR2": 16,
+        "CCR": 80,
+        "TRISE": 17,
+        "GPIOB_OTYPER": 192,
+        "AHB1ENR": 3,
+        "APB1ENR": 2097152,
+        "GPIOB_MODER": 40960,
+        "GPIOB_AFRL": 1140850688,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 16
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "已核对采样命令、等待时间、原始数据及温湿度换算。"
+    }
+  ],
+  "warnings": [
+    "gpioPortB: Unhandled write to offset 0x4. Unhandled bits: [6-7] when writing value 0xC0. Tags: OT6 (0x1), OT7 (0x1).",
+    "i2c1: Child address changed to 0x39, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [4, 6] when writing value 0x50. Tags: CCR (0x50).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 4] when writing value 0x11. Tags: TRISE (0x11)."
+  ],
+  "startup": {
+    "tx": [
+      [
+        113,
+        113,
+        102001
+      ]
+    ],
+    "rx": [
+      [
+        1,
+        24,
+        24
+      ]
+    ]
+  },
+  "variant": "good",
+  "label": "参考固件",
+  "process": {
+    "pid": 8640,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 29.421
+  },
+  "files": {
+    "01.uart": "8647d2993a0f7cdbb9fc3f041548afce7ec3c06fa6e97622ca6d36d5c0fadced",
+    "02.uart": "a210216e03af3523941c1dfdd7f1314df9b8d6800d69d1adc857caad49c82722",
+    "03.uart": "31b3c83f2ce91b764a0a5e6991eabe66dbcc412fa4eb18b2e2741b17a163f30e",
+    "04.uart": "36e3ff57966d50abdcebc097baf1454afbad53c12a4744dcb406e88157f37458",
+    "05.uart": "da51c7ba89b2061ff1a46c168b813e280197efe0e9f21a12b801326cea8ee74c",
+    "06.uart": "b6abeca59e579bf3649201e7799e4fbcc553325cc80a75e13084c9f85d629d52",
+    "07.uart": "adb49c5ca6499a240df98ffa94b9a69f2b411909b06ba7414922f269b08efdb7",
+    "08.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "09.uart": "bfbf731e102d2138f264322b20919e62200513d48d49a5c6e8b5a0a098117310",
+    "10.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "11.uart": "83165d21a87157b2e435d859c625d41dbc11aa490d4c558d6b9b045c2b32d0d7",
+    "12.uart": "fb245e48a0e48d1423ac61ef72df2f5506ee55e4538607796c237e2f22e19c67",
+    "13.uart": "0e43a00b856c48964bbcab969611071dda86634f5e3107b768a84cc4abbd6578",
+    "14.uart": "9afee82a8e1bb845f14183583547f012dd660b951c26d15afd33bfa73525119f",
+    "boot.uart": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5",
+    "firmware.elf": "8f1320ff28a6cbe3dff09c31c058a056f77e6a9f1ed543402efae7b3b9fcf844",
+    "lab.repl": "c4e9ea0c9ba5f7a14025af2abc9db0b02fef1682a1fae2e7f38e9aa0d2b3b156",
+    "lab.resc": "0c5171ade25b634a7edd6b7a916797e928feb358c076114d390fcab1f526e06b",
+    "LabAht20.cs": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+    "renode.log": "aab01eee8467909bca38505a428e74722928e9abd4172930cdfb000639aeb022"
+  },
+  "matched": true
+}

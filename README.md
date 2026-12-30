@@ -142,7 +142,8 @@ python lab.py inspect --clock 72
 
 ```powershell
 python lab.py run --mcu stm32f407 --variant good
-python lab.py run --mcu stm32f407 --variant divider
+python lab.py run --mcu stm32f407 --sensor aht20 --variant ignore_busy
+python lab.py qualify --mcu stm32f407 --wiring --jobs 6
 python lab.py check <批次目录>
 python lab.py replay <批次目录>
 python -m openmcu.f4_spike --output runs/f4-spike
@@ -151,7 +152,9 @@ python -m openmcu.f4_spike --output runs/f4-spike
 除了默认的 `stm32f103`，主命令行 `run` 现在可以选择 `--mcu stm32f407`（配置集中在 [openmcu/profiles.py](openmcu/profiles.py) 的 `stm32f407` 项，兼容旧别名 `stm32f407-spike`）。它使用本地最小平台描述 [platform/stm32f4.repl](platform/stm32f4.repl)（地址与模型类取自本机 Renode 1.17.1 `cpus/stm32f4.repl`，剔除远端 `ApplySVD`，挂 Renode 内置 SHT45），固定 **16 MHz HSI**：I²C1 CR2.FREQ/CCR/TRISE 期望为 16/80/17，USART1 在 `0x40011000`，I²C1 在 `0x40005400`，PB6/PB7 用 MODER+AFRL+OTYPER 配置。
 
 - 不传 `--mcu` 时默认 `stm32f103`，编译参数、`result.json` 字段、`check` 重算与历史证据完全不变；F4 批次会额外写入 `mcu_profile` 字段，`check` 和 `replay` 自动按该字段沿用 F4 规则。`replay` 同时会沿用原批次的时钟配置（本次顺手修复了 `replay` 因 `args.clock` 未定义而报错的问题）。
-- `--mcu stm32f407` 支持 `SHT45`（地址 0x44）的以下 `--variant`：`good`、`swapped`、`stuck`、`skip_crc`、`early`、`silent`、`no_clock`、`push_pull`、`divider`、`rise`；另支持 `--elf`（预编译 ELF 须符合 F4 内存布局与该时钟，并已实测通过）和 `--scenario`。不支持 `--clock 72`（改用 `--mcu stm32f407` 时不传或传默认 `--clock 8` 即可）、`--project`、`--driver`、`--signals`、`cube`/`sensirion`/`clock_values` 变体；`qualify`、网页实验台与 MCP 目前仍只面向 F103，传入不兼容组合会以退出码 2 给出明确 `BLOCKED` 原因。
+- 支持的传感器为 `SHT45`（0x44）、`AHT20`（0x38）和 `BME280`（默认 0x76，可选 0x77）。`run` 支持内置 SHT45 变体（`good/swapped/stuck/skip_crc/early/silent`）、AHT20 内置变体（`good/stuck/silent/early/skip_crc/ignore_busy/overflow`）、BME280 内置变体（`good/stuck/silent/early/scale`）以及四种 F4 板级接线变体（`no_clock/push_pull/divider/rise`），另支持 `--elf`（F4 内存几何校验，已用 SHT45 ELF 实测）与 `--scenario`。
+- **`qualify --mcu stm32f407` 已开放**（`--wiring` 对应上述 4 个 F4 接线变体，不含 F103 专属的 `clock_values`）：F103 专用的 `expected_codes` 期望判据经核对为传感器/驱动语义级期望，在 F4 上原样适用。实测三套全矩阵（含 `--wiring`）全部 **MATCH、退出码 0**，并已导出为随包可核对报告：[F4 SHT45 10 变体](demo/f4-sht45/index.html)（12 步，120 项全符）、[F4 AHT20 11 变体](demo/f4-aht20/index.html)（14 步，154 项全符，含 `sensor_busy`/`crc`/`ignore_busy`/`overflow`）、[F4 BME280 9 变体](demo/f4-bme280/index.html)（11 步，99 项全符；BME280 本身无 `skip_crc` 对照）。对应命令 `python lab.py check demo/f4-sht45`、`demo/f4-aht20`、`demo/f4-bme280` 均返回 0。
+- 不支持组合：`--mcu stm32f407` 与 `--clock 72`（F4 固定 16 MHz HSI，不传或传默认 `--clock 8` 即可）、外部 `--project`、`--driver`、`--signals` 以及 `cube`/`sensirion`/`clock_values` 组合仍拒绝并返回退出码 2 的明确原因；网页实验台（studio）目前仍只面向 F103。MCP 的 `run_experiment` 已支持可选 `mcu` 参数（见「AI 调用」）。
 - 报告页板级面板对 F4 快照改显 `AHB1ENR`、MODER/AFRL、OTYPER 开漏位和 16/80/17 时序期望；F103 面板分支未改。F4 适配仍然只在隔离构建副本里修改 `board.c` 并生成 `src/stm32f4.ld`（`-mcpu=cortex-m4`），仓库内 `firmware/` 不改，F4 也未新增 C# 外设模型。
 - 实测（Renode 1.17.1）：主链 8 个对照 `good`（PASS，退出码 0）、`swapped`（`BYTE_ORDER`）、`skip_crc`（`BAD_CRC_ACCEPTED`）、`early`（`EARLY_READ`）、`divider`（功能读数仍正确，板级检查全项判 `I2C_CCR`）、`push_pull`（`PIN_MODE`）、`no_clock`（`CLOCK_GATE`）、`silent`（`BLOCKED`/`BOOT`，退出码 2）结果均符合语义，8 个批次的 `python lab.py check` 全部返回 0 且生成了 `index.html`；F4 批次 `replay`（退出码 0）与 F4 `--elf` 运行+`check` 也已实测通过。证据保存在本机 `runs/`（不进 Git 和体验 zip）。
 
@@ -180,6 +183,10 @@ python tools/fetch_asset.py verify --name my-f4
 - `verify` 离线检查：LICENSE 哈希、每个缓存文件的大小与 SHA-256、`files/` 下没有清单外多出的文件、以及所有 `.repl` 中不存在仍生效的远端 `ApplySVD`（即使伪造锁文件哈希也过不了这项）。核验失败或拉取失败返回退出码 2，并输出具体原因（成功输出 JSON 并返回 0）。
 
 实测边界：本机已用真实 Renode 1.17.1 便携目录导入 `platforms/boards/stm32f4_discovery.repl`，自动带出 `using` 的 `cpus/stm32f4.repl`（共 2 个文件）、剔除 1 处远端 SVD 并归档 `renode-license`（MIT），随后 `verify` 通过；缓存位于本机 `.local/assets/renode-stm32f4-discovery/`。当前沙箱网络访问 GitHub raw 失败（SSL EOF，`git ls-remote` 返回 Empty reply），因此 `--repo` 的 HTTP 拉取路径由注入假 `fetcher` 的单测覆盖（含 `using` 递归、拒绝可变分支与网络失败返回 2），真实公网下载仍待网络放行后复测；`--from-local` 与 `--git-repo` 两条离线/本机路径已实测和单测覆盖。
+
+本轮还用 `fetch_asset.py` 为两颗传感器模型建立了锁定缓存（均离线 `verify` 通过）：
+- `bme280-upstream-model`：锁定上游 Renode `BME280.cs`（精确 commit `137582ff0564c25f0bf3ea24870018c87a66f88c`，MIT）。本机原有文件先与 GitHub API 元数据交叉核验（解码后逐字节相等，git blob SHA-1 为 `db85485a0c240b1b5ac2b003538f9b8405464689`），再经 `fetch_asset` 入锁。运行时 F4 BME280 用 Renode 二进制内置 `I2C.BME280` 模型（未重复 `include` 同名 C# 类），锁文件固定并证明其上游源码版本凭据。
+- `aht20-lab-model`：锁定 F4 AHT20 运行时实际 `include` 的 [platform/LabAht20.cs](platform/LabAht20.cs)（SHA-256 `6088a16304ccd284…`）。因仓库未声明独立宽松分发许可，SPDX 记为 `LicenseRef-Project-Local`、`redistributable: false`，只留在 `.local` 缓存——这也实测了非白名单许可限制规则。F4 AHT20 批次的 `result.json` 里 `model_sha256` 已核对与锁文件哈希**完全相等**。
 
 ### 到货前检查选型
 
@@ -332,13 +339,13 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 
 ## AI 调用
 
-基础方式为命令行加 `--json`。也可运行 `python lab.py mcp`，由支持 stdio 的客户端调用。启动时使用 `--elf path/to/firmware.elf --sensor aht20` 或 `--project examples/bme280/bosch` 为进程指定本地输入。选择 `firmware=external` 或 `firmware=project` 触发。工具负责仿真与复核，源码修改由调用它的 AI 或开发者执行。
+基础方式为命令行加 `--json`。也可运行 `python lab.py mcp`，由支持 stdio 的客户端调用（需 Python 包 `mcp>=2.3,<3`，安装见 `pip install -r requirements-mcp.txt`）。新版 SDK 在线联调已补测：在隔离虚拟环境 `.local/mcp-venv` 安装 `mcp 2.4.1` 后，用装有该包的解释器运行 `python tools/mcp_smoke.py`，实测完成真实 stdio 初始化握手、列出全部 8 个工具、`describe_lab`，并分别对 F103 SHT45、F4 SHT45、F4 BME280 调用 `run_experiment` 均得到 PASS，返回的批次在客户端独立执行 `check_run` 与 `read_evidence` 全部一致（F4 SHT45 12/12、F4 BME280 11/11）。启动时使用 `--elf path/to/firmware.elf --sensor aht20` 或 `--project examples/bme280/bosch` 为进程指定本地输入。选择 `firmware=external` 或 `firmware=project` 触发。工具负责仿真与复核，源码修改由调用它的 AI 或开发者执行。
 
 | 工具 | 用途 |
 |---|---|
 | `describe_lab` | 获取芯片范围、目标固件协议和内置场景。`clock=72` 返回 PLL ×9 配置的检查计划 |
 | `preflight` | 检查总线地址、VDD 和时间条件 |
-| `run_experiment` | 选择固件与场景，返回首个异常、摘要和报告位置。`clock=72` 以 PLL ×9 时钟重新编译并运行随包固件 |
+| `run_experiment` | 选择固件与场景，返回首个异常、摘要和报告位置。`clock=72` 以 PLL ×9 时钟重新编译并运行随包固件；可选 `mcu="stm32f407"`（默认 `stm32f103`）在 F4 profile 上运行 SHT45/AHT20/BME280 |
 | `read_evidence` | 按运行 ID 和从 1 起算的样本号复核证据。换型时用 variant 选器件，复测时用 before 或 after |
 | `compare_sensors` | 默认只做选型。simulate=true 使用共用场景，use_project=true 代入已提供工程 |
 | `retest_driver` | 按 run 标识取旧固件，对照新编译的工程或指定固件，返回修复和新增失败清单 |
@@ -364,7 +371,7 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 - `--variant cube` 或 `qualify --cube` 使用本地 STM32CubeF1。设置 `STM32CUBE_F1` 指向含 Drivers 的目录，或使用已安装的 PlatformIO 包。本次核对版本为 1.8.7。[STM32CubeF1](https://github.com/STMicroelectronics/STM32CubeF1)
 - SHT45 的 `--variant sensirion` 或 `qualify --sensirion` 通过 [适配层](firmware/cube/vendor.c) 对接 Cube HAL，依次查找 SHT4X_DIR、.local/embedded-i2c-sht4x 和随包源码。仅用 `--project examples/sht45/sensirion` 可在寄存器版运行原厂驱动。
 - 只有 `mcp` 命令依赖 Python 包 `mcp>=2.3,<3`（执行 `pip install -r requirements-mcp.txt`，缺包时命令给出安装提示并以退出码 2 结束）。只有实物串口采集依赖 `pyserial>=3.5,<4`（`pip install -r requirements-uart.txt`）。
-- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（67 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
+- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（69 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
 - `python lab.py qualify --sensor aht20 --cube` 和 `python lab.py qualify --sensor bme280 --cube` 检查新器件。去掉 `--cube` 即可仅使用 ARM GCC 和 Renode 做对照。分发示例使用 OPENMCU_STRIP_DEBUG=1 重新构建，删除 ELF 调试段中的本机路径。
 - `python lab.py qualify --wiring` 检查板级配置对照，不需要 Cube。`python lab.py qualify --cube --wiring --clock 72` 另需 STM32CubeF1，72 MHz 配置每次运行的 Renode 启动时间约为 8 MHz 的两倍。`python lab.py check demo/wiring` 与 `python lab.py check demo/clock72` 复核随包证据。
 

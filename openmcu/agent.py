@@ -7,6 +7,7 @@ from .bench import check_bus, compare_bus
 from .devices import SENSORS, SHT45, device
 from .diagnosis import diagnose
 from .experiment import check_run, create_run, load_json, run_batch
+from .profiles import profile as mcu_profile_by_key
 from .project import test_plan
 from .report import evidence_path, render
 from .repair import try_repair
@@ -21,6 +22,7 @@ Firmware = Literal["good", "swapped", "stuck", "early", "skip_crc", "silent",
 Scenario = Literal["sht45", "aht20", "bme280", "swap", "recovery", "timing"]
 Part = Literal["sht45", "aht20", "bme280"]
 Clock = Literal[8, 72]
+Mcu = Literal["stm32f103", "stm32f407"]
 
 
 def experiment_folder(run):
@@ -88,12 +90,14 @@ def start(elf=None, *, sensor=SHT45, address=None, project=None, signals=None):
     @server.tool()
     def run_experiment(firmware: Firmware = "good", scenario: Scenario | None = None,
                        steps: list[dict] | None = None, part: Part | None = None,
-                       clock: Clock = 8) -> dict[str, Any]:
+                       clock: Clock = 8, mcu: Mcu = "stm32f103") -> dict[str, Any]:
         """Run one firmware. Default to the device suite. Optional steps replace the preset.
         Inspect describe_lab for supported faults. Select project or external for startup inputs.
-        clock=72 rebuilds bundled examples for the 72 MHz profile; supplied images keep their build."""
+        clock=72 rebuilds bundled examples for the 72 MHz profile; supplied images keep their build.
+        mcu="stm32f407" runs the opt-in 16 MHz HSI board profile for SHT45, AHT20 or BME280."""
         target, addr = selected(part)
         require_input(firmware, target)
+        mcu_prof = None if mcu == "stm32f103" else mcu_profile_by_key(mcu)
         scenario = scenario or target.key
         cases = (target.steps(ROOT / "scenarios" / (scenario + ".json")) if steps is None
                  else parse_steps(steps))
@@ -101,12 +105,14 @@ def start(elf=None, *, sensor=SHT45, address=None, project=None, signals=None):
         images = {"external": elf} if firmware == "external" else None
         index = run_batch(folder, cases, [firmware], images=images, sensor=target, address=addr,
                           project=project if firmware == "project" else None,
-                          signals=signals if firmware == "external" else None, clock_mhz=clock)
+                          signals=signals if firmware == "external" else None, clock_mhz=clock,
+                          mcu_profile=mcu_prof)
         report = render(folder, index)
         evidence = load_json(evidence_path(folder, index, firmware))
         key = next((row for row in evidence["rows"] if row["verdict"] != "PASS"), None)
         return {
             "run": folder.name, "report": str(report), "firmware": firmware, "sensor": target.key,
+            "mcu_profile": index.get("mcu_profile", "stm32f103"),
             "clock_mhz": index.get("clock_mhz", 8), "sha256": index["images"][firmware],
             "verdict": evidence["verdict"],
             "counts": evidence["counts"], "codes": evidence["codes"],
