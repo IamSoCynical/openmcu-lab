@@ -138,21 +138,48 @@ python lab.py inspect --clock 72
 | `repair <批次>` | 在隔离副本上尝试一次有明确对应关系的换算修复 | 原用例与额外 8 组均通过且复现了旧错误才返回 0，有失败返回 1，证据或源码不足返回 2 |
 | `swap` | 单独连接各候选，复核同一批输入 | 退出语义见上方换型与预检 |
 
-### 上游模型复用尖刺：STM32F4（实验性，未接入主命令）
+### 板级 Profile：lab.py run --mcu stm32f407
 
 ```powershell
+python lab.py run --mcu stm32f407 --variant good
+python lab.py run --mcu stm32f407 --variant divider
+python lab.py check <批次目录>
+python lab.py replay <批次目录>
 python -m openmcu.f4_spike --output runs/f4-spike
 ```
 
-这条独立入口用于验证“复用上游 Renode 平台映射 + 一份板级 profile + 不改总线故障注入与功能判定逻辑”的扩展路线是否省维护成本。它只读取 `firmware/` 源文件并在输出目录的隔离副本里做 F4 适配，**不改变** `lab.py run/qualify`、网页或 MCP 的 STM32F103C8 默认链路；F4 目前也不是 `lab.py` 或网页里可选的板型。
+除了默认的 `stm32f103`，主命令行 `run` 现在可以选择 `--mcu stm32f407`（配置集中在 [openmcu/profiles.py](openmcu/profiles.py) 的 `stm32f407` 项，兼容旧别名 `stm32f407-spike`）。它使用本地最小平台描述 [platform/stm32f4.repl](platform/stm32f4.repl)（地址与模型类取自本机 Renode 1.17.1 `cpus/stm32f4.repl`，剔除远端 `ApplySVD`，挂 Renode 内置 SHT45），固定 **16 MHz HSI**：I²C1 CR2.FREQ/CCR/TRISE 期望为 16/80/17，USART1 在 `0x40011000`，I²C1 在 `0x40005400`，PB6/PB7 用 MODER+AFRL+OTYPER 配置。
 
-尖刺使用本地最小平台描述 [platform/stm32f4.repl](platform/stm32f4.repl)（外设地址与模型类取自本机 Renode 1.17.1 `cpus/stm32f4.repl`，不含远端 `ApplySVD`，挂 Renode 内置 SHT45），板级参数集中在 [openmcu/profiles.py](openmcu/profiles.py) 的 `stm32f407-spike`（Cortex-M4、16 MHz HSI，I²C1 CR2.FREQ=16、CCR=80、TRISE=17，USART1 在 `0x40011000`）。板级检查通过 `wiring.check_wiring(..., profile=...)` 的可选分支执行；不传 `profile` 时 F103 分支和快照字段保持原样。2026-12-30 本机实测（Renode 1.17.1，6 组固件各跑 20 ℃、40 ℃、`temp_crc`、`absent`、`busy`、`max_delay` 共 6 步）6/6 符合预设：
+- 不传 `--mcu` 时默认 `stm32f103`，编译参数、`result.json` 字段、`check` 重算与历史证据完全不变；F4 批次会额外写入 `mcu_profile` 字段，`check` 和 `replay` 自动按该字段沿用 F4 规则。`replay` 同时会沿用原批次的时钟配置（本次顺手修复了 `replay` 因 `args.clock` 未定义而报错的问题）。
+- `--mcu stm32f407` 支持 `SHT45`（地址 0x44）的以下 `--variant`：`good`、`swapped`、`stuck`、`skip_crc`、`early`、`silent`、`no_clock`、`push_pull`、`divider`、`rise`；另支持 `--elf`（预编译 ELF 须符合 F4 内存布局与该时钟，并已实测通过）和 `--scenario`。不支持 `--clock 72`（改用 `--mcu stm32f407` 时不传或传默认 `--clock 8` 即可）、`--project`、`--driver`、`--signals`、`cube`/`sensirion`/`clock_values` 变体；`qualify`、网页实验台与 MCP 目前仍只面向 F103，传入不兼容组合会以退出码 2 给出明确 `BLOCKED` 原因。
+- 报告页板级面板对 F4 快照改显 `AHB1ENR`、MODER/AFRL、OTYPER 开漏位和 16/80/17 时序期望；F103 面板分支未改。F4 适配仍然只在隔离构建副本里修改 `board.c` 并生成 `src/stm32f4.ld`（`-mcpu=cortex-m4`），仓库内 `firmware/` 不改，F4 也未新增 C# 外设模型。
+- 实测（Renode 1.17.1）：主链 8 个对照 `good`（PASS，退出码 0）、`swapped`（`BYTE_ORDER`）、`skip_crc`（`BAD_CRC_ACCEPTED`）、`early`（`EARLY_READ`）、`divider`（功能读数仍正确，板级检查全项判 `I2C_CCR`）、`push_pull`（`PIN_MODE`）、`no_clock`（`CLOCK_GATE`）、`silent`（`BLOCKED`/`BOOT`，退出码 2）结果均符合语义，8 个批次的 `python lab.py check` 全部返回 0 且生成了 `index.html`；F4 批次 `replay`（退出码 0）与 F4 `--elf` 运行+`check` 也已实测通过。证据保存在本机 `runs/`（不进 Git 和体验 zip）。
 
-- 参考版 `good` 功能 PASS 且板级快照全过；`swapped` 报 `BYTE_ORDER`、`skip_crc` 报 `BAD_CRC_ACCEPTED`、`early` 报 `EARLY_READ`/`EARLY_NACK`，这些缺陷版板级快照均为 OK。
-- `divider`（CCR 改为 160）和 `push_pull`（清掉 OTYPER 开漏位）在功能判定中仍 PASS（模拟器不模拟 CCR 分频与电气开漏），但 F4 板级检查分别全部报 `I2C_CCR` 和 `PIN_MODE`。
-- 改动量：`board.c` 隔离副本 diff 为 +26/−20 行，链接脚本 13 行，本地最小 `.repl` 43 行，新增 C# 外设模型 0 个；单组仿真约 6.2–6.7 秒。每个版本证据保存在本机 `runs/f4-spike/`（含 `summary.json`、`report.md` 与 `board-f4.patch`，不进 Git 和体验 zip）。
+上游模型实测边界保持不变：上游 `cpus/stm32f4.repl` 自带远端 SVD 下载语句（离线复算必须剔除或本地化）；`STM32F4_RCC` 不配 `rtcPeripheral` 时加载平台会卡住，补上本地 RTC 实例即可；Renode 1.17.1 的 `STM32_GPIOPort` 不存储 OTYPER（offset 0x4 写入报 unhandled），因此通过挂 `sysbus.gpioPortB` 写钩子记录固件的 OTYPER 写入用于开漏审计。
 
-上游模型实测边界：`cpus/stm32f4.repl` 自带远端 SVD 下载语句（离线复算必须剔除或本地化）；`STM32F4_RCC` 不配 `rtcPeripheral` 时加载平台会卡住，补上本地 RTC 实例即可；Renode 1.17.1 的 `STM32_GPIOPort` 不存储 OTYPER（offset 0x4 写入报 unhandled），尖刺未改 C# 模型，而是挂 `sysbus.gpioPortB` 写钩子记录固件的 OTYPER 写入用于开漏审计。通用的资产下载锁工具 `tools/fetch_asset.py` 和把 `mcu_profile` 接入 `lab.py` 主构建链仍未实现。
+### 上游资产带锁获取与离线核验：tools/fetch_asset.py
+
+[tools/fetch_asset.py](tools/fetch_asset.py)（核心逻辑在 `openmcu/assets.py`）只在主动添加新板/新器件时获取一次资产并写 `assets.lock.json`，日常 `run`、`check` 和 `verify` 全程离线、绝不联网拉模型。默认缓存目录为 `.local/assets/<名称>/`（不进 Git，也不进体验 zip）：
+
+```powershell
+# 1. 从本机目录导入（如已解压的 Renode portable 根目录），自动解析 .repl 的 using 链
+python tools/fetch_asset.py add --name my-f4 --from-local .local/renode_1.17.1-portable --origin-label renode-1.17.1-portable --archive-sha256 226e7f984e9532847733ef3befe11063a225991e6ad7e7c1423d1f59edf2e744 --file platforms/boards/stm32f4_discovery.repl --spdx MIT --license-file .local/renode_1.17.1-portable/licenses/renode-license
+
+# 2. 从本地 git 仓库按精确 commit 读取 blob（工作区有未提交改动也不影响）
+python tools/fetch_asset.py add --name my-f4-git --git-repo <本地仓库路径> --ref <tag或commit> --file platforms/cpus/stm32f4.repl --spdx MIT --license-path LICENSE
+
+# 3. 从 GitHub 固定 tag/commit 拉取（拒绝 main/master/HEAD 等可变分支名）
+python tools/fetch_asset.py add --name my-f4-http --repo <owner/repo> --ref <tag或commit> --file platforms/cpus/stm32f4.repl --spdx MIT --license-path LICENSE
+
+# 4. 离线核验本地缓存（不联网）
+python tools/fetch_asset.py verify --name my-f4
+
+锁文件与许可证规则：
+- `.repl` 中未注释的远端 `ApplySVD @http...` 行会在入库时注释掉并记录 URL；`assets.lock.json` 同时保存原始上游字节哈希 `upstream_sha256` 与落盘（净化后）文件哈希 `sha256` 及字节数。资产名做了字符白名单校验，拒绝路径穿越。
+- 一并归档 LICENSE 文本并校验其哈希。SPDX 属于 `MIT / Apache-2.0 / BSD-2-Clause / BSD-3-Clause / ISC` 时 `redistributable` 记为 `true`，其他许可（如厂商专有 SVD）仍允许锁进 `.local` 本机缓存但标记 `redistributable: false`，不得放进 Git 或公开分发包。
+- `verify` 离线检查：LICENSE 哈希、每个缓存文件的大小与 SHA-256、`files/` 下没有清单外多出的文件、以及所有 `.repl` 中不存在仍生效的远端 `ApplySVD`（即使伪造锁文件哈希也过不了这项）。核验失败或拉取失败返回退出码 2，并输出具体原因（成功输出 JSON 并返回 0）。
+
+实测边界：本机已用真实 Renode 1.17.1 便携目录导入 `platforms/boards/stm32f4_discovery.repl`，自动带出 `using` 的 `cpus/stm32f4.repl`（共 2 个文件）、剔除 1 处远端 SVD 并归档 `renode-license`（MIT），随后 `verify` 通过；缓存位于本机 `.local/assets/renode-stm32f4-discovery/`。当前沙箱网络访问 GitHub raw 失败（SSL EOF，`git ls-remote` 返回 Empty reply），因此 `--repo` 的 HTTP 拉取路径由注入假 `fetcher` 的单测覆盖（含 `using` 递归、拒绝可变分支与网络失败返回 2），真实公网下载仍待网络放行后复测；`--from-local` 与 `--git-repo` 两条离线/本机路径已实测和单测覆盖。
 
 ### 到货前检查选型
 
@@ -337,7 +364,7 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 - `--variant cube` 或 `qualify --cube` 使用本地 STM32CubeF1。设置 `STM32CUBE_F1` 指向含 Drivers 的目录，或使用已安装的 PlatformIO 包。本次核对版本为 1.8.7。[STM32CubeF1](https://github.com/STMicroelectronics/STM32CubeF1)
 - SHT45 的 `--variant sensirion` 或 `qualify --sensirion` 通过 [适配层](firmware/cube/vendor.c) 对接 Cube HAL，依次查找 SHT4X_DIR、.local/embedded-i2c-sht4x 和随包源码。仅用 `--project examples/sht45/sensirion` 可在寄存器版运行原厂驱动。
 - 只有 `mcp` 命令依赖 Python 包 `mcp>=2.3,<3`（执行 `pip install -r requirements-mcp.txt`，缺包时命令给出安装提示并以退出码 2 结束）。只有实物串口采集依赖 `pyserial>=3.5,<4`（`pip install -r requirements-uart.txt`）。
-- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（58 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
+- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（67 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
 - `python lab.py qualify --sensor aht20 --cube` 和 `python lab.py qualify --sensor bme280 --cube` 检查新器件。去掉 `--cube` 即可仅使用 ARM GCC 和 Renode 做对照。分发示例使用 OPENMCU_STRIP_DEBUG=1 重新构建，删除 ELF 调试段中的本机路径。
 - `python lab.py qualify --wiring` 检查板级配置对照，不需要 Cube。`python lab.py qualify --cube --wiring --clock 72` 另需 STM32CubeF1，72 MHz 配置每次运行的 Renode 启动时间约为 8 MHz 的两倍。`python lab.py check demo/wiring` 与 `python lab.py check demo/clock72` 复核随包证据。
 

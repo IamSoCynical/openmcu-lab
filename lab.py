@@ -11,6 +11,7 @@ from openmcu.bench import compare_bus
 from openmcu.build import CONTROLS, WIRING_CONTROLS, find_gcc, find_renode, firmware_choices, version
 from openmcu.devices import SENSORS, device
 from openmcu.experiment import LABELS, check_run, create_run, load_json, run_batch, save_json
+from openmcu.profiles import profile as mcu_profile_by_key
 from openmcu.project import read_project
 from openmcu.scenarios import ROOT, read_steps
 from openmcu.swap import SWAP_SCENARIO, conditions, run_swap, select_sensors
@@ -104,6 +105,8 @@ def parser():
         if action != "qualify":
             p.add_argument("--scenario", type=Path, help="Override the saved or device-specific scenario")
         if action == "run":
+            p.add_argument("--mcu", choices=("stm32f103", "stm32f407"), default=None,
+                           help="Board MCU profile: stm32f103 (default) or opt-in stm32f407 (SHT45, 16 MHz HSI)")
             group = p.add_mutually_exclusive_group()
             group.add_argument("--variant", choices=sorted({v for s in SENSORS.values()
                                                            for v in firmware_choices(s)}), default="good")
@@ -125,6 +128,8 @@ def parser():
             p.add_argument("after", type=Path)
         elif action == "replay":
             p.add_argument("folder", type=Path)
+            p.add_argument("--mcu", choices=("stm32f103", "stm32f407"), default=None,
+                           help="Must match the replayed batch's MCU profile; inherited when omitted")
             p.add_argument("--variant", choices=LABELS, action="append", help="Repeat to compare two images")
         else:
             p.add_argument("--cube", action="store_true", help="Also test a local STM32CubeF1 HAL build")
@@ -311,6 +316,9 @@ def main(args):
         previous = load_json(replay / "result.json")
         if previous.get("mode") == "swap":
             return run_replacement(args, replay)
+        prev_mcu = previous.get("mcu_profile", "stm32f103")
+        if args.mcu and args.mcu != prev_mcu:
+            raise ValueError(f"Replay batch uses {prev_mcu}; --mcu {args.mcu} is not compatible with it")
         sensor = device(previous.get("sensor", "sht45"))
         scenario = args.scenario or replay / "scenario.json"
         variants = args.variant or list(previous["images"])
@@ -321,13 +329,19 @@ def main(args):
         if elf:
             prefix = "external"
             images = {"external": elf}
-            print(f"提示：外部预编译 ELF 将按 --clock {args.clock} MHz 仿真；请确认其晶振/PLL 编译配置一致，"
-                  "否则可能判为时钟配置不符或启动/初始化受阻。", file=sys.stderr)
+            if args.mcu and args.mcu != "stm32f103":
+                print(f"提示：外部预编译 ELF 将按 {args.mcu} 板级 profile（固定 16 MHz HSI）仿真；"
+                      "请确认固件的晶振/外设初始化与该 profile 一致。", file=sys.stderr)
+            else:
+                print(f"提示：外部预编译 ELF 将按 --clock {args.clock} MHz 仿真；请确认其晶振/PLL 编译配置一致，"
+                      "否则可能判为时钟配置不符或启动/初始化受阻。", file=sys.stderr)
         if driver:
             prefix = "driver"
         if project:
             prefix = "project"
         variants = [prefix]
+    mcu_name = (args.mcu or (prev_mcu if replay else "stm32f103")) if args.action in ("run", "replay") else "stm32f103"
+    mcu_prof = None if mcu_name == "stm32f103" else mcu_profile_by_key(mcu_name)
     steps = sensor.steps(scenario)
     folder = create_run(args.output, prefix)
     if not args.json:
@@ -335,7 +349,7 @@ def main(args):
     index = run_batch(folder, steps, variants, args.rounds, args.jobs, qualify=args.action == "qualify",
                       images=images, driver=driver, replay=replay, notify=None if args.json else progress,
                       sensor=sensor, address=address, project=project, signals=signals,
-                      clock_mhz=args.clock)
+                      clock_mhz=getattr(args, "clock", 8), mcu_profile=mcu_prof)
     return publish(args, folder, index)
 
 

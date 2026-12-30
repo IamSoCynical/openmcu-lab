@@ -419,22 +419,34 @@ function drawSetup(row) {
   const bit = (name, register, mask) => {
     if (register !== undefined) checks.push([name,register & mask ? "已开启" : "未开启","已开启",!!(register & mask)]);
   };
-  bit("GPIOB 时钟",regs.APB2ENR,8);
-  bit("I²C1 时钟",regs.APB1ENR,1 << 21);
-  bit("I²C1 PE",regs.CR1,1);
-  if (regs.GPIOB_CRL !== undefined) {
-    for (const pin of [6,7]) {
-      const nibble = (regs.GPIOB_CRL >>> (4*pin)) & 15;
-      const mode = ["推挽","开漏","复用推挽","复用开漏"][nibble >>> 2];
-      checks.push(["PB" + pin,nibble & 3 ? mode : "输入","复用开漏",nibble >= 13]);
+  if (regs.AHB1ENR !== undefined) {
+    bit("GPIOB 时钟",regs.AHB1ENR,2);
+    bit("I²C1 时钟",regs.APB1ENR,1 << 21);
+    bit("I²C1 PE",regs.CR1,1);
+    checks.push(["PB6/PB7 MODER(AF)",(regs.GPIOB_MODER >>> 12) & 15,10,((regs.GPIOB_MODER >>> 12) & 15) === 10]);
+    checks.push(["PB6/PB7 AFRL(AF4)",(regs.GPIOB_AFRL >>> 24) & 255,68,((regs.GPIOB_AFRL >>> 24) & 255) === 68]);
+    checks.push(["PB6/PB7 OTYPER(开漏位)",regs.GPIOB_OTYPER ?? "缺少记录",192,regs.GPIOB_OTYPER !== undefined && (regs.GPIOB_OTYPER & 192) === 192]);
+    for (const [label,actual,expected] of [["CR2.FREQ",regs.FREQ,16],["CCR",regs.CCR,80],["TRISE",regs.TRISE,17]]) {
+      checks.push([label,actual ?? "缺少记录",expected,actual === expected]);
     }
+  } else {
+    bit("GPIOB 时钟",regs.APB2ENR,8);
+    bit("I²C1 时钟",regs.APB1ENR,1 << 21);
+    bit("I²C1 PE",regs.CR1,1);
+    if (regs.GPIOB_CRL !== undefined) {
+      for (const pin of [6,7]) {
+        const nibble = (regs.GPIOB_CRL >>> (4*pin)) & 15;
+        const mode = ["推挽","开漏","复用推挽","复用开漏"][nibble >>> 2];
+        checks.push(["PB" + pin,nibble & 3 ? mode : "输入","复用开漏",nibble >= 13]);
+      }
+    }
+    const clock = regs.FREQ;
+    for (const [label,actual,expected] of clockMhz === 72 ? [
+      ["CR2.FREQ",clock,36], ["CCR",regs.CCR,180], ["TRISE",regs.TRISE,37]
+    ] : [
+      ["CR2.FREQ",clock,8], ["CCR",regs.CCR,40], ["TRISE",regs.TRISE,9]
+    ]) checks.push([label,actual ?? "缺少记录",expected,actual === expected]);
   }
-  const clock = regs.FREQ;
-  for (const [label,actual,expected] of clockMhz === 72 ? [
-    ["CR2.FREQ",clock,36], ["CCR",regs.CCR,180], ["TRISE",regs.TRISE,37]
-  ] : [
-    ["CR2.FREQ",clock,8], ["CCR",regs.CCR,40], ["TRISE",regs.TRISE,9]
-  ]) checks.push([label,actual ?? "缺少记录",expected,actual === expected]);
   const list = $("setupRows");
   list.replaceChildren();
   for (const [label,actual,expected,matched] of checks) {

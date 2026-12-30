@@ -16,8 +16,9 @@ from .build import (CONTROLS, SOURCES, WIRING_CONTROLS, build_cube, build_exampl
 from .devices import AHT20, RCC_MODEL, SHT45, board_bytes, device
 from .emulator import script, simulate
 from .judge import BLOCKED, FAIL, inspect_run
+from .profiles import profile as mcu_profile_by_key
 from .project import build_project, local_path, read_project
-from .scenarios import read_steps
+from .scenarios import ROOT, read_steps
 from .signals import parse_signals, resolve_signals
 
 LABELS = {
@@ -119,8 +120,9 @@ def evidence_files(directory):
 
 
 def evaluate(directory, steps, process, variant, qualify, sensor=SHT45, address=None, signals=None,
-             audit=False, clock_mhz=8):
-    record = inspect_run(directory, steps, process, sensor, address, signals, audit, clock_mhz)
+             audit=False, clock_mhz=8, mcu_profile=None):
+    record = inspect_run(directory, steps, process, sensor, address, signals, audit, clock_mhz,
+                         mcu_profile=mcu_profile)
     record.update(variant=variant, label=LABELS[variant], process=process,
                   files={f.name: sha(f) for f in evidence_files(directory)})
     if qualify:
@@ -149,6 +151,7 @@ def check_run(directory, *, completing_repair=False):
     if type(clock_mhz) is not int or clock_mhz not in (8,72):
         raise ValueError("Unsupported experiment clock")
     address = sensor.address(index.get("address"))
+    mcu_prof = mcu_profile_by_key(index["mcu_profile"]) if index.get("mcu_profile") else None
     signals = index.get("signals")
     if signals is not None:
         parse_signals(signals)
@@ -204,7 +207,7 @@ def check_run(directory, *, completing_repair=False):
             raise ValueError("Invalid experiment directory")
         proc = entry["process"]
         result = evaluate(path, steps, proc, variant, index["mode"] == "qualify", sensor, address, signals,
-                          audit=index.get("audit", False), clock_mhz=clock_mhz)
+                          audit=index.get("audit", False), clock_mhz=clock_mhz, mcu_profile=mcu_prof)
         if result != load_json(path / "evidence.json"):
             raise ValueError(f"{path.name}/{variant}: stored observations differ from raw evidence")
         if summarize(result, n) != entry:
@@ -292,7 +295,16 @@ def create_run(parent, prefix):
 def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
               images=None, driver=None, notify=None, replay=None, sensor=None, address=None,
               project=None, retest_of=None, snapshots=None, completing_repair=False, signals=None,
-              clock_mhz=8):
+              clock_mhz=8, mcu_profile=None):
+    if isinstance(mcu_profile, str):
+        mcu_profile = mcu_profile_by_key(mcu_profile)
+    if mcu_profile is not None:
+        if qualify:
+            raise ValueError("Expected-code qualification is F103-specific; use lab.py run --mcu for MCU profiles")
+        if clock_mhz != 8:
+            raise ValueError("MCU profile clock is fixed at 16 MHz HSI; --clock 72 applies to stm32f103 only")
+        if project or driver or signals or retest_of or snapshots:
+            raise ValueError("MCU profiles currently support built-in SHT45 builds, --elf and replay only")
     if not 1 <= rounds <= 100 or not 1 <= jobs <= 12:
         raise ValueError("Use 1–100 rounds and 1–12 parallel workers")
     if not variants or any(v not in LABELS for v in variants) or len(set(variants)) != len(variants):
@@ -312,13 +324,26 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
         sensor = device(previous.get("sensor", "sht45"))
         signals = previous.get("signals")
         clock_mhz = previous.get("clock_mhz", 8)
+        prev_mcu = previous.get("mcu_profile")
+        if mcu_profile is not None and mcu_profile["key"] != prev_mcu:
+            raise ValueError("Selected --mcu differs from the replayed batch MCU profile")
+        if mcu_profile is None and prev_mcu:
+            mcu_profile = mcu_profile_by_key(prev_mcu)
         address = sensor.address(previous.get("address"))
         if not set(variants).issubset(previous["images"]) or qualify or driver or images:
             raise ValueError("Select firmware from the current experiment to replay")
     sensor = sensor or SHT45
     address = sensor.address(address)
     sensor.validate(steps)
-    board_digest = hashlib.sha256(board_bytes(sensor, address, clock_mhz)).hexdigest()
+    if mcu_profile is not None:
+        if sensor.key not in mcu_profile["sensor_keys"] or address != sensor.address():
+            raise ValueError(f"MCU profile {mcu_profile['key']} currently supports SHT45 at 0x44 only")
+        if not (images or replay) and not set(variants).issubset(mcu_profile["variants"]):
+            raise ValueError(f"Variants {list(variants)} unsupported by {mcu_profile['key']}; "
+                             f"choose from {', '.join(mcu_profile['variants'])}")
+    board_digest = (hashlib.sha256(board_bytes(sensor, address, clock_mhz)).hexdigest()
+                    if mcu_profile is None
+                    else sha(ROOT / "platform" / mcu_profile["repl"]))
     model_digest = sha(sensor.model) if sensor.model else None
     if replay and (previous["board_sha256"] != board_digest or previous.get("model_sha256") != model_digest):
         raise ValueError("The board or sensor model has changed since this experiment")
@@ -334,7 +359,7 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
         if set(variants) != set(images) or qualify or driver:
             raise ValueError("Provide one prebuilt ELF per selected variant")
         for path in images.values():
-            check_elf(path)
+            check_elf(path, mcu_profile=mcu_profile)
     if signals is not None:
         if not (images or replay) or qualify:
             raise ValueError("SRAM observation requires a prebuilt ELF")
@@ -343,7 +368,8 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
     renode = find_renode()
     gcc = None if images or replay else find_gcc()
     save_json(folder / "scenario.json", [s.record() for s in steps])
-    (folder / "experiment.resc").write_text(script(steps, sensor, address, signals, clock_mhz), encoding="ascii")
+    (folder / "experiment.resc").write_text(script(steps, sensor, address, signals, clock_mhz, mcu_profile=mcu_profile),
+                                            encoding="ascii")
     info = {
         "run": folder.name, "created_utc": now(),
         "mode": "qualify" if qualify else "test",
@@ -355,6 +381,8 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
         "steps": len(steps), "rounds": rounds, "jobs": min(jobs, rounds * len(variants)),
         "images": {}, "entries": []
     }
+    if mcu_profile is not None:
+        info["mcu_profile"] = mcu_profile["key"]
     if clock_mhz == 72:
         info.update(clock_mhz=clock_mhz, rcc_sha256=sha(RCC_MODEL))
     if signals:
@@ -386,7 +414,7 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
                 licence = original.parent / name
                 if licence.is_file():
                     shutil.copyfile(licence, target / name)
-            check_elf(target / "firmware.elf")
+            check_elf(target / "firmware.elf", mcu_profile=mcu_profile)
             if replay and sha(target / "firmware.elf") != previous["images"][variant]:
                 raise ValueError("Firmware changed during replay")
             manifests = previous.get("projects", {}) if replay else snapshots or {}
@@ -397,6 +425,9 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
             inputs = project or read_project(sensor.example)
             info["projects"][variant] = build_project(target, gcc, inputs, address, variant=variant,
                                                       clock_mhz=clock_mhz)
+        elif mcu_profile is not None:
+            build_example(target, gcc, variant, clock_mhz=clock_mhz, mcu_profile=mcu_profile)
+            info["projects"][variant] = decoder_snapshot(target)
         elif variant in ("cube", "sensirion"):
             build_cube(target, gcc, vendor=variant == "sensirion", clock_mhz=clock_mhz)
         else:
@@ -418,9 +449,10 @@ def run_batch(folder, steps, variants, rounds=1, jobs=1, *, qualify=False,
         context = dict(variant=variant, round=n)
         process = simulate(directory, target / "firmware.elf", steps, renode,
                            lambda pid: log(event="running", pid=pid, **context),
-                           sensor=sensor, address=address, signals=signals, clock_mhz=clock_mhz)
+                           sensor=sensor, address=address, signals=signals, clock_mhz=clock_mhz,
+                           mcu_profile=mcu_profile)
         result = evaluate(directory, steps, process, variant, qualify, sensor, address, signals,
-                          audit=True, clock_mhz=clock_mhz)
+                          audit=True, clock_mhz=clock_mhz, mcu_profile=mcu_profile)
         save_json(directory / "evidence.json", result)
         entry = summarize(result, n)
         log(event="finish", **entry)

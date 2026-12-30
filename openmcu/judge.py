@@ -299,7 +299,7 @@ def memory_output(row, trace, number, fields, signals, previous):
 
 
 def inspect_run(directory, steps, process, sensor=SHT45, address=None, signals=None, audit=False,
-                clock_mhz=8):
+                clock_mhz=8, mcu_profile=None):
     log = (directory / "renode.log").read_text(encoding="utf-8", errors="replace")
     chunks = re.split(r"Script: LAB CASE (\d+)\b", log)
     labels = [int(n) for n in chunks[1::2]]
@@ -325,6 +325,15 @@ def inspect_run(directory, steps, process, sensor=SHT45, address=None, signals=N
     elif signals and not initial:
         problem_code = "MEMORY"
         problem = "启动窗口结束时缺少内存观测，请核对 ELF 变量和启动时长。"
+    elif not signals and boot != "READY" and mcu_profile is not None:
+        found4 = re.findall(r"i2c1: LAB GPIO (\d+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)", chunks[0])
+        cfgr4 = int(found4[0][4]) if found4 else None
+        if cfgr4 is not None and cfgr4 & 0x3:
+            problem_code = "CLOCK_PROFILE"
+            problem = f"F4 启动未完成且 CFGR={cfgr4:#x} 未保持 16 MHz HSI 时钟源（SW 非 0）。"
+        else:
+            problem_code = "BOOT"
+            problem = "启动窗口内未收到 READY，先检查串口及固件入口。"
     elif not signals and boot != "READY":
         found_gpio = re.findall(r"i2c1: LAB GPIO (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)", chunks[0])
         cfgr = int(found_gpio[0][3]) if found_gpio else None
@@ -364,7 +373,10 @@ def inspect_run(directory, steps, process, sensor=SHT45, address=None, signals=N
                 previous, memory_error = memory_output(row, trace, index, fields, signals, previous)
             decision = judge_step(row, step, trace, sensor, address, calibration)
             setup_issue = None
-            if audit:
+            if audit and mcu_profile is not None:
+                row["wiring"], setup_issue = check_wiring(trace, timing, mcu_profile["pclk1_mhz"],
+                                                         profile=mcu_profile)
+            elif audit:
                 row["wiring"], setup_issue = check_wiring(trace, timing, 36 if clock_mhz == 72 else 8)
             if not problem and memory_error:
                 status, code, message = BLOCKED, "MEMORY", memory_error

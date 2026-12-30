@@ -1,6 +1,7 @@
 """Unit checks for the STM32F4 spike profile and the opt-in F4 wiring branch."""
 
 import unittest
+from pathlib import Path
 
 from openmcu import emulator
 from openmcu.f4_spike import F4_INSPECT, OTYPER_HOOK, STEPS, port_board, spike_script
@@ -76,6 +77,34 @@ class F4ProfileTests(unittest.TestCase):
         self.assertNotIn("GPIOB_CRL", ported)
         with self.assertRaises(ValueError):
             port_board(source.replace("I2C_CR2 = 8u;", "I2C_CR2 = 9u;"), "good")
+
+    def test_profile_alias_and_extra_board_controls(self):
+        self.assertEqual(profile("stm32f407-spike")["key"], "stm32f407")
+        source = (ROOT / "firmware" / "board.c").read_text(encoding="utf-8")
+        self.assertIn("RCC_APB1ENR &= ~(1u << 21);", port_board(source, "no_clock"))
+        self.assertIn("I2C_TRISE = 9u;", port_board(source, "rise"))
+        with self.assertRaises(ValueError):
+            port_board(source, "clock_values")
+
+    def test_emulator_main_chain_profile_script(self):
+        self.assertEqual(emulator.script(STEPS, mcu_profile=PROF), spike_script(STEPS))
+        self.assertEqual(emulator.script(STEPS), emulator.script(STEPS, mcu_profile=None))
+        with self.assertRaises(ValueError):
+            emulator.script(STEPS, mcu_profile=PROF, clock_mhz=72)
+
+    def test_run_batch_profile_guards_reject_before_running(self):
+        import tempfile
+        from openmcu.experiment import run_batch
+        with tempfile.TemporaryDirectory() as tmp:
+            for kwargs in (
+                {"qualify": True},
+                {"clock_mhz": 72},
+                {"project": object()},
+            ):
+                with self.assertRaises(ValueError):
+                    run_batch(Path(tmp) / "g", STEPS, ["good"], mcu_profile=PROF, **kwargs)
+            with self.assertRaises(ValueError):
+                run_batch(Path(tmp) / "g2", STEPS, ["cube"], mcu_profile=PROF)
 
 
 if __name__ == "__main__":

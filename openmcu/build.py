@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from .devices import AHT20, BME280, SHT45
+from .profiles import linker_script, port_f4_board
 from .scenarios import ROOT
 
 # Each edit produces an actual Cortex-M ELF. The oracle never reads this table.
@@ -114,7 +115,49 @@ def version(tool):
     return output.splitlines()[0]
 
 
-def check_elf(path):
+def check_elf(path, mcu_profile=None):
+    if mcu_profile is not None:
+        return _check_profile_elf(path, mcu_profile)
+    return _check_elf_f103(path)
+
+
+def _check_profile_elf(path, prof):
+    flash_low, flash_high = prof["flash_origin"], prof["flash_origin"] + prof["flash_kb"] * 1024
+    ram_low, ram_high = prof["ram_origin"], prof["ram_origin"] + prof["ram_kb"] * 1024
+    with Path(path).open("rb") as stream:
+        header = stream.read(52)
+        if len(header) != 52 or header[:6] != b"\x7fELF\x01\x01":
+            raise ValueError("Expected a little-endian 32-bit ARM ELF")
+        kind, machine = struct.unpack_from("<HH", header, 16)
+        entry, offset = struct.unpack_from("<II", header, 24)
+        size, count = struct.unpack_from("<HH", header, 42)
+        if (kind, machine) != (2, 40) or not flash_low <= entry < flash_high:
+            raise ValueError(f"Expected a linked ARM executable for {prof['key']} flash")
+        length = os.fstat(stream.fileno()).st_size
+        if size != 32 or not count or offset + size * count > length:
+            raise ValueError("Invalid program header table")
+        vectors = None
+        for i in range(count):
+            stream.seek(offset + i * size)
+            kind, file_pos, vma, lma, nbytes, memory, _, _ = struct.unpack("<8I", stream.read(32))
+            if kind != 1:
+                continue
+            in_flash = flash_low <= vma and vma + memory <= flash_high
+            in_ram = ram_low <= vma and vma + memory <= ram_high
+            if not (in_flash or in_ram) or nbytes > memory or file_pos + nbytes > length:
+                raise ValueError("Truncated or out-of-range load segment for MCU profile")
+            if nbytes and (lma < flash_low or lma + nbytes > flash_high):
+                raise ValueError("Only flash-loaded firmware is supported for MCU profile")
+            if lma == flash_low and nbytes >= 8:
+                stream.seek(file_pos)
+                vectors = struct.unpack("<II", stream.read(8))
+        if not vectors or not ram_low < vectors[0] <= ram_high:
+            raise ValueError("Missing or incompatible stack pointer in the boot vector")
+        if not flash_low < vectors[1] < flash_high or not (vectors[1] & 1):
+            raise ValueError("The Cortex-M reset vector must point to Thumb code in flash")
+
+
+def _check_elf_f103(path):
     with Path(path).open("rb") as stream:
         header = stream.read(52)
         if len(header) != 52 or header[:6] != b"\x7fELF\x01\x01":
@@ -180,15 +223,16 @@ def mutate(dest, variant, mutation, clock_mhz=8):
     (dest.parent / "control.diff").write_bytes("".join(diff).encode("utf-8"))
 
 
-def compile_elf(dest, gcc, sources, flags=(), clock_mhz=8):
+def compile_elf(dest, gcc, sources, flags=(), clock_mhz=8, mcu_profile=None, ld_script="src/stm32f103.ld"):
     debug = ["-g"] if os.getenv("OPENMCU_STRIP_DEBUG") != "1" else ["-Wl,--strip-debug"]
+    cpu = mcu_profile["cpu"] if mcu_profile is not None else "cortex-m3"
     cmd = [
-        str(gcc), "-mcpu=cortex-m3", "-mthumb", "-std=gnu11", "-Os", *debug,
+        str(gcc), f"-mcpu={cpu}", "-mthumb", "-std=gnu11", "-Os", *debug,
         "-ffreestanding", "-fno-builtin", "-Wall", "-Wextra", "-Werror",
         "-ffunction-sections", "-fdata-sections", "-nostdlib", "-Wl,--gc-sections",
         "-fdebug-prefix-map=" + str(dest.resolve()) + "=.",
-        "-ffile-prefix-map=" + str(dest.resolve()) + "=.", "-T", "src/stm32f103.ld",
-        *(["-DLAB_PLL72"] if clock_mhz == 72 else []),
+        "-ffile-prefix-map=" + str(dest.resolve()) + "=.", "-T", ld_script,
+        *(["-DLAB_PLL72"] if clock_mhz == 72 and mcu_profile is None else []),
         *flags, *sources, "-lgcc", "-o", "firmware.elf"
     ]
     with (dest / "build.log").open("wb") as out:
@@ -201,12 +245,30 @@ def compile_elf(dest, gcc, sources, flags=(), clock_mhz=8):
         failures = [line for line in lines if "error:" in line or "undefined reference" in line]
         detail = "\n".join((failures or lines)[:4])[:1200]
         raise RuntimeError(f"ARM GCC failed. See {dest / 'build.log'}\n{detail}")
-    check_elf(dest / "firmware.elf")
+    check_elf(dest / "firmware.elf", mcu_profile=mcu_profile)
 
 
-def build_example(dest, gcc, variant, source=None, clock_mhz=8):
+def build_example(dest, gcc, variant, source=None, clock_mhz=8, mcu_profile=None):
+    if mcu_profile is not None:
+        return build_profile_example(dest, gcc, variant, mcu_profile)
     copy_example(dest / "src", variant, source, clock_mhz)
     compile_elf(dest, gcc, ["src/" + name for name in SOURCES if name.endswith(".c")], clock_mhz=clock_mhz)
+
+
+def build_profile_example(dest, gcc, variant, prof):
+    if variant not in prof["variants"]:
+        raise ValueError(f"Variant {variant!r} is not supported by MCU profile {prof['key']}")
+    src = dest / "src"
+    src.mkdir(parents=True, exist_ok=True)
+    for name in SOURCES:
+        shutil.copyfile(ROOT / "firmware" / name, src / name)
+    board_path = src / "board.c"
+    board_path.write_text(port_f4_board(board_path.read_text(encoding="utf-8"), variant), encoding="utf-8")
+    if variant in MUTATIONS and MUTATIONS[variant] is not None:
+        mutate(src, variant, MUTATIONS[variant], clock_mhz=8)
+    (src / "stm32f4.ld").write_text(linker_script(prof), encoding="utf-8")
+    compile_elf(dest, gcc, ["src/" + name for name in SOURCES if name.endswith(".c")],
+                mcu_profile=prof, ld_script="src/stm32f4.ld")
 
 
 def find_cube():

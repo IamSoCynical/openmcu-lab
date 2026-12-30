@@ -7,7 +7,8 @@ import time
 
 from .build import NO_WINDOW
 from .devices import AHT20, BME280, SHT45, RCC_MODEL, board_bytes
-from .scenarios import MIN_WAIT_US
+from .profiles import F4_INSPECT, OTYPER_HOOK
+from .scenarios import MIN_WAIT_US, ROOT
 from .signals import observe_window, parse_signals
 
 # Capture the otherwise unmodelled timing writes and the configuration in
@@ -115,8 +116,20 @@ def window(index, ms, signals):
     ]
 
 
-def script(steps, sensor=SHT45, address=None, signals=None, clock_mhz=8):
+def script(steps, sensor=SHT45, address=None, signals=None, clock_mhz=8, mcu_profile=None):
     sensor.validate(steps)
+    if mcu_profile is not None:
+        if sensor != SHT45 or signals is not None or address not in (None, SHT45.address()):
+            raise ValueError("MCU profile runs support bus-observed SHT45 at address 0x44 only")
+        if clock_mhz != 8:
+            raise ValueError("MCU profile clock is fixed (16 MHz HSI); --clock 72 applies to stm32f103 only")
+        base = script(steps, sensor, address, signals, clock_mhz)
+        if INSPECT_I2C.strip() not in base:
+            raise AssertionError("Stock I2C inspect block missing")
+        resc = base.replace(INSPECT_I2C.strip(), F4_INSPECT)
+        resc = resc.replace('log "LAB AUDIT 1"', 'log "LAB AUDIT 1"\n' + OTYPER_HOOK, 1)
+        return resc.replace("sysbus.cpu PerformanceInMips 8",
+                            f"sysbus.cpu PerformanceInMips {mcu_profile['mips']}")
     if clock_mhz not in (8,72):
         raise ValueError("Unsupported clock profile")
     if clock_mhz == 72:
@@ -235,15 +248,18 @@ def peripheral_script(steps, sensor, address, signals):
 
 
 def simulate(directory, elf, steps, renode, on_launch=None, *, sensor=SHT45, address=None, signals=None,
-             clock_mhz=8):
+             clock_mhz=8, mcu_profile=None):
     directory.mkdir(parents=True)
     shutil.copyfile(elf, directory / "firmware.elf")
-    (directory / "lab.repl").write_bytes(board_bytes(sensor, address, clock_mhz))
-    if clock_mhz == 72:
+    board = (board_bytes(sensor, address, clock_mhz) if mcu_profile is None
+             else (ROOT / "platform" / mcu_profile["repl"]).read_bytes())
+    (directory / "lab.repl").write_bytes(board)
+    if clock_mhz == 72 and mcu_profile is None:
         shutil.copyfile(RCC_MODEL, directory / RCC_MODEL.name)
     if sensor.model:
         shutil.copyfile(sensor.model, directory / sensor.model.name)
-    (directory / "lab.resc").write_text(script(steps, sensor, address, signals, clock_mhz), encoding="ascii")
+    (directory / "lab.resc").write_text(script(steps, sensor, address, signals, clock_mhz, mcu_profile=mcu_profile),
+                                        encoding="ascii")
     # AntShell saves a monitor history even when --disable-gui is used.
     # Sharing its default file can abort concurrent sessions on Windows.
     (directory / "config.ini").write_text(
