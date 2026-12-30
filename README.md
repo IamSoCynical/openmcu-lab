@@ -327,7 +327,7 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 
 ## 证据和依据
 
-项目文档随功能和测试证据同步维护，见 [文档维护约定](AGENT.md)。
+项目文档随功能和测试证据同步维护，见 [文档维护约定](AGENT.md)。在 `openmcu/` 目录内查看源码时，可直接阅读包内操作手册 [openmcu/README.md](openmcu/README.md) 按步骤操作。
 
 单器件批次保存 `scenario.json`、`experiment.resc`、`batch.json`、`progress.jsonl`、`result.json` 和 `index.html`。每个固件有独立的 ELF，每轮有独立的 Renode 配置、监视脚本、原始日志、串口响应和 `evidence.json`。换型时每个器件在各自子目录记录，顶层保存共用条件、结果和独立报告。文件校验用于发现误改和版本混用。分享可用单个 HTML。原始日志和调试版固件可能包含本机路径。随包 demo 对日志的两个路径前缀脱敏，重新计算摘要并复核判定。
 
