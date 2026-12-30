@@ -1,0 +1,135 @@
+{
+  "verdict": "PASS",
+  "exit": 0,
+  "changes": {
+    "fixed": [
+      {
+        "round": 1,
+        "step": 1,
+        "name": "室温与补偿",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 2,
+        "name": "温度下降",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 3,
+        "name": "温度补偿变化",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 4,
+        "name": "湿度量纲",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 6,
+        "name": "通信恢复",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 8,
+        "name": "负温与恢复",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 9,
+        "name": "低温下界",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 10,
+        "name": "高温上界",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 11,
+        "name": "独立复核点",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      }
+    ],
+    "regressed": [],
+    "still_failing": [],
+    "blocked": [],
+    "unblocked": []
+  },
+  "holdout_changes": {
+    "fixed": [
+      {
+        "round": 1,
+        "step": 1,
+        "name": "额外验证 01",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 2,
+        "name": "额外验证 02",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 3,
+        "name": "额外验证 03",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 5,
+        "name": "额外验证 05",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 6,
+        "name": "额外验证 06",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 7,
+        "name": "额外验证 07",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 8,
+        "name": "额外验证 08",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      }
+    ],
+    "regressed": [],
+    "still_failing": [],
+    "blocked": [],
+    "unblocked": []
+  },
+  "holdout_steps": 8,
+  "holdout_result": "c6020b6b9cbcbf1ab1d19444c9c0510005ac70009099b5255d3ae9df564ebfa1",
+  "original_result": "8dfc4910312c367b91cec76fe99c24768a7c28d300cc8d07f2caf6786bceec7e"
+}

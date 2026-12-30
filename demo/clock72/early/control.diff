@@ -1,0 +1,10 @@
+--- a/board.c
++++ b/board.c
+@@ -221,6 +221,6 @@
+     if (!i2c_write(SHT45_ADDRESS, &command, 1)) {
+         return false;
+     }
+-    delay_ms(10);
++    delay_ms(1);
+     return i2c_read(SHT45_ADDRESS, frame, 6);
+ }

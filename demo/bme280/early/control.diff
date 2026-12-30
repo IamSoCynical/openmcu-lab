@@ -1,0 +1,11 @@
+--- a/adapter.c
++++ b/adapter.c
+@@ -61,7 +61,7 @@
+     if (!configure(BME280_REG_CTRL_MEAS, 0x25)) {
+         return SAMPLE_BUS_ERROR;
+     }
+-    delay_ms(10);
++    delay_ms(1);
+     if (bme280_get_sensor_data(BME280_TEMP | BME280_HUM, &data, &device) != BME280_OK) {
+         return SAMPLE_BUS_ERROR;
+     }

@@ -1,0 +1,61 @@
+{
+  "run": "aht20",
+  "created_utc": "2026-12-28T03:24:19+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "fc7f6c21176cd5387eb7ddfdd91948a3618adb847256a18317753a05be605e50",
+  "experiment_sha256": "d219d1cf51eb89987f559eb84ba50ec3063ed2bc3623fda321b703accdd84529",
+  "sensor": "aht20",
+  "address": 56,
+  "projects": {
+    "project": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "src/driver_aht20.c"
+      ],
+      "include_dirs": [
+        "src"
+      ],
+      "defines": {},
+      "files": {
+        "src/driver_aht20.c": "501ed59933c932bc72112e4cb2dc411b35ee6f63b2c5609d3f491bde8cfaae3b",
+        "src/driver_aht20.h": "d193431bcb8c1f2dbfa7e294fcd43e6c8d8821f932c4fe38ac1802cee64f0905",
+        "LICENSE": "81753bf783b8e971fcbcac6e4008d58f32c44818f3678df9774414565cb7c465"
+      },
+      "interface": "libdriver-aht20",
+      "adapter_sha256": "b3a73590bb5bd2d5525d0aa0c6920bb1b2b53d45e19cbbc7b0c45fb2aecca102"
+    }
+  },
+  "board_sha256": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+  "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 1,
+  "images": {
+    "project": "a4e63256391dae2342835554af943a93eba5c964f48b35b4634d10eaa76f68bb"
+  },
+  "entries": [
+    {
+      "variant": "project",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 18024,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 15.157
+      },
+      "round": 1
+    }
+  ],
+  "seconds": 16.187,
+  "exit": 0
+}

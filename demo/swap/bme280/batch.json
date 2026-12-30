@@ -1,0 +1,43 @@
+{
+  "run": "bme280",
+  "created_utc": "2026-12-28T03:24:19+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "fc7f6c21176cd5387eb7ddfdd91948a3618adb847256a18317753a05be605e50",
+  "experiment_sha256": "60e79ca4b3ad241d9fa0102607f7ffe0510d1e7fe9b50881003e360e818293e1",
+  "sensor": "bme280",
+  "address": 118,
+  "projects": {
+    "good": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    }
+  },
+  "board_sha256": "47b4d0ef3b1a2a30c8f3666fc342618f44e1aafc51833041dc4e85afd7c60c19",
+  "model_sha256": null,
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 1,
+  "images": {
+    "good": "97c4a6dd48bff3305fc87d1bbdb6c205fe446c78acdf9eeb930f00b028dd3301"
+  },
+  "entries": []
+}

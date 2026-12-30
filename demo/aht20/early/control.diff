@@ -1,0 +1,11 @@
+--- a/adapter.c
++++ b/adapter.c
+@@ -20,7 +20,7 @@
+     if (!i2c_write(SENSOR_ADDRESS, command, sizeof(command))) {
+         return SAMPLE_BUS_ERROR;
+     }
+-    delay_ms(81);
++    delay_ms(1);
+     if (!i2c_read(SENSOR_ADDRESS, frame, SENSOR_FRAME_BYTES)) {
+         return SAMPLE_BUS_ERROR;
+     }

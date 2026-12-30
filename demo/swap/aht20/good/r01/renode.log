@@ -1,0 +1,173 @@
+[11:24:24.0103] [INFO] Loaded monitor commands from: [local]/monitor.py
+[11:24:24.0600] [INFO] Including script(s): [local]/lab.resc
+[11:24:24.0763] [INFO] System bus created.
+[11:24:27.5470] [INFO] sysbus: Loading block of 1628 bytes length at 0x8000000.
+[11:24:28.3931] [INFO] cpu: Guessing VectorTableOffset value to be 0x8000000.
+[11:24:28.4045] [INFO] cpu: Setting initial values: PC = 0x8000045, SP = 0x20005000.
+[11:24:28.4071] [INFO] machine-0: Machine started.
+[11:24:28.5002] [WARNING] i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).
+[11:24:28.5009] [WARNING] i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9).
+[11:24:29.6254] [INFO] i2c1: LAB TX 113 113 102003
+[11:24:29.6428] [INFO] i2c1: LAB RX 1 24 24
+[11:24:31.8797] [INFO] machine-0: Machine paused.
+[11:24:31.8906] [INFO] Script: LAB CASE 1
+[11:24:31.9168] [INFO] machine-0: Machine resumed.
+[11:24:31.9200] [INFO] i2c1: LAB TX 112 112 530086
+[11:24:31.9207] [INFO] i2c1: LAB TX 172 172 530100
+[11:24:31.9208] [INFO] i2c1: LAB TX 51 51 530101
+[11:24:31.9208] [INFO] i2c1: LAB TX 0 0 530103
+[11:24:32.4518] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:32.4520] [INFO] i2c1: LAB TX 113 113 611111
+[11:24:32.4533] [INFO] i2c1: LAB RX 1 24 24
+[11:24:32.4534] [INFO] i2c1: LAB RX 2 153 153
+[11:24:32.4535] [INFO] i2c1: LAB RX 3 153 153
+[11:24:32.4535] [INFO] i2c1: LAB RX 4 166 166
+[11:24:32.4537] [INFO] i2c1: LAB RX 5 0 0
+[11:24:32.4538] [INFO] i2c1: LAB RX 6 0 0
+[11:24:32.4539] [INFO] i2c1: LAB RX 7 80 80
+[11:24:32.4922] [INFO] machine-0: Machine paused.
+[11:24:32.4949] [INFO] Script: LAB CASE 2
+[11:24:32.4987] [INFO] machine-0: Machine resumed.
+[11:24:32.5004] [INFO] i2c1: LAB TX 112 112 636086
+[11:24:32.5006] [INFO] i2c1: LAB TX 172 172 636100
+[11:24:32.5007] [INFO] i2c1: LAB TX 51 51 636101
+[11:24:32.5008] [INFO] i2c1: LAB TX 0 0 636103
+[11:24:33.0224] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:33.0226] [INFO] i2c1: LAB TX 113 113 717111
+[11:24:33.0237] [INFO] i2c1: LAB RX 1 24 24
+[11:24:33.0238] [INFO] i2c1: LAB RX 2 153 153
+[11:24:33.0239] [INFO] i2c1: LAB RX 3 153 153
+[11:24:33.0239] [INFO] i2c1: LAB RX 4 165 165
+[11:24:33.0239] [INFO] i2c1: LAB RX 5 153 153
+[11:24:33.0240] [INFO] i2c1: LAB RX 6 154 154
+[11:24:33.0240] [INFO] i2c1: LAB RX 7 246 246
+[11:24:33.0656] [INFO] machine-0: Machine paused.
+[11:24:33.0688] [INFO] Script: LAB CASE 3
+[11:24:33.0735] [INFO] machine-0: Machine resumed.
+[11:24:33.0752] [INFO] i2c1: LAB TX 112 112 742086
+[11:24:33.0754] [INFO] i2c1: LAB TX 172 172 742100
+[11:24:33.0754] [INFO] i2c1: LAB TX 51 51 742101
+[11:24:33.0755] [INFO] i2c1: LAB TX 0 0 742103
+[11:24:33.6418] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:33.6418] [INFO] i2c1: LAB TX 113 113 823111
+[11:24:33.6429] [INFO] i2c1: LAB RX 1 24 24
+[11:24:33.6430] [INFO] i2c1: LAB RX 2 153 153
+[11:24:33.6430] [INFO] i2c1: LAB RX 3 153 153
+[11:24:33.6430] [INFO] i2c1: LAB RX 4 167 167
+[11:24:33.6431] [INFO] i2c1: LAB RX 5 51 51
+[11:24:33.6431] [INFO] i2c1: LAB RX 6 51 51
+[11:24:33.6431] [INFO] i2c1: LAB RX 7 31 31
+[11:24:33.6769] [INFO] machine-0: Machine paused.
+[11:24:33.6796] [INFO] Script: LAB CASE 4
+[11:24:33.6850] [INFO] machine-0: Machine resumed.
+[11:24:33.6867] [INFO] i2c1: LAB TX 112 112 848086
+[11:24:33.6869] [INFO] i2c1: LAB TX 172 172 848100
+[11:24:33.6869] [INFO] i2c1: LAB TX 51 51 848101
+[11:24:33.6869] [INFO] i2c1: LAB TX 0 0 848103
+[11:24:34.0628] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:34.0628] [INFO] i2c1: LAB TX 113 113 929111
+[11:24:34.0638] [INFO] i2c1: LAB RX 1 24 24
+[11:24:34.0639] [INFO] i2c1: LAB RX 2 83 83
+[11:24:34.0639] [INFO] i2c1: LAB RX 3 51 51
+[11:24:34.0639] [INFO] i2c1: LAB RX 4 55 55
+[11:24:34.0640] [INFO] i2c1: LAB RX 5 51 51
+[11:24:34.0640] [INFO] i2c1: LAB RX 6 51 51
+[11:24:34.0640] [INFO] i2c1: LAB RX 7 47 47
+[11:24:34.0939] [INFO] machine-0: Machine paused.
+[11:24:34.0960] [INFO] Script: LAB CASE 5
+[11:24:34.0985] [INFO] machine-0: Machine resumed.
+[11:24:34.1044] [INFO] i2c1: LAB TX 112 114 954086
+[11:24:34.1045] [WARNING] i2c1: Child address changed to 0x39, but target is not registered
+[11:24:34.2272] [INFO] machine-0: Machine paused.
+[11:24:34.2295] [INFO] Script: LAB CASE 6
+[11:24:34.2327] [INFO] machine-0: Machine resumed.
+[11:24:34.2345] [INFO] i2c1: LAB TX 112 112 1060086
+[11:24:34.2347] [INFO] i2c1: LAB TX 172 172 1060100
+[11:24:34.2347] [INFO] i2c1: LAB TX 51 51 1060101
+[11:24:34.2347] [INFO] i2c1: LAB TX 0 0 1060103
+[11:24:34.5899] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:34.5900] [INFO] i2c1: LAB TX 113 113 1141111
+[11:24:34.5911] [INFO] i2c1: LAB RX 1 24 24
+[11:24:34.5912] [INFO] i2c1: LAB RX 2 110 110
+[11:24:34.5912] [INFO] i2c1: LAB RX 3 20 20
+[11:24:34.5912] [INFO] i2c1: LAB RX 4 133 133
+[11:24:34.5912] [INFO] i2c1: LAB RX 5 92 92
+[11:24:34.5913] [INFO] i2c1: LAB RX 6 41 41
+[11:24:34.5913] [INFO] i2c1: LAB RX 7 107 107
+[11:24:34.6251] [INFO] machine-0: Machine paused.
+[11:24:34.6272] [INFO] Script: LAB CASE 7
+[11:24:34.6297] [INFO] machine-0: Machine resumed.
+[11:24:34.6313] [INFO] i2c1: LAB TX 112 112 1166086
+[11:24:34.6314] [INFO] i2c1: LAB TX 172 172 1166100
+[11:24:34.6314] [INFO] i2c1: LAB TX 51 51 1166101
+[11:24:34.6315] [INFO] i2c1: LAB TX 0 0 1166103
+[11:24:34.9104] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:34.9105] [INFO] i2c1: LAB TX 113 115 1247111
+[11:24:34.9105] [WARNING] i2c1: Child address changed to 0x39, but target is not registered
+[11:24:35.0036] [INFO] machine-0: Machine paused.
+[11:24:35.0060] [INFO] Script: LAB CASE 8
+[11:24:35.0109] [INFO] machine-0: Machine resumed.
+[11:24:35.0129] [INFO] i2c1: LAB TX 112 112 1272096
+[11:24:35.0131] [INFO] i2c1: LAB TX 172 172 1272100
+[11:24:35.0131] [INFO] i2c1: LAB TX 51 51 1272101
+[11:24:35.0131] [INFO] i2c1: LAB TX 0 0 1272103
+[11:24:35.3221] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:35.3222] [INFO] i2c1: LAB TX 113 113 1353111
+[11:24:35.3229] [INFO] i2c1: LAB RX 1 24 24
+[11:24:35.3229] [INFO] i2c1: LAB RX 2 75 75
+[11:24:35.3229] [INFO] i2c1: LAB RX 3 133 133
+[11:24:35.3230] [INFO] i2c1: LAB RX 4 35 35
+[11:24:35.3230] [INFO] i2c1: LAB RX 5 3 3
+[11:24:35.3230] [INFO] i2c1: LAB RX 6 71 71
+[11:24:35.3230] [INFO] i2c1: LAB RX 7 222 222
+[11:24:35.3574] [INFO] machine-0: Machine paused.
+[11:24:35.3594] [INFO] Script: LAB CASE 9
+[11:24:35.3622] [INFO] machine-0: Machine resumed.
+[11:24:35.3636] [INFO] i2c1: LAB TX 112 112 1378086
+[11:24:35.3637] [INFO] i2c1: LAB TX 172 172 1378100
+[11:24:35.3637] [INFO] i2c1: LAB TX 51 51 1378101
+[11:24:35.3638] [INFO] i2c1: LAB TX 0 0 1378103
+[11:24:35.6916] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:35.6918] [INFO] i2c1: LAB TX 113 113 1459111
+[11:24:35.6927] [INFO] i2c1: LAB RX 1 24 24
+[11:24:35.6928] [INFO] i2c1: LAB RX 2 0 0
+[11:24:35.6928] [INFO] i2c1: LAB RX 3 0 0
+[11:24:35.6928] [INFO] i2c1: LAB RX 4 0 0
+[11:24:35.6928] [INFO] i2c1: LAB RX 5 204 204
+[11:24:35.6928] [INFO] i2c1: LAB RX 6 205 205
+[11:24:35.6929] [INFO] i2c1: LAB RX 7 32 32
+[11:24:35.7362] [INFO] machine-0: Machine paused.
+[11:24:35.7384] [INFO] Script: LAB CASE 10
+[11:24:35.7418] [INFO] machine-0: Machine resumed.
+[11:24:35.7433] [INFO] i2c1: LAB TX 112 112 1484086
+[11:24:35.7434] [INFO] i2c1: LAB TX 172 172 1484100
+[11:24:35.7435] [INFO] i2c1: LAB TX 51 51 1484101
+[11:24:35.7435] [INFO] i2c1: LAB TX 0 0 1484103
+[11:24:36.0544] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:36.0545] [INFO] i2c1: LAB TX 113 113 1565111
+[11:24:36.0552] [INFO] i2c1: LAB RX 1 24 24
+[11:24:36.0553] [INFO] i2c1: LAB RX 2 255 255
+[11:24:36.0553] [INFO] i2c1: LAB RX 3 255 255
+[11:24:36.0553] [INFO] i2c1: LAB RX 4 250 250
+[11:24:36.0554] [INFO] i2c1: LAB RX 5 204 204
+[11:24:36.0554] [INFO] i2c1: LAB RX 6 205 205
+[11:24:36.0554] [INFO] i2c1: LAB RX 7 64 64
+[11:24:36.0858] [INFO] machine-0: Machine paused.
+[11:24:36.0875] [INFO] Script: LAB CASE 11
+[11:24:36.0904] [INFO] machine-0: Machine resumed.
+[11:24:36.0920] [INFO] i2c1: LAB TX 112 112 1590086
+[11:24:36.0921] [INFO] i2c1: LAB TX 172 172 1590100
+[11:24:36.0922] [INFO] i2c1: LAB TX 51 51 1590101
+[11:24:36.0922] [INFO] i2c1: LAB TX 0 0 1590103
+[11:24:36.3968] [WARNING] i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).
+[11:24:36.3968] [INFO] i2c1: LAB TX 113 113 1671111
+[11:24:36.3976] [INFO] i2c1: LAB RX 1 24 24
+[11:24:36.3976] [INFO] i2c1: LAB RX 2 208 208
+[11:24:36.3976] [INFO] i2c1: LAB RX 3 0 0
+[11:24:36.3977] [INFO] i2c1: LAB RX 4 6 6
+[11:24:36.3977] [INFO] i2c1: LAB RX 5 137 137
+[11:24:36.3977] [INFO] i2c1: LAB RX 6 213 213
+[11:24:36.3977] [INFO] i2c1: LAB RX 7 143 143
+[11:24:36.4239] [INFO] machine-0: Machine paused.
+[11:24:36.4256] [INFO] Script: LAB FINISHED
+[11:24:36.4491] [INFO] machine-0: Disposed.

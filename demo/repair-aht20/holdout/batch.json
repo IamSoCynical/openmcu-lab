@@ -1,0 +1,22 @@
+{
+  "run": "holdout",
+  "created_utc": "2026-12-28T04:02:33+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "Imported ELF",
+  "scenario_sha256": "dfa218d30c3698577c4e5711d9ba1560fdc91418caf5af737cdb1d841c630989",
+  "experiment_sha256": "ba70c87aff38c6104b369a8c9aeff63c912e32bde5a042a89ac30e319a60025d",
+  "sensor": "aht20",
+  "address": 56,
+  "projects": {},
+  "board_sha256": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+  "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+  "steps": 8,
+  "rounds": 1,
+  "jobs": 2,
+  "images": {
+    "before": "be3eac7a4718f514e45dc3a79047dc9b84dbb4456f60bb65a1911523398fa9b8",
+    "after": "f66a2db4b547967cc2703623fdb64a9a5829814a662d07618b0c1c1b4fe3669f"
+  },
+  "entries": []
+}

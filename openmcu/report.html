@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>OpenMCU Lab · 驱动实验</title>
+  <style><!--LAB_CSS--></style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><i aria-hidden="true"></i>OpenMCU <span>Lab</span></div>
+      <span class="env" id="environment"></span>
+      <div class="grow"></div>
+      <a href="/" id="home" hidden>实验首页</a>
+      <button id="openDriver" class="btn primary" hidden>接入驱动</button>
+      <button id="preflight" class="link" hidden>选型预检</button>
+      <button id="openInfo" class="link">验证范围</button>
+      <button id="download" class="btn">导出场景 <b>↓</b></button>
+    </div>
+    <nav id="switcher" aria-label="实验切换" hidden></nav>
+  </header>
+  <main>
+    <section class="summary">
+      <div>
+        <div class="kicker" id="targetName"></div>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="sheet" id="changeSummary" hidden>
+      <div class="tools">
+        <h2 id="fixTitle">复测结果</h2>
+        <div class="grow"></div>
+        <button id="savePatch" class="btn" type="button" hidden>下载差异 ↓</button>
+      </div>
+      <div class="changeBody">
+        <div id="changeList"></div>
+        <details id="patchDetails" hidden><summary>查看源码差异</summary><pre id="patchText"></pre></details>
+        <details id="extraDetails" hidden><summary id="extraTitle"></summary><div id="extraRows"></div></details>
+      </div>
+    </section>
+    <section class="sheet" id="selectionBoard" hidden>
+      <form id="constraints">
+        <label>已占用地址<input id="used" placeholder="0x3C, 0x44" maxlength="160" autocomplete="off"></label>
+        <label>芯片供电 (V)<input id="supply" type="number" step="any" min="0.01" max="100" placeholder="待补充"></label>
+        <label>周期 (ms)<input id="interval" type="number" step="any" min="0.001" max="1000000" placeholder="待补充"></label>
+        <label id="bmeLabel">BME280 地址<select id="bmeAddress">
+          <option value="118">0x76 · SDO 接地</option><option value="119">0x77 · SDO 接 VDDIO</option>
+        </select></label>
+        <button type="button" class="link" id="resetBus">还原条件</button>
+      </form>
+      <div id="options" aria-label="候选器件"></div>
+      <div id="selectionNote" class="sub" role="status"></div>
+    </section>
+    <section class="sheet">
+      <div class="tools">
+        <h2 id="matrixTitle">固件对照</h2>
+        <span class="sub" id="batchStats"></span>
+        <div class="grow"></div>
+        <button type="button" class="link" id="nextIssue" hidden>下一处异常 ↓</button>
+        <label id="roundLabel">轮次 <select id="round"></select></label>
+        <button id="edit" class="btn">编辑场景</button>
+        <button id="quick" class="btn primary" hidden>重新运行</button>
+      </div>
+      <div id="matrixArea"><table id="matrix"></table></div>
+      <div class="legend">
+        <span class="pass">✓ 通过</span><span class="fail">× 失败</span><span class="blocked">− 受阻</span>
+        <span id="matrixTip" class="sub">选择一个格子，查看这次采样的证据</span>
+      </div>
+      <div class="runState" id="runState" role="status" hidden></div>
+    </section>
+    <section class="sheet detail" id="detail">
+      <div class="tools">
+        <span class="signal" id="verdict"></span>
+        <h2 id="caseName"></h2>
+        <div class="grow"></div>
+        <div class="pager">
+          <button id="prev" class="btn" aria-label="上一个样本">←</button>
+          <span id="position"></span>
+          <button id="next" class="btn" aria-label="下一个样本">→</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="finding">
+          <div class="sub" id="stimulus"></div>
+          <div class="comparison" id="values"></div>
+          <p id="reason"></p>
+          <p id="recovery" class="sub"></p>
+          <div id="diagnostic" hidden></div>
+          <div id="proposal" hidden>
+            <p class="sub">在副本中修改这一行，复测原输入并增加 8 组新输入。</p>
+            <code id="editPreview"></code>
+            <button type="button" class="btn primary" id="fix">在副本中验证修复</button>
+            <p class="sub" id="fixStatus" role="status"></p>
+          </div>
+          <div id="refRow"></div>
+          <button type="button" class="link" id="editSample">修改这个样本 →</button>
+        </div>
+        <div class="frame">
+          <h3 id="evidenceTitle">寄存器与串口证据</h3>
+          <div id="bytes"></div>
+          <p id="byteDetail" class="sub" role="status"></p>
+          <div id="bus" class="sub"></div>
+          <code id="serial"></code>
+          <details id="setupEvidence" hidden><summary>I²C1 初始化与引脚</summary><div id="setupRows"></div></details>
+          <details id="more"><summary>查看完整记录</summary><pre id="trace"></pre></details>
+          <details id="bootDetails" hidden><summary>初始化记录与校准参数</summary><pre id="bootTrace"></pre></details>
+          <button class="link" type="button" id="saveEvidence">导出本项证据 ↓</button>
+        </div>
+      </div>
+    </section>
+    <section class="sheet" id="scope">
+      <details>
+        <summary>仿真边界与真机复核</summary>
+        <div id="bounds"></div>
+        <p>实际接线需核对芯片供电、上拉电平和引脚复用。上板后对照同一笔采样的原始帧与固件结果，实测波形、功耗和精度。</p>
+        <h3>本轮模型提示</h3><pre id="warnings"></pre>
+        <h3>复现信息</h3><pre id="meta"></pre>
+      </details>
+    </section>
+    <footer><span id="version"></span><span id="time"></span></footer>
+  </main>
+  <dialog id="inputDialog" aria-labelledby="inputTitle">
+    <form id="driverForm">
+      <div class="tools">
+        <h2 id="inputTitle">接入驱动</h2>
+        <div class="grow"></div>
+        <button type="button" class="link" id="closeInput">关闭 ×</button>
+      </div>
+      <div class="editContent">
+        <label class="stack">输入来源
+          <select id="inputKind">
+            <option value="connected" hidden>已连接的工程</option>
+            <option value="project" selected>我的驱动目录</option>
+            <option value="elf">已编译的 ELF 或 AXF</option>
+            <option value="driver">SHT45 解码器 C 文件</option>
+            <optgroup label="试用随包源码">
+              <option value="sensirion">Sensirion · SHT4x 1.1.0</option>
+              <option value="libdriver">LibDriver · AHT20 1.0.6</option>
+              <option value="bosch">Bosch · BME280 3.5.1</option>
+            </optgroup>
+          </select>
+        </label>
+        <p id="inputHint" class="sub"></p>
+        <div id="fileControls">
+          <button type="button" id="pickSource" class="btn">选择目录</button>
+          <input type="file" id="sourceDirectory" webkitdirectory multiple hidden>
+          <input type="file" id="sourceFile" hidden>
+          <span id="fileSummary" class="sub"></span>
+        </div>
+        <div id="inputSettings">
+          <label class="stack" id="elfSensorLabel" hidden>固件对应器件
+            <select id="elfSensor">
+              <option value="sht45">SHT45-AD1B</option>
+              <option value="aht20">AHT20</option>
+              <option value="bme280">BME280</option>
+            </select>
+          </label>
+          <label class="stack" id="inputAddressLabel" hidden>BME280 地址
+            <select id="inputAddress">
+              <option value="118">0x76 · SDO 接地</option>
+              <option value="119">0x77 · SDO 接 VDDIO</option>
+            </select>
+          </label>
+        </div>
+        <div id="observation" hidden>
+          <label><input id="memoryMode" type="checkbox"> 从 SRAM 读取周期采样变量</label>
+          <div id="memoryFields" hidden>
+            <label class="stack">变量配置文件
+              <input type="file" id="signalsFile" accept=".json,application/json">
+            </label>
+            <button type="button" class="link" id="exampleSignals">填入周期示例配置</button>
+            <p class="sub" id="memoryNames"></p>
+          </div>
+        </div>
+        <section id="plan" hidden>
+          <h3 id="planTitle"></h3>
+          <p id="planDetails"></p>
+          <div id="planFiles"></div>
+          <p id="planCoverage"></p>
+          <p id="planLimits" class="sub"></p>
+          <div id="planTargets"></div>
+        </section>
+        <label class="stack" id="inputModeLabel" hidden>运行方式
+          <select id="inputMode"></select>
+        </label>
+        <p id="inputScope" class="sub"></p>
+      </div>
+      <pre id="inputStatus" role="status"></pre>
+      <div class="tools bottom">
+        <span class="sub" id="inputPrivacy">仅传到本机实验台</span>
+        <div class="grow"></div>
+        <button id="checkInput" class="btn" type="button">检查输入</button>
+        <button id="runInput" class="btn primary" type="submit" disabled>运行验证</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="selection" aria-labelledby="selectionTitle">
+    <form id="selectionForm">
+      <div class="tools">
+        <h2 id="selectionTitle">选型预检</h2>
+        <div class="grow"></div>
+        <button type="button" class="link" id="closeSelection">关闭 ×</button>
+      </div>
+      <div class="editContent">
+        <p id="selectionPart"></p>
+        <div class="busForm">
+          <label>同总线已有模块的 7 位地址
+            <input id="occupied" placeholder="例如 0x3C, 0x44" maxlength="160" autocomplete="off">
+          </label>
+          <label>传感器引脚电压（V）
+            <input type="number" id="vdd" min="0.01" max="100" step="0.01" value="3.3" required>
+          </label>
+          <label>固定等待（ms）
+            <input type="number" id="delay" min="0.01" max="1000000" step="0.01" value="10" required>
+          </label>
+          <label>目标采样周期（ms）
+            <input type="number" id="period" min="0.01" max="1000000" step="0.01" value="20" required>
+          </label>
+        </div>
+        <div id="selectionResult" role="status"></div>
+        <p class="sub" id="selectionBasis"></p>
+      </div>
+      <div class="tools bottom">
+        <button type="button" class="link" id="conflict">填入冲突示例</button>
+        <div class="grow"></div>
+        <button type="submit" class="btn primary">检查条件</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editorForm">
+      <div class="tools"><h2 id="editTitle">编辑场景</h2><div class="grow"></div><button type="button" class="link" id="close" aria-label="关闭">关闭 ×</button></div>
+      <div class="editContent">
+        <p id="editHint"></p>
+        <div id="mode">
+          <label>固件 <select id="target"></select></label>
+          <label id="compareLabel"><input type="checkbox" id="compare" checked> <span id="compareText">同时跑参考固件</span></label>
+          <label id="clockLabel" hidden>时钟 <select id="clockSelect">
+            <option value="8">8 MHz · HSI</option>
+            <option value="72">72 MHz · HSE ×9</option>
+          </select></label>
+        </div>
+        <div class="presets">
+          <label>载入场景
+            <select id="preset">
+              <option value="original">本次实验</option>
+            </select>
+          </label>
+          <button type="button" class="link" id="import">导入 JSON</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </div>
+        <div id="steps"></div>
+        <button type="button" id="add" class="btn">＋ 增加样本</button>
+      </div>
+      <p role="status" id="progress"></p>
+      <div class="tools bottom"><button id="restore" type="button" class="link">还原本次输入</button><div class="grow"></div>
+        <button id="save" type="submit" class="btn">另存 JSON</button>
+        <button id="rerun" type="submit" class="btn primary">运行新实验</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="application/json" id="data"><!--LAB_DATA--></script>
+  <script><!--LAB_JS--></script>
+  <script><!--INPUT_JS--></script>
+</body>
+</html>

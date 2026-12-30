@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>OpenMCU Lab · 驱动实验</title>
+  <style>:root {
+  --ink: #162e36;
+  --muted: #587078;
+  --stroke: #d3ddda;
+  --teal: #006f65;
+  --coral: #b93620;
+  --sand: #775a23;
+  --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font: 15px/1.6 "Inter", "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f3f6f5;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body,h1,h2,h3,p { margin: 0 }
+header { background: #fff; border-bottom: 1px solid var(--stroke) }
+.top,main,#switcher { max-width: 1240px; width: calc(100% - 88px); margin: auto }
+.top,.tools,.pager,.stats,.legend,.summary,footer,.comparison { display: flex; align-items: center; gap: 12px }
+.top { height: 68px }
+#switcher { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: thin; position: relative }
+#switcher a { font-size: 14px; padding: 8px 0 11px; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent }
+#switcher a:hover,#switcher a[aria-current] { color: var(--teal); border-color: var(--teal) }
+#switcher a[aria-current] { font-weight: 650 }
+.brand { display: flex; align-items: center; font-size: 20px; font-weight: 720; letter-spacing: -.8px }
+.brand span { color: var(--teal); margin-left: 5px }
+.brand i { width: 27px; height: 27px; background: var(--teal); border-radius: 7px; margin-right: 10px; position: relative }
+.brand i:before { content:""; position: absolute; inset: 5px; background: white; clip-path: polygon(0 46%,20% 46%,35% 12%,59% 79%,71% 46%,100% 46%,100% 56%,78% 56%,58% 100%,34% 41%,26% 56%,0 56%) }
+.env,.sub,label,footer { font-size: 13px; color: var(--muted) }
+.env { border-left: 1px solid var(--stroke); margin-left: 6px; padding-left: 16px }
+.grow { flex: 1 }
+#home { color: var(--teal); font-weight: 600; font-size: 13px; text-decoration: none }
+#home:hover { text-decoration: underline }
+button,select,input { font: inherit; color: inherit; accent-color: var(--teal); min-width: 0 }
+button,select,summary { cursor: pointer }
+button { background: transparent; padding: 0; border: 0 }
+button:disabled { opacity: .42; cursor: default }
+button:focus-visible, select:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #3777cb; outline-offset: 3px }
+button.link { font-size: 13px; color: var(--teal); font-weight: 600; padding: 5px }
+button.link:hover { text-decoration: underline }
+.btn,select,input { border: 1px solid #c9d6d3; border-radius: 7px; background: #fff; padding: 6px 12px; font-size: 13px; line-height: 1.55 }
+.btn { font-weight: 600; white-space: nowrap }
+.btn:hover:not(:disabled) { background: #e6efec; border-color: #9ab8b0 }
+.btn b { font-size: 15px; margin-left: 4px }
+.primary { background: var(--teal); color: #fff; border-color: var(--teal) }
+.primary:hover:not(:disabled) { background: #00594f }
+.summary { margin: 30px 0 24px; justify-content: space-between; gap: 24px }
+.kicker { font: 600 13px var(--mono); color: var(--teal); letter-spacing: .3px }
+.kicker span { color: #829997; margin: 0 3px }
+h1 { font-size: clamp(24px, 2.7vw, 35px); letter-spacing: -.9px; line-height: 1.3; margin: 9px 0 }
+h2 { font-size: 18px; letter-spacing: -.4px }
+h3 { font-size: 14px; margin-bottom: 10px }
+p { color: var(--muted); font-size: 14px }
+.stats { gap: 26px; flex-shrink: 0 }
+.stat { display: grid; gap: 2px; min-width: 68px }
+.stat+.stat { padding-left: 25px; border-left: 1px solid #ccd7d3 }
+.stat strong { font: 600 28px var(--mono); letter-spacing: -1px }
+.stat small { color: var(--muted); font-size: 13px }
+.sheet { background: white; border-radius: 13px; border: 1px solid var(--stroke); box-shadow: 0 2px 3px #18342d04; margin-bottom: 16px }
+#constraints { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto auto; padding: 16px 22px; gap: 18px; align-items: end }
+#constraints input,#constraints select { display: block; width: 100%; margin-top: 4px; color: var(--ink); font:14px/1.5 var(--mono) }
+#constraints label { min-width: 0 }
+#options { display:grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 12px; padding: 0 22px }
+.candidate { display: grid; padding: 13px 15px; border-radius: 8px; border: 1px solid var(--stroke); text-align: left; min-width: 0; align-content: start }
+.candidate:hover { border-color: var(--teal) }
+.candidate[aria-pressed=true] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); background: #f5fcf9 }
+.optionLabel { display:flex; align-items: center; justify-content: space-between; gap: 6px }
+.optionLabel strong { font-size: 17px }
+.optionLabel span { font: 14px var(--mono); color: var(--muted) }
+.statusLine { width: fit-content; margin: 8px 0; padding: 2px 8px; font-size: 13px; font-weight: 600; background: var(--tone); border-radius: 5px }
+.candidate p { font: 13px/1.5 var(--mono) }
+.candidate small { display:block; font-size: 12px; margin-top: 4px }
+#selectionNote { padding: 12px 22px 14px }
+.runState { border-top: 1px solid var(--stroke); padding: 13px 22px; font-size:14px; background:#edf8f4; border-radius:0 0 13px 13px; overflow-wrap:anywhere }
+.runState.fail { background: var(--tone) }
+.runState:not(.fail)::before { content:""; display:inline-block; width:12px; height:12px; margin:0 8px -2px 0; border-radius:50%; border:2px solid #accebf; border-top-color:var(--teal); animation:turn 1.2s linear infinite }
+@keyframes turn { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .runState:not(.fail)::before { animation:none } }
+.tools { padding: 16px 22px; min-height: 60px }
+#round { color: var(--ink); margin-left: 4px; padding: 5px 9px }
+#matrixArea { overflow-x: auto; padding: 0 16px 3px; scrollbar-width: thin }
+table { width: 100%; table-layout: fixed; border-spacing: 6px 4px; white-space: nowrap; border-collapse: separate }
+thead th { color: var(--muted); text-align: center; font-size: 12px; padding: 0 0 2px; font-weight: 500; font-family: var(--mono) }
+thead th small { display: block; font-size: 11px; color: var(--ink); margin-top: 2px }
+th:first-child { text-align: left; width: 128px }
+th:last-child { width: 84px }
+tbody th { text-align: left; font-weight: 550; font-size: 13px }
+tbody td { padding: 0 }
+tbody td:last-child { text-align: center; font: 14px var(--mono); color: var(--muted) }
+.activeRow { color: var(--teal) }
+.pass { color: var(--teal); --tone: #d7eee6 }
+.fail { color: var(--coral); --tone: #ffe2d9 }
+.blocked { color: var(--sand); --tone: #f3ebd8 }
+.cell { width: 100%; display: block; border-radius: 5px; background: var(--tone); height: 30px; font: bold 15px/1 "Segoe UI", sans-serif; transition: filter .12s }
+.cell:hover { filter: brightness(.92) }
+.cell[aria-pressed=true] { outline: 2px solid currentColor; outline-offset: 1px; background: var(--tone); box-shadow: inset 0 0 0 1px #fff }
+.legend { padding: 12px 22px 15px; font-size: 12px; font-weight: 600; gap: 20px }
+.legend .sub { margin-left: auto; font-size: 12px; font-weight: 400 }
+.signal { background: var(--tone); padding: 3px 9px; border-radius: 5px; font-weight: 600; font-size: 13px; white-space: nowrap }
+.detail .tools { border-bottom: 1px solid #e4e9e7 }
+.pager .btn { padding: 2px 10px; font-size: 16px }
+.pager span { font: 13px var(--mono); white-space: nowrap }
+.split { display: grid; grid-template-columns: 1fr 1fr }
+.finding,.frame { padding: 20px 24px; min-width: 0 }
+.finding { border-right: 1px solid #e4e9e7 }
+#stimulus { margin-bottom: 12px; font-size: 13px }
+#editSample,#saveEvidence { margin-top: 8px; padding-left: 0 }
+.comparison { flex-wrap: wrap; gap: 38px; margin-bottom: 14px }
+.comparison:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.comparison strong { display: block; font: 600 24px var(--mono); margin-top: 2px; letter-spacing: -.6px }
+.comparison small { font-size: 12px; color: var(--muted) }
+#reason { color: var(--ink) }
+#diagnostic { margin-top:12px; padding:10px 12px; border-left:3px solid #d37735; border-radius:4px; background:#fff6e8; font-size:13px }
+#diagnostic p { font-size:13px; margin:4px 0 }
+#diagnostic code { font-size:12px }
+#proposal { margin:12px 0 }
+#proposal code { font-size:12px }
+#fixStatus { margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere }
+.changeBody { padding:0 22px 16px }
+#changeList { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#changeList button { background:var(--tone); border:1px solid transparent; font-size:13px; padding:4px 9px; border-radius:6px; text-align:left }
+#changeList button:hover { border-color:currentColor }
+.changeBody details { margin-top:12px }
+#patchText { max-height:290px; overflow:auto }
+.extra { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; font-size:13px; padding:6px 0; border-top:1px solid var(--stroke) }
+.extra span { overflow-wrap:anywhere }
+.extra:first-child { margin-top:8px; color:var(--muted) }
+#recovery { margin-top: 5px }
+#refRow button { padding-left: 0; margin-top: 6px }
+#bytes { display: flex; gap: 5px; flex-wrap: wrap; font: 16px var(--mono); margin-bottom: 12px }
+.byte { background: #eef2f1; padding: 5px 9px; border-radius: 5px }
+.byte:hover,.byte[aria-pressed=true] { outline: 2px solid var(--teal) }
+#byteDetail:not(:empty) { font:13px/1.6 var(--mono); margin-bottom: 6px; color:var(--teal) }
+.frame details { margin-top: 5px }
+.byte.flag { background: #ffe2d9; color: var(--coral) }
+.byte:nth-child(4) { margin-left: 8px }
+code,pre { font: 13px/1.6 var(--mono); display: block; white-space: pre-wrap; overflow-wrap: anywhere }
+code { background: #142f37; color: #cefcdf; margin: 10px 0; padding: 9px 13px; border-radius: 6px }
+summary { color: var(--teal); font-size: 13px; font-weight: 600 }
+pre { margin-top: 10px; color: var(--muted) }
+#scope { background: transparent; box-shadow: none }
+#scope details { padding: 13px 22px }
+#scope h3,#scope p { margin: 12px 0 4px }
+footer { justify-content: space-between; padding: 0 0 24px; font: 12px var(--mono); flex-wrap: wrap }
+dialog { border: 1px solid var(--stroke); border-radius: 14px; padding: 0; width: min(840px, 96vw); color: var(--ink); max-height: 91vh }
+dialog::backdrop { background: #0c202a66 }
+dialog form { display: flex; flex-direction: column; max-height: 90vh }
+dialog .tools { border-bottom: 1px solid var(--stroke) }
+.bottom { border-top: 1px solid var(--stroke) }
+.editContent { overflow: auto; padding: 12px 22px }
+#selection { max-width: 650px }
+#inputDialog { max-width:640px }
+.stack { display:grid; gap:4px; margin:9px 0 }
+.stack select { width:100%; color:var(--ink); font-size:14px; padding:8px 10px }
+#fileControls { display:flex; gap:12px; align-items:center; margin:14px 0 }
+#inputSettings { display:flex; gap:12px }
+#inputSettings label { flex:1 }
+#plan { padding:15px; background:#f3f8f6; border-radius:9px; margin:15px 0 }
+#plan p,#planTargets { font-size:13px; margin-top:6px; overflow-wrap:anywhere }
+#planTitle { color:var(--teal) }
+#planFiles { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+#planFiles span { background:white; border:1px solid var(--stroke); border-radius:4px; padding:2px 6px; font:12px/1.6 var(--mono); overflow-wrap:anywhere }
+#inputStatus:not(:empty) { padding:10px 22px; max-height:130px; overflow:auto }
+#inputStatus.fail,#selectionNote.fail { color:var(--coral) }
+#inputScope { margin-bottom:8px }
+#fileSummary { overflow-wrap:anywhere }
+.busForm { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 }
+.busForm input { width: 100%; margin-top: 4px; display: block }
+#selectionResult { display:grid; gap:6px; margin-bottom: 14px; font-size: 14px }
+#selectionResult div { background: var(--tone); border-radius: 6px; padding: 7px 10px }
+#editHint { margin-bottom: 10px }
+#mode:not([hidden]) { display:flex; gap: 14px; align-items:center; flex-wrap:wrap; margin: 12px 0 }
+#mode select { margin-left: 6px }
+#compare { vertical-align: middle }
+.presets { display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  padding-bottom: 12px; border-bottom: 1px solid var(--stroke) }
+.presets select { margin-left: 5px }
+.presets label { min-width: 0 }
+#progress:empty { display: none }
+.editRow label { min-width: 0 }
+.captured { grid-column:1 / -1; color:var(--muted); font:13px var(--mono) }
+.editRow { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr 28px; align-items: center; gap: 7px; margin: 8px 0 }
+.editRow input,.editRow select { width: 100%; padding: 6px 7px }
+.editRow label { font-size: 12px }
+.editRow button { margin-top: 18px; font-size: 18px }
+#progress { padding: 6px 22px; color: var(--teal) }
+@media(max-width: 940px){
+  .top, main,#switcher { width: calc(100% - 44px) }
+  #constraints { grid-template-columns: 1.3fr 1fr 1fr; gap:10px; padding:15px 16px }
+  #options { padding:0 16px; gap:8px; grid-template-columns: repeat(auto-fit,minmax(186px,1fr)) }
+  .candidate { padding:12px }
+  .candidate p { font-size:12px }
+  #selectionNote { padding:12px 16px }
+  .summary { flex-direction: column; align-items: start; gap: 17px }
+  .stat strong { font-size: 24px }
+  .stats { gap: 20px }
+  .stat+.stat { padding-left: 20px }
+  .tools { flex-wrap: wrap; padding: 14px 16px }
+  #batchStats { display: none }
+  .split { grid-template-columns: 1fr }
+  .finding { border-right: 0; border-bottom: 1px solid var(--stroke) }
+  .frame,.finding { padding: 15px 16px }
+}
+@media(max-width: 610px){
+  .top,main,#switcher { width: calc(100% - 24px) }
+  #constraints { grid-template-columns: 1fr 1fr; padding:12px; gap:8px }
+  #constraints input,#constraints select { padding:6px 7px; font-size:13px }
+  #resetBus { text-align:left }
+  #options { grid-template-columns: 1fr; padding:0 12px }
+  .candidate { display:grid; gap: 4px; grid-template-columns:auto 1fr; align-items:center; padding:9px 10px }
+  .candidate p,.candidate small { grid-column:1 / -1; margin:0 }
+  .optionLabel strong { font-size:15px }
+  .statusLine { margin:0; justify-self:end; font-size:12px }
+  #selectionNote { padding:10px 12px }
+  #switcher { gap:16px }
+  #switcher a { font-size:13px }
+  .top { gap: 5px; height: 56px }
+  .brand { font-size: 17px }
+  .brand i { margin-right: 5px; width: 22px; height: 22px }
+  .env,#matrixTip,#openInfo,#inputPrivacy { display: none }
+  .top:has(#openDriver:not([hidden])) { flex-wrap:wrap; height:auto; min-height:56px; padding:7px 0 }
+  .top .btn { font-size:12px }
+  #inputSettings { flex-direction:column; gap:0 }
+  .busForm { grid-template-columns: 1fr }
+  #preflight { font-size: 12px; white-space: nowrap }
+  .top:has(#home:not([hidden])) #preflight { display:none }
+  #home { white-space: nowrap }
+  .top .btn { padding: 5px 7px }
+  .summary { margin: 22px 4px 16px }
+  .kicker { font-size: 12px }
+  .stats { gap: 15px }
+  .stat+.stat { padding-left: 15px }
+  .stat { min-width: 60px }
+  .tools { gap: 8px; padding: 12px }
+  .tools .btn { padding: 5px 8px }
+  .pager { margin-left:auto }
+  h2 { font-size: 16px }
+  #matrixArea { padding: 0 8px }
+  .legend { padding: 10px 12px }
+  th:first-child { width: 105px; position: sticky; left: 0; z-index: 1; background: white }
+  th:last-child { width: 55px }
+  .comparison { gap: 24px }
+  .comparison strong { font-size: 20px; overflow-wrap: anywhere }
+  #bytes { gap:4px; font-size:14px }
+  .byte { padding:5px 7px }
+  .byte:nth-child(4) { margin-left:3px }
+  .editRow { grid-template-columns: 1fr 1fr 30px; border-top: 1px solid var(--stroke); padding-top: 6px }
+  .editRow label:first-child { grid-column: 1 / 3 }
+  .editRow label:nth-child(4) { grid-row: 3; grid-column: 1 / 3 }
+  .editRow button { grid-column: 3; grid-row: 1 }
+  .editContent { padding: 10px 14px }
+  .presets { flex-wrap: wrap }
+  .presets select { max-width: 136px }
+  .bottom { gap: 5px }
+  .bottom .btn { padding: 6px 9px }
+  .bottom .link { font-size: 12px }
+}
+@media print {
+  header,.pager,.btn,.link,#roundLabel,.legend .sub,dialog { display: none }
+  main { width: 100% }
+  .sheet { break-inside: avoid }
+  .cell { print-color-adjust: exact }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><i aria-hidden="true"></i>OpenMCU <span>Lab</span></div>
+      <span class="env" id="environment"></span>
+      <div class="grow"></div>
+      <a href="/" id="home" hidden>实验首页</a>
+      <button id="openDriver" class="btn primary" hidden>接入驱动</button>
+      <button id="preflight" class="link" hidden>选型预检</button>
+      <button id="openInfo" class="link">验证范围</button>
+      <button id="download" class="btn">导出场景 <b>↓</b></button>
+    </div>
+    <nav id="switcher" aria-label="实验切换" hidden></nav>
+  </header>
+  <main>
+    <section class="summary">
+      <div>
+        <div class="kicker" id="targetName"></div>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="sheet" id="changeSummary" hidden>
+      <div class="tools">
+        <h2 id="fixTitle">复测结果</h2>
+        <div class="grow"></div>
+        <button id="savePatch" class="btn" type="button" hidden>下载差异 ↓</button>
+      </div>
+      <div class="changeBody">
+        <div id="changeList"></div>
+        <details id="patchDetails" hidden><summary>查看源码差异</summary><pre id="patchText"></pre></details>
+        <details id="extraDetails" hidden><summary id="extraTitle"></summary><div id="extraRows"></div></details>
+      </div>
+    </section>
+    <section class="sheet" id="selectionBoard" hidden>
+      <form id="constraints">
+        <label>已占用地址<input id="used" placeholder="0x3C, 0x44" maxlength="160" autocomplete="off"></label>
+        <label>芯片供电 (V)<input id="supply" type="number" step="any" min="0.01" max="100" placeholder="待补充"></label>
+        <label>周期 (ms)<input id="interval" type="number" step="any" min="0.001" max="1000000" placeholder="待补充"></label>
+        <label id="bmeLabel">BME280 地址<select id="bmeAddress">
+          <option value="118">0x76 · SDO 接地</option><option value="119">0x77 · SDO 接 VDDIO</option>
+        </select></label>
+        <button type="button" class="link" id="resetBus">还原条件</button>
+      </form>
+      <div id="options" aria-label="候选器件"></div>
+      <div id="selectionNote" class="sub" role="status"></div>
+    </section>
+    <section class="sheet">
+      <div class="tools">
+        <h2 id="matrixTitle">固件对照</h2>
+        <span class="sub" id="batchStats"></span>
+        <div class="grow"></div>
+        <button type="button" class="link" id="nextIssue" hidden>下一处异常 ↓</button>
+        <label id="roundLabel">轮次 <select id="round"></select></label>
+        <button id="edit" class="btn">编辑场景</button>
+        <button id="quick" class="btn primary" hidden>重新运行</button>
+      </div>
+      <div id="matrixArea"><table id="matrix"></table></div>
+      <div class="legend">
+        <span class="pass">✓ 通过</span><span class="fail">× 失败</span><span class="blocked">− 受阻</span>
+        <span id="matrixTip" class="sub">选择一个格子，查看这次采样的证据</span>
+      </div>
+      <div class="runState" id="runState" role="status" hidden></div>
+    </section>
+    <section class="sheet detail" id="detail">
+      <div class="tools">
+        <span class="signal" id="verdict"></span>
+        <h2 id="caseName"></h2>
+        <div class="grow"></div>
+        <div class="pager">
+          <button id="prev" class="btn" aria-label="上一个样本">←</button>
+          <span id="position"></span>
+          <button id="next" class="btn" aria-label="下一个样本">→</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="finding">
+          <div class="sub" id="stimulus"></div>
+          <div class="comparison" id="values"></div>
+          <p id="reason"></p>
+          <p id="recovery" class="sub"></p>
+          <div id="diagnostic" hidden></div>
+          <div id="proposal" hidden>
+            <p class="sub">在副本中修改这一行，复测原输入并增加 8 组新输入。</p>
+            <code id="editPreview"></code>
+            <button type="button" class="btn primary" id="fix">在副本中验证修复</button>
+            <p class="sub" id="fixStatus" role="status"></p>
+          </div>
+          <div id="refRow"></div>
+          <button type="button" class="link" id="editSample">修改这个样本 →</button>
+        </div>
+        <div class="frame">
+          <h3>寄存器与串口证据</h3>
+          <div id="bytes"></div>
+          <p id="byteDetail" class="sub" role="status"></p>
+          <div id="bus" class="sub"></div>
+          <code id="serial"></code>
+          <details id="more"><summary>查看完整记录</summary><pre id="trace"></pre></details>
+          <details id="bootDetails" hidden><summary>初始化记录与校准参数</summary><pre id="bootTrace"></pre></details>
+          <button class="link" type="button" id="saveEvidence">导出本项证据 ↓</button>
+        </div>
+      </div>
+    </section>
+    <section class="sheet" id="scope">
+      <details>
+        <summary>仿真边界与真机复核</summary>
+        <div id="bounds"></div>
+        <p>实际接线需核对芯片供电、上拉电平和引脚复用。上板后对照同一笔采样的原始帧与固件结果，实测波形、功耗和精度。</p>
+        <h3>本轮模型提示</h3><pre id="warnings"></pre>
+        <h3>复现信息</h3><pre id="meta"></pre>
+      </details>
+    </section>
+    <footer><span id="version"></span><span id="time"></span></footer>
+  </main>
+  <dialog id="inputDialog" aria-labelledby="inputTitle">
+    <form id="driverForm">
+      <div class="tools">
+        <h2 id="inputTitle">接入驱动</h2>
+        <div class="grow"></div>
+        <button type="button" class="link" id="closeInput">关闭 ×</button>
+      </div>
+      <div class="editContent">
+        <label class="stack">输入来源
+          <select id="inputKind">
+            <option value="connected" hidden>已连接的工程</option>
+            <option value="project" selected>我的驱动目录</option>
+            <option value="elf">已编译的 ELF 或 AXF</option>
+            <option value="driver">SHT45 解码器 C 文件</option>
+            <optgroup label="试用随包源码">
+              <option value="sensirion">Sensirion · SHT4x 1.1.0</option>
+              <option value="libdriver">LibDriver · AHT20 1.0.6</option>
+              <option value="bosch">Bosch · BME280 3.5.1</option>
+            </optgroup>
+          </select>
+        </label>
+        <p id="inputHint" class="sub"></p>
+        <div id="fileControls">
+          <button type="button" id="pickSource" class="btn">选择目录</button>
+          <input type="file" id="sourceDirectory" webkitdirectory multiple hidden>
+          <input type="file" id="sourceFile" hidden>
+          <span id="fileSummary" class="sub"></span>
+        </div>
+        <div id="inputSettings">
+          <label class="stack" id="elfSensorLabel" hidden>固件对应器件
+            <select id="elfSensor">
+              <option value="sht45">SHT45-AD1B</option>
+              <option value="aht20">AHT20</option>
+              <option value="bme280">BME280</option>
+            </select>
+          </label>
+          <label class="stack" id="inputAddressLabel" hidden>BME280 地址
+            <select id="inputAddress">
+              <option value="118">0x76 · SDO 接地</option>
+              <option value="119">0x77 · SDO 接 VDDIO</option>
+            </select>
+          </label>
+        </div>
+        <section id="plan" hidden>
+          <h3 id="planTitle"></h3>
+          <p id="planDetails"></p>
+          <div id="planFiles"></div>
+          <p id="planCoverage"></p>
+          <p id="planLimits" class="sub"></p>
+          <div id="planTargets"></div>
+        </section>
+        <label class="stack" id="inputModeLabel" hidden>运行方式
+          <select id="inputMode"></select>
+        </label>
+        <p id="inputScope" class="sub"></p>
+      </div>
+      <pre id="inputStatus" role="status"></pre>
+      <div class="tools bottom">
+        <span class="sub" id="inputPrivacy">仅传到本机实验台</span>
+        <div class="grow"></div>
+        <button id="checkInput" class="btn" type="button">检查输入</button>
+        <button id="runInput" class="btn primary" type="submit" disabled>运行验证</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="selection" aria-labelledby="selectionTitle">
+    <form id="selectionForm">
+      <div class="tools">
+        <h2 id="selectionTitle">选型预检</h2>
+        <div class="grow"></div>
+        <button type="button" class="link" id="closeSelection">关闭 ×</button>
+      </div>
+      <div class="editContent">
+        <p id="selectionPart"></p>
+        <div class="busForm">
+          <label>同总线已有模块的 7 位地址
+            <input id="occupied" placeholder="例如 0x3C, 0x44" maxlength="160" autocomplete="off">
+          </label>
+          <label>传感器引脚电压（V）
+            <input type="number" id="vdd" min="0.01" max="100" step="0.01" value="3.3" required>
+          </label>
+          <label>固定等待（ms）
+            <input type="number" id="delay" min="0.01" max="1000000" step="0.01" value="10" required>
+          </label>
+          <label>目标采样周期（ms）
+            <input type="number" id="period" min="0.01" max="1000000" step="0.01" value="20" required>
+          </label>
+        </div>
+        <div id="selectionResult" role="status"></div>
+        <p class="sub" id="selectionBasis"></p>
+      </div>
+      <div class="tools bottom">
+        <button type="button" class="link" id="conflict">填入冲突示例</button>
+        <div class="grow"></div>
+        <button type="submit" class="btn primary">检查条件</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editorForm">
+      <div class="tools"><h2 id="editTitle">编辑场景</h2><div class="grow"></div><button type="button" class="link" id="close" aria-label="关闭">关闭 ×</button></div>
+      <div class="editContent">
+        <p id="editHint"></p>
+        <div id="mode">
+          <label>固件 <select id="target"></select></label>
+          <label id="compareLabel"><input type="checkbox" id="compare" checked> <span id="compareText">同时跑参考固件</span></label>
+        </div>
+        <div class="presets">
+          <label>载入场景
+            <select id="preset">
+              <option value="original">本次实验</option>
+            </select>
+          </label>
+          <button type="button" class="link" id="import">导入 JSON</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </div>
+        <div id="steps"></div>
+        <button type="button" id="add" class="btn">＋ 增加样本</button>
+      </div>
+      <p role="status" id="progress"></p>
+      <div class="tools bottom"><button id="restore" type="button" class="link">还原本次输入</button><div class="grow"></div>
+        <button id="save" type="submit" class="btn">另存 JSON</button>
+        <button id="rerun" type="submit" class="btn primary">运行新实验</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="application/json" id="data">{"run":"20261228-115400-controls-nnv7x4ry","created_utc":"2026-12-28T03:54:00+00:00","mode":"qualify","renode":"Renode v1.17.1","compiler":"arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626","scenario_sha256":"b8dc5259c3e8ee1d0edfe3e16fd0290d00d12a65d87038f832cf32e299a05a48","experiment_sha256":"c734a6b104af8e23232d27abbc0681284ba6dc81d6fe9c49ecfbca1fbc1a5747","sensor":"bme280","address":118,"projects":{"good":{"sensor":"bme280","transport":"register","sources":["adapter.c","bosch/bme280.c"],"include_dirs":["bosch"],"defines":{"BME280_64BIT_ENABLE":1},"files":{"adapter.c":"1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838","bosch/bme280.c":"7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12","bosch/bme280.h":"6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163","bosch/bme280_defs.h":"541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769","bosch/LICENSE":"8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"}},"stuck":{"sensor":"bme280","transport":"register","sources":["adapter.c","bosch/bme280.c"],"include_dirs":["bosch"],"defines":{"BME280_64BIT_ENABLE":1},"files":{"adapter.c":"6a54a62cc969533574ba0c8fea0095d0359ed8e8a62613eaa989994283a740ec","bosch/bme280.c":"7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12","bosch/bme280.h":"6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163","bosch/bme280_defs.h":"541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769","bosch/LICENSE":"8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"}},"silent":{"sensor":"bme280","transport":"register","sources":["adapter.c","bosch/bme280.c"],"include_dirs":["bosch"],"defines":{"BME280_64BIT_ENABLE":1},"files":{"adapter.c":"1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838","bosch/bme280.c":"7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12","bosch/bme280.h":"6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163","bosch/bme280_defs.h":"541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769","bosch/LICENSE":"8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"}},"early":{"sensor":"bme280","transport":"register","sources":["adapter.c","bosch/bme280.c"],"include_dirs":["bosch"],"defines":{"BME280_64BIT_ENABLE":1},"files":{"adapter.c":"01ba2f41191e5067da22532f2775c9cf1a95da5cb39abef0a199ae3b636d64ba","bosch/bme280.c":"7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12","bosch/bme280.h":"6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163","bosch/bme280_defs.h":"541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769","bosch/LICENSE":"8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"}},"scale":{"sensor":"bme280","transport":"register","sources":["adapter.c","bosch/bme280.c"],"include_dirs":["bosch"],"defines":{"BME280_64BIT_ENABLE":1},"files":{"adapter.c":"90e0f993c8c08d73b3ed849bcdba9144b2e2844547d39ba00e53c90a11d81099","bosch/bme280.c":"7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12","bosch/bme280.h":"6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163","bosch/bme280_defs.h":"541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769","bosch/LICENSE":"8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"}},"cube":{"sensor":"bme280","transport":"cube","sources":["adapter.c","bosch/bme280.c"],"include_dirs":["bosch"],"defines":{"BME280_64BIT_ENABLE":1},"files":{"adapter.c":"1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838","bosch/bme280.c":"7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12","bosch/bme280.h":"6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163","bosch/bme280_defs.h":"541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769","bosch/LICENSE":"8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"}}},"board_sha256":"47b4d0ef3b1a2a30c8f3666fc342618f44e1aafc51833041dc4e85afd7c60c19","model_sha256":null,"steps":11,"rounds":10,"jobs":4,"images":{"good":"4436af863461a63565cdde22b7dca8efb010140d3ef994deb49eaa1f92c92408","stuck":"8d578f602343b9114738b97ac387066aab00f6cec260a365462b248d6e408b1d","silent":"8b2acda5f2e124bfff9517f90a56a0dba15ec100202b76f963c8b0ae06f84c9c","early":"cfe67620b8fb4e355ed3e215986d503117059b78f3844e1dcda975f927367908","scale":"c281e3e4e30bcf54c14aa2bcd1573940cdf246f05c4911841ee50fa919311eff","cube":"a60caa92023fd1f993999ec118837548fc9e12a91a5a8ab22655c5cf07592e44"},"entries":[{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":27180,"exit":0,"timeout":false,"seconds":11.515},"matched":true,"round":1,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":16504,"exit":0,"timeout":false,"seconds":11.484},"matched":true,"round":1,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":28344,"exit":0,"timeout":false,"seconds":11.718},"matched":true,"round":1,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":5456,"exit":0,"timeout":false,"seconds":10.796},"matched":true,"round":1,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":23084,"exit":0,"timeout":false,"seconds":8.484},"matched":true,"round":1,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":6316,"exit":0,"timeout":false,"seconds":6.296},"matched":true,"round":1,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":28036,"exit":0,"timeout":false,"seconds":10.125},"matched":true,"round":2,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":28248,"exit":0,"timeout":false,"seconds":9.437},"matched":true,"round":2,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":18396,"exit":0,"timeout":false,"seconds":8.172},"matched":true,"round":2,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":15616,"exit":0,"timeout":false,"seconds":7.328},"matched":true,"round":2,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":6620,"exit":0,"timeout":false,"seconds":7.375},"matched":true,"round":2,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":18344,"exit":0,"timeout":false,"seconds":6.359},"matched":true,"round":2,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":28344,"exit":0,"timeout":false,"seconds":6.765},"matched":true,"round":3,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":1380,"exit":0,"timeout":false,"seconds":6.687},"matched":true,"round":3,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":8472,"exit":0,"timeout":false,"seconds":6.797},"matched":true,"round":3,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":18648,"exit":0,"timeout":false,"seconds":6.25},"matched":true,"round":3,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":28144,"exit":0,"timeout":false,"seconds":6.453},"matched":true,"round":3,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":22296,"exit":0,"timeout":false,"seconds":5.516},"matched":true,"round":3,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":25972,"exit":0,"timeout":false,"seconds":6.5},"matched":true,"round":4,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":21308,"exit":0,"timeout":false,"seconds":6.484},"matched":true,"round":4,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":21700,"exit":0,"timeout":false,"seconds":6.532},"matched":true,"round":4,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":24184,"exit":0,"timeout":false,"seconds":6.328},"matched":true,"round":4,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":22640,"exit":0,"timeout":false,"seconds":7.234},"matched":true,"round":4,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":8248,"exit":0,"timeout":false,"seconds":6.297},"matched":true,"round":4,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":15256,"exit":0,"timeout":false,"seconds":6.766},"matched":true,"round":5,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":26524,"exit":0,"timeout":false,"seconds":6.906},"matched":true,"round":5,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":26180,"exit":0,"timeout":false,"seconds":6.406},"matched":true,"round":5,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":19548,"exit":0,"timeout":false,"seconds":6.047},"matched":true,"round":5,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":28136,"exit":0,"timeout":false,"seconds":6.375},"matched":true,"round":5,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":12732,"exit":0,"timeout":false,"seconds":5.422},"matched":true,"round":5,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":4848,"exit":0,"timeout":false,"seconds":6.469},"matched":true,"round":6,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":26560,"exit":0,"timeout":false,"seconds":6.609},"matched":true,"round":6,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":27228,"exit":0,"timeout":false,"seconds":6.671},"matched":true,"round":6,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":22940,"exit":0,"timeout":false,"seconds":6.563},"matched":true,"round":6,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":13944,"exit":0,"timeout":false,"seconds":6.64},"matched":true,"round":6,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":21724,"exit":0,"timeout":false,"seconds":5.891},"matched":true,"round":6,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":28628,"exit":0,"timeout":false,"seconds":6.594},"matched":true,"round":7,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":17816,"exit":0,"timeout":false,"seconds":6.656},"matched":true,"round":7,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":336,"exit":0,"timeout":false,"seconds":6.422},"matched":true,"round":7,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":6140,"exit":0,"timeout":false,"seconds":6.047},"matched":true,"round":7,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":7736,"exit":0,"timeout":false,"seconds":6.485},"matched":true,"round":7,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":18644,"exit":0,"timeout":false,"seconds":5.516},"matched":true,"round":7,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":22780,"exit":0,"timeout":false,"seconds":7.687},"matched":true,"round":8,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":28436,"exit":0,"timeout":false,"seconds":7.687},"matched":true,"round":8,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":28084,"exit":0,"timeout":false,"seconds":7.625},"matched":true,"round":8,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":7652,"exit":0,"timeout":false,"seconds":7.234},"matched":true,"round":8,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":27728,"exit":0,"timeout":false,"seconds":11.125},"matched":true,"round":8,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":24772,"exit":0,"timeout":false,"seconds":8.172},"matched":true,"round":8,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":8532,"exit":0,"timeout":false,"seconds":11.984},"matched":true,"round":9,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":3272,"exit":0,"timeout":false,"seconds":12.765},"matched":true,"round":9,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":2708,"exit":0,"timeout":false,"seconds":11.922},"matched":true,"round":9,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":26548,"exit":0,"timeout":false,"seconds":10.531},"matched":true,"round":9,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":22176,"exit":0,"timeout":false,"seconds":11.844},"matched":true,"round":9,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":10896,"exit":0,"timeout":false,"seconds":9.609},"matched":true,"round":9,"payload":5},{"variant":"good","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":25168,"exit":0,"timeout":false,"seconds":11.688},"matched":true,"round":10,"payload":0},{"variant":"stuck","verdict":"FAIL","counts":{"PASS":3,"FAIL":8},"codes":{"MEASURED":1,"TEMPERATURE":8,"BUS_REPORTED":2},"process":{"pid":22720,"exit":0,"timeout":false,"seconds":11.828},"matched":true,"round":10,"payload":1},{"variant":"silent","verdict":"BLOCKED","counts":{"BLOCKED":11},"codes":{"BOOT":11},"process":{"pid":15528,"exit":0,"timeout":false,"seconds":11.61},"matched":true,"round":10,"payload":2},{"variant":"early","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"EARLY_READ":9,"BUS_REPORTED":2},"process":{"pid":8788,"exit":0,"timeout":false,"seconds":10.531},"matched":true,"round":10,"payload":3},{"variant":"scale","verdict":"FAIL","counts":{"FAIL":9,"PASS":2},"codes":{"HUMIDITY":9,"BUS_REPORTED":2},"process":{"pid":13896,"exit":0,"timeout":false,"seconds":10.172},"matched":true,"round":10,"payload":4},{"variant":"cube","verdict":"PASS","counts":{"PASS":11},"codes":{"MEASURED":9,"BUS_REPORTED":2},"process":{"pid":21728,"exit":0,"timeout":false,"seconds":8.141},"matched":true,"round":10,"payload":5}],"seconds":130.688,"exit":0,"payloads":[{"rows":[{"index":1,"name":"室温与补偿","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507060D07A9E OK 2500 6023","tx":[[236,236,30102],[244,244,30103],[37,37,30107],[236,236,40119],[247,247,40121],[237,237,40200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,112,112],[5,96,96],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6507060D07A9E","delivered":"FFF6507060D07A9E","reference":{"temp":2500,"rh":6023},"observed":{"status":"OK","raw":"FFF6507060D07A9E","temp":2500,"rh":6023},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":2,"name":"温度下降","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507380D07A9E OK 2000 5999","tx":[[236,236,65100],[244,244,65102],[37,37,65107],[236,236,75119],[247,247,75121],[237,237,75200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,115,115],[5,128,128],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6507380D07A9E","delivered":"FFF6507380D07A9E","reference":{"temp":2000,"rh":5999},"observed":{"status":"OK","raw":"FFF6507380D07A9E","temp":2000,"rh":5999},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":3,"name":"温度补偿变化","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506700D07A9E OK 4000 6089","tx":[[236,236,100100],[244,244,100102],[37,37,100107],[236,236,110119],[247,247,110121],[237,237,110200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,103,103],[5,0,0],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6506700D07A9E","delivered":"FFF6506700D07A9E","reference":{"temp":4000,"rh":6089},"observed":{"status":"OK","raw":"FFF6506700D07A9E","temp":4000,"rh":6089},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":4,"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506E58D07CB7 OK 2825 6343","tx":[[236,236,135100],[244,244,135102],[37,37,135107],[236,236,145119],[247,247,145121],[237,237,145200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,110,110],[5,88,88],[6,208,208],[7,124,124],[8,183,183]],"wait_us":10012,"original":"FFF6506E58D07CB7","delivered":"FFF6506E58D07CB7","reference":{"temp":2825,"rh":6343},"observed":{"status":"OK","raw":"FFF6506E58D07CB7","temp":2825,"rh":6343},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":5,"name":"写地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,238,170100]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":6,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507560D06EBB OK 1700 4301","tx":[[236,236,205100],[244,244,205102],[37,37,205107],[236,236,215119],[247,247,215121],[237,237,215200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,117,117],[5,96,96],[6,208,208],[7,110,110],[8,187,187]],"wait_us":10012,"original":"FFF6507560D06EBB","delivered":"FFF6507560D06EBB","reference":{"temp":1700,"rh":4301},"observed":{"status":"OK","raw":"FFF6507560D06EBB","temp":1700,"rh":4301},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。","recovery":true},{"index":7,"name":"读地址无应答","temp":14,"rh":60,"fault":"busy","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,236,240100],[244,244,240102],[37,37,240107],[236,236,250119],[247,247,250121],[237,239,250200]],"rx":[],"wait_us":10012,"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":8,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE FFF65087B730654A OK -1233 3002","tx":[[236,236,275100],[244,244,275102],[37,37,275107],[236,236,285119],[247,247,285121],[237,237,285200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,135,135],[5,183,183],[6,48,48],[7,101,101],[8,74,74]],"wait_us":10012,"original":"FFF65087B730654A","delivered":"FFF65087B730654A","reference":{"temp":-1233,"rh":3002},"observed":{"status":"OK","raw":"FFF65087B730654A","temp":-1233,"rh":3002},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。","recovery":true},{"index":9,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE FFF6509900D050AA OK -3999 465","tx":[[236,236,310100],[244,244,310102],[37,37,310107],[236,236,320119],[247,247,320121],[237,237,320200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,153,153],[5,0,0],[6,208,208],[7,80,80],[8,170,170]],"wait_us":10012,"original":"FFF6509900D050AA","delivered":"FFF6509900D050AA","reference":{"temp":-3999,"rh":465},"observed":{"status":"OK","raw":"FFF6509900D050AA","temp":-3999,"rh":465},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":10,"name":"高温上界","temp":85,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE FFF6504AE0D09696 OK 8500 10000","tx":[[236,236,345100],[244,244,345102],[37,37,345107],[236,236,355119],[247,247,355121],[237,237,355200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,74,74],[5,224,224],[6,208,208],[7,150,150],[8,150,150]],"wait_us":10012,"original":"FFF6504AE0D09696","delivered":"FFF6504AE0D09696","reference":{"temp":8500,"rh":10000},"observed":{"status":"OK","raw":"FFF6504AE0D09696","temp":8500,"rh":10000},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":11,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506C2C008979 OK 3173 8229","tx":[[236,236,380100],[244,244,380102],[37,37,380107],[236,236,390119],[247,247,390121],[237,237,390200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,108,108],[5,44,44],[6,0,0],[7,137,137],[8,121,121]],"wait_us":10012,"original":"FFF6506C2C008979","delivered":"FFF6506C2C008979","reference":{"temp":3173,"rh":8229},"observed":{"status":"OK","raw":"FFF6506C2C008979","temp":3173,"rh":8229},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"}],"warnings":["i2c1: Child address changed to 0x77, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":[],"label":"参考固件","boot":"READY","startup":{"tx":[[236,236,2014],[208,208,2023],[237,237,2028],[236,236,2121],[224,224,2136],[182,182,2141],[236,236,4152],[243,243,4153],[237,237,4200],[236,236,4302],[136,136,4325],[237,237,4330],[236,236,4402],[225,225,4413],[237,237,4418],[236,236,4444],[242,242,4460],[1,1,4465]],"rx":[[1,96,96],[2,0,0],[3,0,0],[4,128,128],[5,0,0],[6,128,128],[7,0,0],[8,0,0],[9,1,1],[10,0,0],[11,1,1],[12,0,0],[13,0,0],[14,0,0],[15,0,0],[16,0,0],[17,0,0],[18,0,0],[19,0,0],[20,0,0],[21,0,0],[22,0,0],[23,0,0],[24,64,64],[25,0,0],[26,0,0],[27,0,0],[28,0,0],[29,105,105],[30,1,1],[31,0,0],[32,20,20],[33,33,33],[34,3,3],[35,30,30]],"calibration":{"t1":32768,"t2":-32768,"t3":0,"h1":0,"h2":361,"h3":0,"h4":321,"h5":50,"h6":30}}},{"rows":[{"index":1,"name":"室温与补偿","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507060D07A9E OK 2500 6023","tx":[[236,236,30102],[244,244,30103],[37,37,30107],[236,236,40119],[247,247,40121],[237,237,40200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,112,112],[5,96,96],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6507060D07A9E","delivered":"FFF6507060D07A9E","reference":{"temp":2500,"rh":6023},"observed":{"status":"OK","raw":"FFF6507060D07A9E","temp":2500,"rh":6023},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":2,"name":"温度下降","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507380D07A9E OK 2500 5999","tx":[[236,236,65100],[244,244,65102],[37,37,65107],[236,236,75119],[247,247,75121],[237,237,75200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,115,115],[5,128,128],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6507380D07A9E","delivered":"FFF6507380D07A9E","reference":{"temp":2000,"rh":5999},"observed":{"status":"OK","raw":"FFF6507380D07A9E","temp":2500,"rh":5999},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。"},{"index":3,"name":"温度补偿变化","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506700D07A9E OK 2500 6089","tx":[[236,236,100100],[244,244,100102],[37,37,100107],[236,236,110119],[247,247,110121],[237,237,110200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,103,103],[5,0,0],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6506700D07A9E","delivered":"FFF6506700D07A9E","reference":{"temp":4000,"rh":6089},"observed":{"status":"OK","raw":"FFF6506700D07A9E","temp":2500,"rh":6089},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。"},{"index":4,"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506E58D07CB7 OK 2500 6343","tx":[[236,236,135100],[244,244,135102],[37,37,135107],[236,236,145119],[247,247,145121],[237,237,145200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,110,110],[5,88,88],[6,208,208],[7,124,124],[8,183,183]],"wait_us":10012,"original":"FFF6506E58D07CB7","delivered":"FFF6506E58D07CB7","reference":{"temp":2825,"rh":6343},"observed":{"status":"OK","raw":"FFF6506E58D07CB7","temp":2500,"rh":6343},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。"},{"index":5,"name":"写地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,238,170100]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":6,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507560D06EBB OK 2500 4301","tx":[[236,236,205100],[244,244,205102],[37,37,205107],[236,236,215119],[247,247,215121],[237,237,215200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,117,117],[5,96,96],[6,208,208],[7,110,110],[8,187,187]],"wait_us":10012,"original":"FFF6507560D06EBB","delivered":"FFF6507560D06EBB","reference":{"temp":1700,"rh":4301},"observed":{"status":"OK","raw":"FFF6507560D06EBB","temp":2500,"rh":4301},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。","recovery":false},{"index":7,"name":"读地址无应答","temp":14,"rh":60,"fault":"busy","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,236,240100],[244,244,240102],[37,37,240107],[236,236,250119],[247,247,250121],[237,239,250200]],"rx":[],"wait_us":10012,"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":8,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE FFF65087B730654A OK 2500 3002","tx":[[236,236,275100],[244,244,275102],[37,37,275107],[236,236,285119],[247,247,285121],[237,237,285200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,135,135],[5,183,183],[6,48,48],[7,101,101],[8,74,74]],"wait_us":10012,"original":"FFF65087B730654A","delivered":"FFF65087B730654A","reference":{"temp":-1233,"rh":3002},"observed":{"status":"OK","raw":"FFF65087B730654A","temp":2500,"rh":3002},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。","recovery":false},{"index":9,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE FFF6509900D050AA OK 2500 465","tx":[[236,236,310100],[244,244,310102],[37,37,310107],[236,236,320119],[247,247,320121],[237,237,320200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,153,153],[5,0,0],[6,208,208],[7,80,80],[8,170,170]],"wait_us":10012,"original":"FFF6509900D050AA","delivered":"FFF6509900D050AA","reference":{"temp":-3999,"rh":465},"observed":{"status":"OK","raw":"FFF6509900D050AA","temp":2500,"rh":465},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。"},{"index":10,"name":"高温上界","temp":85,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE FFF6504AE0D09696 OK 2500 10000","tx":[[236,236,345100],[244,244,345102],[37,37,345107],[236,236,355119],[247,247,355121],[237,237,355200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,74,74],[5,224,224],[6,208,208],[7,150,150],[8,150,150]],"wait_us":10012,"original":"FFF6504AE0D09696","delivered":"FFF6504AE0D09696","reference":{"temp":8500,"rh":10000},"observed":{"status":"OK","raw":"FFF6504AE0D09696","temp":2500,"rh":10000},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。"},{"index":11,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506C2C008979 OK 2500 8229","tx":[[236,236,380100],[244,244,380102],[37,37,380107],[236,236,390119],[247,247,390121],[237,237,390200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,108,108],[5,44,44],[6,0,0],[7,137,137],[8,121,121]],"wait_us":10012,"original":"FFF6506C2C008979","delivered":"FFF6506C2C008979","reference":{"temp":3173,"rh":8229},"observed":{"status":"OK","raw":"FFF6506C2C008979","temp":2500,"rh":8229},"verdict":"FAIL","code":"TEMPERATURE","message":"固件温度与原始字节独立换算结果不一致。"}],"warnings":["i2c1: Child address changed to 0x77, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":["至少三个不同的温度输入得到了相同读数。请检查常量、缓存和采样更新。"],"label":"固定读数","boot":"READY","startup":{"tx":[[236,236,2014],[208,208,2023],[237,237,2028],[236,236,2121],[224,224,2136],[182,182,2141],[236,236,4152],[243,243,4153],[237,237,4200],[236,236,4302],[136,136,4325],[237,237,4330],[236,236,4402],[225,225,4413],[237,237,4418],[236,236,4444],[242,242,4460],[1,1,4465]],"rx":[[1,96,96],[2,0,0],[3,0,0],[4,128,128],[5,0,0],[6,128,128],[7,0,0],[8,0,0],[9,1,1],[10,0,0],[11,1,1],[12,0,0],[13,0,0],[14,0,0],[15,0,0],[16,0,0],[17,0,0],[18,0,0],[19,0,0],[20,0,0],[21,0,0],[22,0,0],[23,0,0],[24,64,64],[25,0,0],[26,0,0],[27,0,0],[28,0,0],[29,105,105],[30,1,1],[31,0,0],[32,20,20],[33,33,33],[34,3,3],[35,30,30]],"calibration":{"t1":32768,"t2":-32768,"t3":0,"h1":0,"h2":361,"h3":0,"h4":321,"h5":50,"h6":30}},"hypotheses":[]},{"rows":[{"index":1,"name":"室温与补偿","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"","tx":[[236,236,30102],[244,244,30103],[37,37,30107],[236,236,40119],[247,247,40121],[237,237,40200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,112,112],[5,96,96],[6,208,208],[7,122,122],[8,158,158]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":2,"name":"温度下降","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"","tx":[[236,236,65100],[244,244,65102],[37,37,65107],[236,236,75119],[247,247,75121],[237,237,75200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,115,115],[5,128,128],[6,208,208],[7,122,122],[8,158,158]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":3,"name":"温度补偿变化","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"","tx":[[236,236,100100],[244,244,100102],[37,37,100107],[236,236,110119],[247,247,110121],[237,237,110200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,103,103],[5,0,0],[6,208,208],[7,122,122],[8,158,158]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":4,"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"","tx":[[236,236,135100],[244,244,135102],[37,37,135107],[236,236,145119],[247,247,145121],[237,237,145200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,110,110],[5,88,88],[6,208,208],[7,124,124],[8,183,183]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":5,"name":"写地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"","tx":[[236,238,170100]],"rx":[],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":6,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"","tx":[[236,236,205100],[244,244,205102],[37,37,205107],[236,236,215119],[247,247,215121],[237,237,215200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,117,117],[5,96,96],[6,208,208],[7,110,110],[8,187,187]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。","recovery":false},{"index":7,"name":"读地址无应答","temp":14,"rh":60,"fault":"busy","expected":"BUS_ERROR","uart":"","tx":[[236,236,240100],[244,244,240102],[37,37,240107],[236,236,250119],[247,247,250121],[237,239,250200]],"rx":[],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":8,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"","tx":[[236,236,275100],[244,244,275102],[37,37,275107],[236,236,285119],[247,247,285121],[237,237,285200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,135,135],[5,183,183],[6,48,48],[7,101,101],[8,74,74]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。","recovery":false},{"index":9,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"","tx":[[236,236,310100],[244,244,310102],[37,37,310107],[236,236,320119],[247,247,320121],[237,237,320200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,153,153],[5,0,0],[6,208,208],[7,80,80],[8,170,170]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":10,"name":"高温上界","temp":85,"rh":100,"fault":"none","expected":"OK","uart":"","tx":[[236,236,345100],[244,244,345102],[37,37,345107],[236,236,355119],[247,247,355121],[237,237,355200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,74,74],[5,224,224],[6,208,208],[7,150,150],[8,150,150]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"},{"index":11,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"","tx":[[236,236,380100],[244,244,380102],[37,37,380107],[236,236,390119],[247,247,390121],[237,237,390200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,108,108],[5,44,44],[6,0,0],[7,137,137],[8,121,121]],"verdict":"BLOCKED","code":"BOOT","message":"启动窗口内未收到 READY，先检查串口及固件入口。"}],"warnings":["i2c1: Child address changed to 0x77, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":[],"label":"无串口输出","boot":"","startup":{"tx":[[236,236,2014],[208,208,2023],[237,237,2028],[236,236,2121],[224,224,2136],[182,182,2141],[236,236,4152],[243,243,4153],[237,237,4200],[236,236,4302],[136,136,4325],[237,237,4330],[236,236,4402],[225,225,4413],[237,237,4418],[236,236,4444],[242,242,4460],[1,1,4465]],"rx":[[1,96,96],[2,0,0],[3,0,0],[4,128,128],[5,0,0],[6,128,128],[7,0,0],[8,0,0],[9,1,1],[10,0,0],[11,1,1],[12,0,0],[13,0,0],[14,0,0],[15,0,0],[16,0,0],[17,0,0],[18,0,0],[19,0,0],[20,0,0],[21,0,0],[22,0,0],[23,0,0],[24,64,64],[25,0,0],[26,0,0],[27,0,0],[28,0,0],[29,105,105],[30,1,1],[31,0,0],[32,20,20],[33,33,33],[34,3,3],[35,30,30]],"calibration":{"t1":32768,"t2":-32768,"t3":0,"h1":0,"h2":361,"h3":0,"h4":321,"h5":50,"h6":30}}},{"rows":[{"index":1,"name":"室温与补偿","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507060D07A9E OK 2500 6023","tx":[[236,236,30102],[244,244,30103],[37,37,30107],[236,236,31119],[247,247,31121],[237,237,31200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,112,112],[5,96,96],[6,208,208],[7,122,122],[8,158,158]],"wait_us":1012,"original":"FFF6507060D07A9E","delivered":"FFF6507060D07A9E","observed":{"status":"OK","raw":"FFF6507060D07A9E","temp":2500,"rh":6023},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"},{"index":2,"name":"温度下降","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507380D07A9E OK 2000 5999","tx":[[236,236,65100],[244,244,65102],[37,37,65107],[236,236,66119],[247,247,66121],[237,237,66200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,115,115],[5,128,128],[6,208,208],[7,122,122],[8,158,158]],"wait_us":1012,"original":"FFF6507380D07A9E","delivered":"FFF6507380D07A9E","observed":{"status":"OK","raw":"FFF6507380D07A9E","temp":2000,"rh":5999},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"},{"index":3,"name":"温度补偿变化","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506700D07A9E OK 4000 6089","tx":[[236,236,100100],[244,244,100102],[37,37,100107],[236,236,101119],[247,247,101121],[237,237,101200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,103,103],[5,0,0],[6,208,208],[7,122,122],[8,158,158]],"wait_us":1012,"original":"FFF6506700D07A9E","delivered":"FFF6506700D07A9E","observed":{"status":"OK","raw":"FFF6506700D07A9E","temp":4000,"rh":6089},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"},{"index":4,"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506E58D07CB7 OK 2825 6343","tx":[[236,236,135100],[244,244,135102],[37,37,135107],[236,236,136119],[247,247,136121],[237,237,136200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,110,110],[5,88,88],[6,208,208],[7,124,124],[8,183,183]],"wait_us":1012,"original":"FFF6506E58D07CB7","delivered":"FFF6506E58D07CB7","observed":{"status":"OK","raw":"FFF6506E58D07CB7","temp":2825,"rh":6343},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"},{"index":5,"name":"写地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,238,170100]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":6,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507560D06EBB OK 1700 4301","tx":[[236,236,205100],[244,244,205102],[37,37,205107],[236,236,206119],[247,247,206121],[237,237,206200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,117,117],[5,96,96],[6,208,208],[7,110,110],[8,187,187]],"wait_us":1012,"original":"FFF6507560D06EBB","delivered":"FFF6507560D06EBB","observed":{"status":"OK","raw":"FFF6507560D06EBB","temp":1700,"rh":4301},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。","recovery":false},{"index":7,"name":"读地址无应答","temp":14,"rh":60,"fault":"busy","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,236,240100],[244,244,240102],[37,37,240107],[236,236,241119],[247,247,241121],[237,239,241200]],"rx":[],"wait_us":1012,"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":8,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE FFF65087B730654A OK -1233 3002","tx":[[236,236,275100],[244,244,275102],[37,37,275107],[236,236,276119],[247,247,276121],[237,237,276200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,135,135],[5,183,183],[6,48,48],[7,101,101],[8,74,74]],"wait_us":1012,"original":"FFF65087B730654A","delivered":"FFF65087B730654A","observed":{"status":"OK","raw":"FFF65087B730654A","temp":-1233,"rh":3002},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。","recovery":false},{"index":9,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE FFF6509900D050AA OK -3999 465","tx":[[236,236,310100],[244,244,310102],[37,37,310107],[236,236,311119],[247,247,311121],[237,237,311200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,153,153],[5,0,0],[6,208,208],[7,80,80],[8,170,170]],"wait_us":1012,"original":"FFF6509900D050AA","delivered":"FFF6509900D050AA","observed":{"status":"OK","raw":"FFF6509900D050AA","temp":-3999,"rh":465},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"},{"index":10,"name":"高温上界","temp":85,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE FFF6504AE0D09696 OK 8500 10000","tx":[[236,236,345100],[244,244,345102],[37,37,345107],[236,236,346119],[247,247,346121],[237,237,346200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,74,74],[5,224,224],[6,208,208],[7,150,150],[8,150,150]],"wait_us":1012,"original":"FFF6504AE0D09696","delivered":"FFF6504AE0D09696","observed":{"status":"OK","raw":"FFF6504AE0D09696","temp":8500,"rh":10000},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"},{"index":11,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506C2C008979 OK 3173 8229","tx":[[236,236,380100],[244,244,380102],[37,37,380107],[236,236,381119],[247,247,381121],[237,237,381200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,108,108],[5,44,44],[6,0,0],[7,137,137],[8,121,121]],"wait_us":1012,"original":"FFF6506C2C008979","delivered":"FFF6506C2C008979","observed":{"status":"OK","raw":"FFF6506C2C008979","temp":3173,"rh":8229},"verdict":"FAIL","code":"EARLY_READ","message":"固定等待不足，当前 BME280 场景要求至少 9.3 ms。"}],"warnings":["i2c1: Child address changed to 0x77, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":["固定等待不足。该检查以仿真时钟为准，真实总线时序需上板确认。"],"label":"过早读取","boot":"READY","startup":{"tx":[[236,236,2014],[208,208,2023],[237,237,2028],[236,236,2121],[224,224,2136],[182,182,2141],[236,236,4152],[243,243,4153],[237,237,4200],[236,236,4302],[136,136,4325],[237,237,4330],[236,236,4402],[225,225,4413],[237,237,4418],[236,236,4444],[242,242,4460],[1,1,4465]],"rx":[[1,96,96],[2,0,0],[3,0,0],[4,128,128],[5,0,0],[6,128,128],[7,0,0],[8,0,0],[9,1,1],[10,0,0],[11,1,1],[12,0,0],[13,0,0],[14,0,0],[15,0,0],[16,0,0],[17,0,0],[18,0,0],[19,0,0],[20,0,0],[21,0,0],[22,0,0],[23,0,0],[24,64,64],[25,0,0],[26,0,0],[27,0,0],[28,0,0],[29,105,105],[30,1,1],[31,0,0],[32,20,20],[33,33,33],[34,3,3],[35,30,30]],"calibration":{"t1":32768,"t2":-32768,"t3":0,"h1":0,"h2":361,"h3":0,"h4":321,"h5":50,"h6":30}},"hypotheses":[{"hypothesis":"wait","explanation":"固定等待不足，检查命令后到下一次访问之间的延时，至少留 9.3 ms。","matches":[{"step":1,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":2,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":3,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":4,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":6,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":8,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":9,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":10,"reproduced":1012,"expected":9300,"unit":"µs"},{"step":11,"reproduced":1012,"expected":9300,"unit":"µs"}]}]},{"rows":[{"index":1,"name":"室温与补偿","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507060D07A9E OK 2500 6167","tx":[[236,236,30102],[244,244,30103],[37,37,30107],[236,236,40119],[247,247,40121],[237,237,40200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,112,112],[5,96,96],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6507060D07A9E","delivered":"FFF6507060D07A9E","reference":{"temp":2500,"rh":6023},"observed":{"status":"OK","raw":"FFF6507060D07A9E","temp":2500,"rh":6167},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"},{"index":2,"name":"温度下降","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507380D07A9E OK 2000 6143","tx":[[236,236,65100],[244,244,65102],[37,37,65107],[236,236,75119],[247,247,75121],[237,237,75200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,115,115],[5,128,128],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6507380D07A9E","delivered":"FFF6507380D07A9E","reference":{"temp":2000,"rh":5999},"observed":{"status":"OK","raw":"FFF6507380D07A9E","temp":2000,"rh":6143},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"},{"index":3,"name":"温度补偿变化","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506700D07A9E OK 4000 6235","tx":[[236,236,100100],[244,244,100102],[37,37,100107],[236,236,110119],[247,247,110121],[237,237,110200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,103,103],[5,0,0],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10012,"original":"FFF6506700D07A9E","delivered":"FFF6506700D07A9E","reference":{"temp":4000,"rh":6089},"observed":{"status":"OK","raw":"FFF6506700D07A9E","temp":4000,"rh":6235},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"},{"index":4,"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506E58D07CB7 OK 2825 6495","tx":[[236,236,135100],[244,244,135102],[37,37,135107],[236,236,145119],[247,247,145121],[237,237,145200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,110,110],[5,88,88],[6,208,208],[7,124,124],[8,183,183]],"wait_us":10012,"original":"FFF6506E58D07CB7","delivered":"FFF6506E58D07CB7","reference":{"temp":2825,"rh":6343},"observed":{"status":"OK","raw":"FFF6506E58D07CB7","temp":2825,"rh":6495},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"},{"index":5,"name":"写地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,238,170100]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":6,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507560D06EBB OK 1700 4403","tx":[[236,236,205100],[244,244,205102],[37,37,205107],[236,236,215119],[247,247,215121],[237,237,215200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,117,117],[5,96,96],[6,208,208],[7,110,110],[8,187,187]],"wait_us":10012,"original":"FFF6507560D06EBB","delivered":"FFF6507560D06EBB","reference":{"temp":1700,"rh":4301},"observed":{"status":"OK","raw":"FFF6507560D06EBB","temp":1700,"rh":4403},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。","recovery":false},{"index":7,"name":"读地址无应答","temp":14,"rh":60,"fault":"busy","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,236,240100],[244,244,240102],[37,37,240107],[236,236,250119],[247,247,250121],[237,239,250200]],"rx":[],"wait_us":10012,"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":8,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE FFF65087B730654A OK -1233 3074","tx":[[236,236,275100],[244,244,275102],[37,37,275107],[236,236,285119],[247,247,285121],[237,237,285200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,135,135],[5,183,183],[6,48,48],[7,101,101],[8,74,74]],"wait_us":10012,"original":"FFF65087B730654A","delivered":"FFF65087B730654A","reference":{"temp":-1233,"rh":3002},"observed":{"status":"OK","raw":"FFF65087B730654A","temp":-1233,"rh":3074},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。","recovery":false},{"index":9,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE FFF6509900D050AA OK -3999 476","tx":[[236,236,310100],[244,244,310102],[37,37,310107],[236,236,320119],[247,247,320121],[237,237,320200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,153,153],[5,0,0],[6,208,208],[7,80,80],[8,170,170]],"wait_us":10012,"original":"FFF6509900D050AA","delivered":"FFF6509900D050AA","reference":{"temp":-3999,"rh":465},"observed":{"status":"OK","raw":"FFF6509900D050AA","temp":-3999,"rh":476},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"},{"index":10,"name":"高温上界","temp":85,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE FFF6504AE0D09696 OK 8500 10240","tx":[[236,236,345100],[244,244,345102],[37,37,345107],[236,236,355119],[247,247,355121],[237,237,355200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,74,74],[5,224,224],[6,208,208],[7,150,150],[8,150,150]],"wait_us":10012,"original":"FFF6504AE0D09696","delivered":"FFF6504AE0D09696","reference":{"temp":8500,"rh":10000},"observed":{"status":"OK","raw":"FFF6504AE0D09696","temp":8500,"rh":10240},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"},{"index":11,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506C2C008979 OK 3173 8426","tx":[[236,236,380100],[244,244,380102],[37,37,380107],[236,236,390119],[247,247,390121],[237,237,390200]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,108,108],[5,44,44],[6,0,0],[7,137,137],[8,121,121]],"wait_us":10012,"original":"FFF6506C2C008979","delivered":"FFF6506C2C008979","reference":{"temp":3173,"rh":8229},"observed":{"status":"OK","raw":"FFF6506C2C008979","temp":3173,"rh":8426},"verdict":"FAIL","code":"HUMIDITY","message":"固件湿度与原始字节独立换算结果不一致。"}],"warnings":["i2c1: Child address changed to 0x77, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":[],"label":"湿度量纲错误","boot":"READY","startup":{"tx":[[236,236,2014],[208,208,2023],[237,237,2028],[236,236,2121],[224,224,2136],[182,182,2141],[236,236,4152],[243,243,4153],[237,237,4200],[236,236,4302],[136,136,4325],[237,237,4330],[236,236,4402],[225,225,4413],[237,237,4418],[236,236,4444],[242,242,4460],[1,1,4465]],"rx":[[1,96,96],[2,0,0],[3,0,0],[4,128,128],[5,0,0],[6,128,128],[7,0,0],[8,0,0],[9,1,1],[10,0,0],[11,1,1],[12,0,0],[13,0,0],[14,0,0],[15,0,0],[16,0,0],[17,0,0],[18,0,0],[19,0,0],[20,0,0],[21,0,0],[22,0,0],[23,0,0],[24,64,64],[25,0,0],[26,0,0],[27,0,0],[28,0,0],[29,105,105],[30,1,1],[31,0,0],[32,20,20],[33,33,33],[34,3,3],[35,30,30]],"calibration":{"t1":32768,"t2":-32768,"t3":0,"h1":0,"h2":361,"h3":0,"h4":321,"h5":50,"h6":30}},"hypotheses":[{"hypothesis":"q10","explanation":"按每 1000 格换算可复现该值。Bosch 整数湿度每 1024 格对应 1 %RH。","matches":[{"step":1,"reproduced":6167,"expected":6023,"unit":"0.01 %RH"},{"step":2,"reproduced":6143,"expected":5999,"unit":"0.01 %RH"},{"step":3,"reproduced":6235,"expected":6089,"unit":"0.01 %RH"},{"step":4,"reproduced":6495,"expected":6343,"unit":"0.01 %RH"},{"step":6,"reproduced":4403,"expected":4301,"unit":"0.01 %RH"},{"step":8,"reproduced":3074,"expected":3002,"unit":"0.01 %RH"},{"step":9,"reproduced":476,"expected":465,"unit":"0.01 %RH"},{"step":10,"reproduced":10240,"expected":10000,"unit":"0.01 %RH"},{"step":11,"reproduced":8426,"expected":8229,"unit":"0.01 %RH"}]}]},{"rows":[{"index":1,"name":"室温与补偿","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507060D07A9E OK 2500 6023","tx":[[236,236,30117],[244,244,30118],[37,37,30172],[236,236,41000],[247,247,41018],[237,237,41023]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,112,112],[5,96,96],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10828,"original":"FFF6507060D07A9E","delivered":"FFF6507060D07A9E","reference":{"temp":2500,"rh":6023},"observed":{"status":"OK","raw":"FFF6507060D07A9E","temp":2500,"rh":6023},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":2,"name":"温度下降","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507380D07A9E OK 2000 5999","tx":[[236,236,65100],[244,244,65118],[37,37,65124],[236,236,76014],[247,247,76015],[237,237,76100]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,115,115],[5,128,128],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10890,"original":"FFF6507380D07A9E","delivered":"FFF6507380D07A9E","reference":{"temp":2000,"rh":5999},"observed":{"status":"OK","raw":"FFF6507380D07A9E","temp":2000,"rh":5999},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":3,"name":"温度补偿变化","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506700D07A9E OK 4000 6089","tx":[[236,236,100100],[244,244,100118],[37,37,100124],[236,236,111008],[247,247,111009],[237,237,111100]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,103,103],[5,0,0],[6,208,208],[7,122,122],[8,158,158]],"wait_us":10884,"original":"FFF6506700D07A9E","delivered":"FFF6506700D07A9E","reference":{"temp":4000,"rh":6089},"observed":{"status":"OK","raw":"FFF6506700D07A9E","temp":4000,"rh":6089},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":4,"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506E58D07CB7 OK 2825 6343","tx":[[236,236,135100],[244,244,135118],[37,37,135124],[236,236,146004],[247,247,146005],[237,237,146100]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,110,110],[5,88,88],[6,208,208],[7,124,124],[8,183,183]],"wait_us":10880,"original":"FFF6506E58D07CB7","delivered":"FFF6506E58D07CB7","reference":{"temp":2825,"rh":6343},"observed":{"status":"OK","raw":"FFF6506E58D07CB7","temp":2825,"rh":6343},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":5,"name":"写地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,238,170100]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":6,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE FFF6507560D06EBB OK 1700 4301","tx":[[236,236,205100],[244,244,205118],[37,37,205124],[236,236,215996],[247,247,216000],[237,237,216100]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,117,117],[5,96,96],[6,208,208],[7,110,110],[8,187,187]],"wait_us":10872,"original":"FFF6507560D06EBB","delivered":"FFF6507560D06EBB","reference":{"temp":1700,"rh":4301},"observed":{"status":"OK","raw":"FFF6507560D06EBB","temp":1700,"rh":4301},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。","recovery":true},{"index":7,"name":"读地址无应答","temp":14,"rh":60,"fault":"busy","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[236,236,240100],[244,244,240118],[37,37,240124],[236,236,250992],[247,247,250993],[237,239,251000]],"rx":[],"wait_us":10868,"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":8,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE FFF65087B730654A OK -1233 3002","tx":[[236,236,275100],[244,244,275118],[37,37,275124],[236,236,285987],[247,247,285988],[237,237,286000]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,135,135],[5,183,183],[6,48,48],[7,101,101],[8,74,74]],"wait_us":10863,"original":"FFF65087B730654A","delivered":"FFF65087B730654A","reference":{"temp":-1233,"rh":3002},"observed":{"status":"OK","raw":"FFF65087B730654A","temp":-1233,"rh":3002},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。","recovery":true},{"index":9,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE FFF6509900D050AA OK -3999 465","tx":[[236,236,310100],[244,244,310118],[37,37,310124],[236,236,320983],[247,247,320984],[237,237,321000]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,153,153],[5,0,0],[6,208,208],[7,80,80],[8,170,170]],"wait_us":10859,"original":"FFF6509900D050AA","delivered":"FFF6509900D050AA","reference":{"temp":-3999,"rh":465},"observed":{"status":"OK","raw":"FFF6509900D050AA","temp":-3999,"rh":465},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":10,"name":"高温上界","temp":85,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE FFF6504AE0D09696 OK 8500 10000","tx":[[236,236,345100],[244,244,345118],[37,37,345124],[236,236,355978],[247,247,355979],[237,237,356000]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,74,74],[5,224,224],[6,208,208],[7,150,150],[8,150,150]],"wait_us":10854,"original":"FFF6504AE0D09696","delivered":"FFF6504AE0D09696","reference":{"temp":8500,"rh":10000},"observed":{"status":"OK","raw":"FFF6504AE0D09696","temp":8500,"rh":10000},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"},{"index":11,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE FFF6506C2C008979 OK 3173 8229","tx":[[236,236,380100],[244,244,380118],[37,37,380124],[236,236,390973],[247,247,390974],[237,237,391000]],"rx":[[1,255,255],[2,246,246],[3,80,80],[4,108,108],[5,44,44],[6,0,0],[7,137,137],[8,121,121]],"wait_us":10849,"original":"FFF6506C2C008979","delivered":"FFF6506C2C008979","reference":{"temp":3173,"rh":8229},"observed":{"status":"OK","raw":"FFF6506C2C008979","temp":3173,"rh":8229},"verdict":"PASS","code":"MEASURED","message":"已核对采样命令、等待时间、原始数据及温湿度换算。"}],"warnings":["i2c1: Child address changed to 0x77, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x401. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x0. Unhandled bits: [15] when writing value 0x8000. Tags: SWRST (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":[],"label":"Cube HAL","boot":"READY","startup":{"tx":[[236,236,3000],[208,208,3022],[237,237,3028],[236,236,3061],[224,224,3091],[182,182,3096],[236,236,6021],[243,243,6022],[237,237,6100],[236,236,6201],[136,136,6240],[237,237,6245],[236,236,6372],[225,225,6400],[237,237,6500],[236,236,6626],[242,242,6657],[1,1,6663]],"rx":[[1,96,96],[2,0,0],[3,0,0],[4,128,128],[5,0,0],[6,128,128],[7,0,0],[8,0,0],[9,1,1],[10,0,0],[11,1,1],[12,0,0],[13,0,0],[14,0,0],[15,0,0],[16,0,0],[17,0,0],[18,0,0],[19,0,0],[20,0,0],[21,0,0],[22,0,0],[23,0,0],[24,64,64],[25,0,0],[26,0,0],[27,0,0],[28,0,0],[29,105,105],[30,1,1],[31,0,0],[32,20,20],[33,33,33],[34,3,3],[35,30,30]],"calibration":{"t1":32768,"t2":-32768,"t3":0,"h1":0,"h2":361,"h3":0,"h4":321,"h5":50,"h6":30}}}],"live":false,"plans":{"bme280":{"target":"STM32F103C8 / 8 MHz HSI / I2C1 PB6 PB7 / USART1 PA9 PA10","sensor":"bme280","part":"BME280","address":"0x76","address_choices":["0x76","0x77"],"max_temp":85,"vdd_range":[1.71,3.6],"delay_ms":10,"bus_clocks":126,"frame_bytes":8,"min_wait_ms":9.3,"command":"0xF4 ← 0x25","faults":["none","absent","busy","frame"],"reference":"Bosch BME280 v1.24 · §1.1、§6.2、§9.1","variants":["good","stuck","silent","early","scale","cube"],"project":null,"covers":["温湿度换算","输入变化","写地址无应答","读地址无应答","后续采样恢复","芯片 ID 和复位","两段校准数据","强制测量，三通道 ×1","温湿度定点补偿"],"pending":["上拉与引脚复用","物理时序","精度及功耗","压力补偿","其他过采样配置","真实芯片的校准参数"],"steps":[{"name":"室温与补偿","temp":25,"rh":60,"fault":"none"},{"name":"温度下降","temp":20,"rh":60,"fault":"none"},{"name":"温度补偿变化","temp":40,"rh":60,"fault":"none"},{"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none"},{"name":"写地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"通信恢复","temp":17,"rh":43,"fault":"none"},{"name":"读地址无应答","temp":14,"rh":60,"fault":"busy"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"低温下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温上界","temp":85,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}]}},"presets":{"bme280":[{"name":"室温与补偿","temp":25,"rh":60,"fault":"none"},{"name":"温度下降","temp":20,"rh":60,"fault":"none"},{"name":"温度补偿变化","temp":40,"rh":60,"fault":"none"},{"name":"湿度量纲","temp":28.25,"rh":63,"fault":"none"},{"name":"写地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"通信恢复","temp":17,"rh":43,"fault":"none"},{"name":"读地址无应答","temp":14,"rh":60,"fault":"busy"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"低温下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温上界","temp":85,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}],"swap":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度下降","temp":20,"rh":60,"fault":"none"},{"name":"温度上升","temp":40,"rh":60,"fault":"none"},{"name":"湿度变化","temp":40,"rh":32.5,"fault":"none"},{"name":"写地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"重新连接","temp":17,"rh":43,"fault":"none"},{"name":"读地址无应答","temp":-12.34,"rh":29.5,"fault":"busy"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"干燥下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温高湿","temp":85,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}]},"navigation":{},"interfaces":{},"connected":null}</script>
+  <script>"use strict";
+
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const names = {PASS: "通过", FAIL: "失败", BLOCKED: "受阻"};
+const marks = {PASS: "✓", FAIL: "×", BLOCKED: "−"};
+const faultLabels = {
+  none: "正常采样", temp_crc: "温度 CRC", rh_crc: "湿度 CRC",
+  absent: "写地址无应答", busy: "读地址无应答", max_delay: "最慢转换 8.3 ms", frame: "串口帧回放",
+  sensor_busy: "忙状态位", crc: "整帧 CRC"
+};
+const swap = data.mode === "swap";
+const plans = Object.values(data.plans);
+const sensorKey = data.sensor || "sht45";
+const maxTemp = Math.min(...plans.map(p => p.max_temp));
+const faults = Object.fromEntries(Object.entries(faultLabels)
+  .filter(([name]) => plans.every(plan => plan.faults.includes(name))));
+const fields = {
+  sht45: ["温度高字节", "温度低字节", "温度校验", "湿度高字节", "湿度低字节", "湿度校验"],
+  aht20: ["状态字", "湿度 [19:12]", "湿度 [11:4]", "湿度 [3:0] · 温度 [19:16]",
+          "温度 [15:8]", "温度 [7:0]", "整帧校验"],
+  bme280: ["气压 MSB", "气压 LSB", "气压 XLSB", "温度 MSB", "温度 LSB", "温度 XLSB",
+           "湿度 MSB", "湿度 LSB"]
+};
+const limits = {
+  sht45: "Renode SHT45 可直接返回数据，额外检查固定等待策略。最慢转换场景按 8.3 ms 窗口模拟无应答，帧回放直接送入 6 个指定字节。",
+  aht20: "本地 AHT20 模型模拟上电已校准、单次测量、80 ms 等待和忙状态。CRC 覆盖状态与数据。未校准器件及忙态轮询策略待验证。",
+  bme280: "Renode BME280 使用合成校准参数。按 0x88 和 0xE1 两段实读数据复算温湿度，气压仅作占位。读地址故障后，脚本清理模型残留的寄存器指针。"
+};
+const presetNames = {sht45: "SHT45 基础验证", aht20: "AHT20 协议验证", bme280: "BME280 补偿验证",
+                     swap: "换型共用输入", timing: "最慢转换对照", recovery: "连续异常与恢复"};
+const drivers = {"bosch-bme280":"Bosch SensorAPI","sensirion-sht4x":"Sensirion SHT4x",
+                 "libdriver-aht20":"LibDriver AHT20",project:"独立工程", external:"外部 ELF"};
+const qualification = data.mode === "qualify";
+const variants = Object.keys(data.images);
+const comparison = variants.length === 2 && variants.includes("before") && variants.includes("after");
+const pad = n => String(n).padStart(2, "0");
+const number = n => (n / 100).toFixed(2);
+const byte = n => n.toString(16).toUpperCase().padStart(2, "0");
+const bytes = frame => frame ? frame.match(/../g).join(" ") : "—";
+
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+let round = 1;
+let variant = variants.find(key => data.outcomes?.[key] === "PASS") ||
+  variants.find(key => ["swapped","overflow","scale"].includes(key)) || variants[0];
+const selectedPlan = () => data.plans[swap ? variant : sensorKey];
+function entryFor(key) {
+  return data.entries.find(item => item.round === round && item.variant === key);
+}
+function payload(key) {
+  return data.payloads[entryFor(key).payload];
+}
+let selected = Math.max(0, payload(variant).rows.findIndex(row => row.verdict !== "PASS"));
+const scenario = payload(variant).rows.map(({name, temp, rh, fault, raw, trim}) => ({name, temp, rh, fault, raw, trim}));
+const rawLimits = {sht45:[-45,130],aht20:[-50,150],bme280:[-40,85]};
+let running = false;
+let staged = null;
+let invalidBus = false;
+
+function focusCell(key, index, scroll = false) {
+  variant = key;
+  selected = index;
+  drawSample();
+  const active = $("matrix").querySelector('[aria-pressed="true"]');
+  if (active) {
+    const area = $("matrixArea");
+    const rect = active.getBoundingClientRect();
+    const bounds = area.getBoundingClientRect();
+    if (rect.left < bounds.left + 130 || rect.right > bounds.right) {
+      area.scrollLeft += rect.left - bounds.left - bounds.width / 2;
+    }
+  }
+  if (scroll) $("detail").scrollIntoView({block: "nearest"});
+}
+
+function showNextIssue() {
+  const all = variants.flatMap(key => payload(key).rows.map((row,i) => ({key,i,row})));
+  const first = all.findIndex(item => item.key === variant && item.i === selected);
+  const next = [...all.slice(first + 1), ...all.slice(0, first + 1)].find(item => item.row.verdict !== "PASS");
+  if (next) focusCell(next.key, next.i, true);
+}
+
+function drawNavigation() {
+  for (const [path, title] of Object.entries(data.navigation || {})) {
+    const link = element("a",title);
+    link.href = path;
+    if (path === location.pathname) link.setAttribute("aria-current","page");
+    $("switcher").append(link);
+  }
+  $("switcher").hidden = !$("switcher").childElementCount;
+  const current = $("switcher").querySelector("[aria-current]");
+  if (current) $("switcher").scrollLeft = current.offsetLeft - 35;
+  $("home").hidden = !data.live || location.pathname === "/" || !!current;
+}
+
+function busValues() {
+  const tokens = $("used").value.split(/[,，\s]+/).filter(Boolean);
+  if (!tokens.every(t => /^0x[0-9a-f]{1,2}$/i.test(t) && Number(t) >= 8 && Number(t) <= 119)) {
+    throw new Error("已有地址请使用 0x08 至 0x77，多个地址用逗号分隔。");
+  }
+  if (!$("constraints").checkValidity()) throw new Error("请填写有效的正数，或留空待补充。");
+  const c = data.conditions;
+  const addresses = {...c.addresses};
+  if ("bme280" in addresses) addresses.bme280 = Number($("bmeAddress").value);
+  const occupied = tokens.map((t, i) => {
+    const known = c.occupied[i];
+    if (known && Number(known.split("=").at(-1)) === Number(t)) return known;
+    return "模块 " + (i + 1) + "=" + t;
+  });
+  return {occupied, vdd: $("supply").valueAsNumber || null,
+          period_ms: $("interval").valueAsNumber || null, addresses};
+}
+
+function optionResult(key, config) {
+  const plan = data.plans[key];
+  const check = data.preflight[key];
+  const occupied = config.occupied.map(s => Number(s.split("=").at(-1)));
+  const address = config.addresses[key];
+  const reasons = [];
+  const floor = Math.max(plan.min_wait_ms,check.wait_ms) + check.bus_clocks / 100;
+  const period = Number(floor.toFixed(5));
+  const [low,high] = plan.vdd_range;
+  if (occupied.includes(address)) reasons.push("地址已占用");
+  if (new Set(occupied).size < occupied.length) reasons.push("总线上已有重复地址");
+  if (config.vdd != null && (config.vdd < low || config.vdd > high)) reasons.push("供电超出范围");
+  if (config.period_ms != null && config.period_ms <= period) reasons.push("周期过短");
+  const verdicts = data.entries.filter(e => e.variant === key).map(e => e.verdict);
+  const changedAddress = data.conditions.addresses[key] !== address;
+  const incomplete = config.vdd == null || config.period_ms == null;
+  let state = "PASS", label = "条件相符";
+  if (reasons.length) {
+    state = "FAIL";
+    label = reasons.join(" · ");
+  } else if (changedAddress) {
+    state = "BLOCKED";
+    label = "地址已改，需复测";
+  } else if (verdicts.includes("BLOCKED") || verdicts.includes("FAIL")) {
+    state = verdicts.includes("BLOCKED") ? "BLOCKED" : "FAIL";
+    label = "驱动" + names[state];
+  } else if (incomplete || check.wait_source === "example") {
+    state = "BLOCKED";
+    label = incomplete ? "待补充条件" : "待测正常样本";
+  }
+  const note = key === "aht20" && config.period_ms != null && config.period_ms <= 1000
+    ? "降低自热建议周期 > 1 s" : "";
+  const alternative = plan.address_choices.find(s => !occupied.includes(Number(s)) && Number(s) !== address);
+  const hint = occupied.includes(address) && alternative ? "可尝试 " + alternative : note;
+  return {state, label, address, low, high, period, hint};
+}
+
+function drawOptions() {
+  if (!swap) return;
+  let config;
+  try {
+    config = busValues();
+    invalidBus = false;
+  } catch (e) {
+    invalidBus = true;
+    $("selectionNote").textContent = e.message;
+    $("selectionNote").classList.add("fail");
+    $("title").textContent = "请核对选型条件";
+    $("options").replaceChildren();
+    $("quick").disabled = true;
+    $("edit").disabled = true;
+    return;
+  }
+  $("selectionNote").classList.remove("fail");
+  const dirty = JSON.stringify(config) !== JSON.stringify(data.conditions);
+  const newAddress = config.addresses.bme280 !== data.conditions.addresses.bme280;
+  staged = config;
+  const passing = [];
+  const cards = variants.map(key => {
+    const info = optionResult(key,config);
+    if (info.state === "PASS") passing.push(data.plans[key].part);
+    const button = element("button",undefined,"candidate");
+    button.type = "button";
+    button.dataset.sensor = key;
+    button.setAttribute("aria-pressed", String(key === variant));
+    const top = element("div",undefined,"optionLabel");
+    top.append(element("strong",data.plans[key].part),element("span","0x" + byte(info.address)));
+    const result = element("div",info.label,"statusLine " + info.state.toLowerCase());
+    const spec = element("p",info.low + "–" + info.high + " V  ·  周期 > " + info.period + " ms");
+    button.append(top,result,spec);
+    const driver = drivers[data.interfaces[key]];
+    if (driver) button.append(element("small",driver,"sub"));
+    if (info.hint) button.append(element("small",info.hint,"sub"));
+    button.onclick = () => focusCell(key,selected,true);
+    return button;
+  });
+  $("options").replaceChildren(...cards);
+  $("title").textContent = passing.length === 1 ? passing[0] + " 满足已检查条件" :
+    passing.length ? passing.length + " 款器件满足已检查条件" : "当前没有已确认的候选器件";
+  $("selectionNote").textContent = (dirty ? "条件预览 · 下方保留原实验数据。 " : "") +
+    (newAddress ? "切换地址需用本地编译器重建示例固件。 " : "") +
+    "周期按固定等待与 100 kHz 总线估算，另留系统余量。";
+  $("quick").textContent = newAddress ? "编译并复测" : dirty ? "按新条件复测" : "重新运行";
+  $("quick").disabled = running;
+  $("edit").disabled = running;
+}
+
+function resetBus() {
+  const c = data.conditions;
+  $("used").value = c.occupied.map(s => s.split("=").at(-1)).join(", ");
+  $("supply").value = c.vdd ?? "";
+  $("interval").value = c.period_ms ?? "";
+  $("bmeLabel").hidden = !("bme280" in c.addresses);
+  $("bmeAddress").value = String(c.addresses.bme280 || 118);
+  $("bmeAddress").disabled = data.children.bme280?.variant !== "good";
+  drawOptions();
+}
+
+function drawChanges() {
+  if (!data.changes) return;
+  const categories = {
+    regressed: ["新增失败","fail"], blocked: ["受阻","blocked"], still_failing:["仍失败","fail"],
+    fixed: ["已修复","pass"], unblocked:["已恢复输出","pass"]
+  };
+  const changes = $("changeList");
+  $("changeSummary").hidden = false;
+  for (const [kind,[title,cls]] of Object.entries(categories)) {
+    const list = data.changes[kind];
+    if (!list.length) continue;
+    const button = element("button",title + " " + list.length + " 项 →",cls);
+    let cursor = 0;
+    button.onclick = () => {
+      const step = list[cursor++ % list.length];
+      round = step.round;
+      $("round").selectedIndex = round - 1;
+      drawMatrix();
+      focusCell(kind === "fixed" ? "before" : "after",step.step-1,true);
+    };
+    changes.append(button);
+  }
+  if (!changes.childElementCount) changes.append(element("p","两个版本在本次输入上均通过。"));
+  if (data.diff) {
+    $("patchDetails").hidden = false;
+    $("patchText").textContent = data.diff;
+    $("savePatch").hidden = data.diff.length >= 64000;
+    $("savePatch").onclick = () => downloadFile(data.diff,"change.diff","text/plain");
+    if (data.diff.length >= 64000) $("patchText").textContent += "\n仅预览前 64000 个字符，完整文件见实验目录。";
+  }
+  if (!data.repair) return;
+  $("fixTitle").textContent = "副本修复验证 · " + names[data.repair.verdict];
+  const {before,after} = data.extra;
+  const passed = after.filter(row => row.verdict === "PASS").length;
+  $("extraDetails").hidden = false;
+  $("extraTitle").textContent = "额外输入 · 修改后通过 " + passed + " / " + after.length;
+  const header = element("div",undefined,"extra");
+  for (const title of ["温度 / 湿度设定","修改前","修改后"]) header.append(element("span",title));
+  $("extraRows").append(header);
+  before.forEach((row,i) => {
+    const line = element("div",undefined,"extra");
+    line.append(element("span",row.temp + " °C / " + row.rh + " %RH"));
+    for (const sample of [row,after[i]]) {
+      let text = marks[sample.verdict] + " " + resultText(sample);
+      if (sample.observed?.status === "OK") text += " / " + number(sample.observed.rh) + " %RH";
+      line.append(element("span",text,sample.verdict.toLowerCase()));
+    }
+    $("extraRows").append(line);
+  });
+}
+
+function summary() {
+  const totals = {PASS: 0, FAIL: 0, BLOCKED: 0};
+  for (const entry of data.entries) {
+    for (const key of Object.keys(totals)) totals[key] += entry.counts[key] || 0;
+  }
+  $("environment").textContent = data.live ? "本地实验台" : "离线实验报告";
+  $("preflight").hidden = !data.live || swap;
+  $("quick").hidden = !data.live;
+  drawNavigation();
+  $("targetName").textContent = "STM32F103C8  /  I²C1  /  " +
+    (swap ? "传感器换型" : selectedPlan().part + " · " + selectedPlan().address);
+  document.title = "OpenMCU Lab · " + (swap ? "传感器换型" : selectedPlan().part + " 驱动实验");
+  $("matrixTitle").textContent = variants.length > 1 ? "固件对照" : "逐项验证";
+  const matched = data.entries.filter(s => s.matched).length;
+  if (swap) {
+    $("selectionBoard").hidden = false;
+    $("matrixTitle").textContent = "同条件驱动验证";
+    $("subtitle").textContent = variants.length + " 款器件分别接到独立虚拟板，使用同一组 " + data.steps + " 项输入。";
+    $("constraints").onsubmit = e => e.preventDefault();
+    $("constraints").oninput = drawOptions;
+    $("resetBus").onclick = resetBus;
+    resetBus();
+  } else if (qualification) {
+    $("title").textContent = matched + " / " + data.entries.length + " 次运行符合预期";
+    $("subtitle").textContent = variants.length + " 个固件版本 × " + data.rounds +
+      " 轮 × " + data.steps + " 项场景。缺陷版应被检出，静默版应标为受阻。";
+  } else if (comparison) {
+    const count = key => data.entries.filter(s => s.variant === key)
+      .reduce((n, s) => n + (s.counts.PASS || 0), 0);
+    const total = data.steps * data.rounds;
+    $("title").textContent = "通过项 " + count("before") + " / " + total +
+      " → " + count("after") + " / " + total;
+    let fixed = 0, regressed = 0;
+    for (const before of data.entries.filter(s => s.variant === "before")) {
+      const after = data.entries.find(s => s.variant === "after" && s.round === before.round);
+      data.payloads[before.payload].rows.forEach((s, i) => {
+        const current = data.payloads[after.payload].rows[i].verdict;
+        if (s.verdict === "FAIL" && current === "PASS") fixed++;
+        if (s.verdict === "PASS" && current === "FAIL") regressed++;
+      });
+    }
+    $("subtitle").textContent = "相同场景下修复 " + fixed + " 项，新增失败 " + regressed +
+      " 项。统计涵盖两个版本。";
+  } else {
+    const caption = variants.length > 1 ? "固件对照" : payload(variant).label;
+    $("title").textContent = caption + " · " +
+      names[data.exit === 2 ? "BLOCKED" : data.exit === 1 ? "FAIL" : "PASS"];
+    $("subtitle").textContent = variants.length + " 个版本 × " + data.rounds + " 轮 × " + data.steps +
+      " 项场景。结果来自裸机固件、I²C 读写记录和串口响应。";
+  }
+  const statBoxes = Object.keys(totals).map(key => {
+    const box = element("div", undefined, "stat");
+    box.append(element("strong", totals[key], key.toLowerCase()), element("small", "场景" + names[key]));
+    return box;
+  });
+  $("stats").replaceChildren(...statBoxes);
+  for (let n = 1; n <= data.rounds; n++) $("round").add(new Option("第 " + n + " 轮", n));
+  $("roundLabel").hidden = data.rounds < 2;
+  $("round").onchange = e => {
+    round = Number(e.target.value);
+    drawMatrix();
+    drawSample();
+  };
+  $("batchStats").textContent = "总用时 " + data.seconds.toFixed(1) + " 秒 · " + data.jobs + " 并发";
+  $("version").textContent = data.renode + "  /  " + data.compiler;
+  $("time").textContent = data.created_utc.replace("T", " ").replace("+00:00", " UTC");
+  drawChanges();
+}
+
+function drawMatrix() {
+  const issues = variants.reduce((count,key) =>
+    count + payload(key).rows.filter(row => row.verdict !== "PASS").length, 0);
+  $("nextIssue").hidden = !issues;
+  $("nextIssue").textContent = "定位异常 (" + issues + ") ↓";
+  const table = $("matrix");
+  table.style.minWidth = (230 + 46 * scenario.length) + "px";
+  table.setAttribute("aria-label", "第 " + round + " 轮固件逐项结果");
+  const head = element("thead");
+  const header = element("tr");
+  header.append(element("th", swap ? "传感器" : "固件版本"));
+  scenario.forEach((step, i) => {
+    const cell = element("th", pad(i + 1));
+    if (scenario.length <= 16) {
+      const short = {absent:"写 NACK",busy:"读 NACK",max_delay:"延时",sensor_busy:"忙态",
+                     temp_crc:"T CRC",rh_crc:"H CRC",crc:"CRC",frame:"回放"};
+      cell.append(element("small",short[step.fault] || step.temp + "°"));
+    }
+    cell.title = step.name;
+    header.append(cell);
+  });
+  header.append(element("th", "通过项"));
+  head.append(header);
+  const body = element("tbody");
+  for (const key of variants) {
+    const item = payload(key);
+    const tr = element("tr");
+    tr.dataset.variant = key;
+    tr.append(element("th", item.label));
+    item.rows.forEach((s, i) => {
+      const td = element("td");
+      const button = element("button", marks[s.verdict], "cell " + s.verdict.toLowerCase());
+      button.dataset.key = key + "-" + i;
+      button.title = [item.label, pad(i + 1), s.name, names[s.verdict]].join(" · ");
+      button.setAttribute("aria-label", button.title);
+      button.onclick = () => focusCell(key,i,window.innerWidth < 610);
+      button.onkeydown = e => {
+        const keyIndex = variants.indexOf(key);
+        const directions = {ArrowLeft:[keyIndex,i-1],ArrowRight:[keyIndex,i+1],
+                            ArrowUp:[keyIndex-1,i],ArrowDown:[keyIndex+1,i]};
+        if (!Object.hasOwn(directions,e.key)) return;
+        e.preventDefault();
+        const [nextKey,nextStep] = directions[e.key];
+        if (variants[nextKey] && scenario[nextStep]) {
+          focusCell(variants[nextKey],nextStep);
+          $("matrix").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+        }
+      };
+      td.append(button);
+      tr.append(td);
+    });
+    tr.append(element("td", (entryFor(key).counts.PASS || 0) + " / " + scenario.length));
+    body.append(tr);
+  }
+  table.replaceChildren(head, body);
+}
+
+function valueBox(label, value, cls) {
+  const box = element("div");
+  box.append(element("small", label), element("strong", value, cls));
+  return box;
+}
+
+function resultText(row) {
+  const actual = row.observed;
+  if (!actual) return "无可用读数";
+  if (actual.status !== "OK") return actual.status;
+  return number(actual.temp) + " °C";
+}
+
+function drawSample() {
+  const entry = entryFor(variant);
+  const record = payload(variant);
+  const row = record.rows[selected];
+  const cls = row.verdict.toLowerCase();
+  const plan = selectedPlan();
+  const key = plan.sensor;
+  const origin = swap ? data.children[key] : data;
+  for (const card of $("options").children) {
+    card.setAttribute("aria-pressed",String(card.dataset.sensor === key));
+  }
+  for (const btn of $("matrix").querySelectorAll(".cell")) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.key === variant + "-" + selected));
+  }
+  for (const tr of $("matrix").querySelectorAll("tbody tr")) {
+    tr.classList.toggle("activeRow", tr.dataset.variant === variant);
+  }
+  $("caseName").textContent = record.label + " · " + row.name;
+  $("verdict").className = "signal " + cls;
+  $("verdict").textContent = marks[row.verdict] + " " + names[row.verdict];
+  $("position").textContent = pad(row.index) + " / " + pad(scenario.length);
+  $("prev").disabled = selected === 0;
+  $("next").disabled = selected === scenario.length - 1;
+
+  const targetTemp = row.reference ? number(row.reference.temp) : row.temp.toFixed(2);
+  const targetRh = row.reference ? number(row.reference.rh) : row.rh.toFixed(2);
+  const expected = row.expected === "OK" ? targetTemp + " °C" : row.expected;
+  const humidity = row.observed?.rh;
+  $("stimulus").textContent = (row.raw ? "原始帧反算" : "环境设定") + "  " + row.temp.toFixed(2) +
+    " °C  /  " + row.rh.toFixed(2) + " %RH  ·  " + plan.address + "  ·  " + faults[row.fault];
+  const temperatureClass = row.code === "HUMIDITY" ? "pass" : cls;
+  const boxes = [valueBox(row.expected === "OK" && row.reference ? "按字节反算温度" : "预期", expected),
+                 valueBox("固件返回",resultText(row),temperatureClass)];
+  if (row.code === "EARLY_READ" || row.code === "EARLY_NACK") {
+    boxes.push(valueBox("等待下限", plan.min_wait_ms + " ms"),
+               valueBox("实际间隔", (row.wait_us / 1000).toFixed(3) + " ms", cls));
+  } else if (row.expected === "OK" && humidity !== undefined) {
+    const humidityClass = row.verdict === "FAIL" && number(humidity) === targetRh ? "pass" : cls;
+    boxes.push(valueBox(row.reference ? "按字节反算湿度" : "预期湿度",targetRh + " %RH"),
+               valueBox("固件返回",number(humidity) + " %RH",humidityClass));
+  }
+  $("values").replaceChildren(...boxes);
+  $("reason").textContent = row.message;
+  const extra = [];
+  if (row.raw) extra.push("输入取自串口原始帧，环境值按字节反算。物理精度与总线时序需单独验证。");
+  if (row.fault === "max_delay") extra.push("模拟转换需 8.3 ms。窗口内的读请求会得到无应答。");
+  if (row.fault === "busy") extra.push("本项要求读地址无应答，实际测量耗时待上板复核。");
+  if (key === "sht45" && row.delivered && row.verdict === "PASS" && row.expected === "OK"
+      && row.delivered.slice(0, 2) === row.delivered.slice(2, 4)) {
+    extra.push("此温度下两个字节相同。换一个高低字节不同的输入，才能检查拼接顺序。");
+  }
+  if (key === "bme280" && row.reference) {
+    extra.push("模型使用合成校准参数，固件按寄存器数据补偿后的读数判定。");
+  }
+  const causes = (record.hypotheses || []).filter(c => c.matches.some(m => m.step === row.index));
+  $("proposal").hidden = !record.proposal || !causes.length;
+  if (!$("proposal").hidden) {
+    const edit = record.proposal;
+    $("editPreview").textContent = edit.file + ":" + edit.line + "\n− " + edit.old + "\n+ " + edit.new;
+    $("fix").onclick = () => launch(scenario,["before","after","extra-before","extra-after"],
+      {source:location.pathname,variant,sha256:data.images[variant]},"/repair");
+  }
+  $("diagnostic").hidden = !causes.length;
+  $("diagnostic").replaceChildren();
+  for (const cause of causes) {
+    const heading = element("strong","排查线索 · " + cause.matches.length + " 个样本吻合");
+    const paragraph = element("p",cause.explanation);
+    $("diagnostic").append(heading,paragraph);
+    const locations = (record.locations || []).filter(l => l.causes.includes(cause.hypothesis));
+    if (locations.length && !(record.proposal && locations.length === 1)) {
+      const details = element("details");
+      details.append(element("summary","查看可能相关的代码 (" + locations.length + ")"));
+      for (const site of locations) {
+        details.append(element("code", site.file + ":" + site.line + "\n" + site.text));
+      }
+      $("diagnostic").append(details);
+    }
+  }
+  if (row.fault === "sensor_busy") extra.push("状态字第 7 位为 1，旧数据应丢弃。");
+  if (row.recovery !== undefined) extra.push(row.recovery ? "前序异常处理正确，本次采样恢复成功" : "恢复尚未得到完整验证");
+  if (row.code === "BYTE_ORDER") {
+    const f = row.delivered;
+    extra.push("读反后为 " + f.slice(2, 4) + " " + f.slice(0, 2));
+  }
+  if (row.code === "TEMPERATURE" && record.hints.length) extra.push(record.hints[0]);
+  $("recovery").textContent = extra.join("  ·  ");
+  $("refRow").replaceChildren();
+  if (comparison || (variant !== "good" && variants.includes("good"))) {
+    const other = comparison ? variants.find(key => key !== variant) : "good";
+    const comp = payload(other).rows[selected];
+    const result = comp.observed?.status === "OK" && row.code === "HUMIDITY"
+      ? number(comp.observed.rh) + " %RH" : resultText(comp);
+    const btn = element("button", "查看" + payload(other).label + "同一项  " + result + "  →", "link");
+    btn.onclick = () => { variant = other; drawSample(); };
+    $("refRow").append(btn);
+  }
+
+  const rx = row.rx || [];
+  const tx = row.tx || [];
+  $("byteDetail").textContent = "";
+  const frame = rx.map(([idx, raw, sent]) => {
+    const order = row.code === "BYTE_ORDER" && idx <= 2;
+    const token = element("button", raw === sent ? byte(sent) : byte(raw) + "→" + byte(sent),
+                          "byte" + (order || raw !== sent ? " flag" : ""));
+    const probe = row.status_probe && idx === 1;
+    const offset = row.status_probe ? 2 : 1;
+    token.title = probe ? "独立状态探测" : fields[key][idx - offset] || "附加字节";
+    token.setAttribute("aria-label",token.title + " " + token.textContent);
+    token.onclick = () => {
+      for (const el of $("bytes").children) el.setAttribute("aria-pressed",String(el === token));
+      $("byteDetail").textContent = token.title + " · 0x" + byte(sent) + " · " +
+        sent.toString(2).padStart(8,"0") + (raw !== sent ? " · 注入前 0x" + byte(raw) : "");
+    };
+    return token;
+  });
+  if (!frame.length) frame.push(element("span", "无读取字节", "sub"));
+  $("bytes").replaceChildren(...frame);
+  const lines = tx.map(([a,b]) => a === b ? byte(a) : byte(a) + "→" + byte(b));
+  const timing = row.wait_us === undefined ? "" : " · 等待 " + (row.wait_us / 1000).toFixed(3) + " ms";
+  $("bus").textContent = "写寄存器  " + (lines.join("  ") || "—") + timing;
+  $("serial").textContent = row.uart || "UART  ·  无输出";
+  $("bootDetails").hidden = !record.startup;
+  $("bootTrace").textContent = record.startup ? [
+    "发送  " + record.startup.tx.map(([,v]) => byte(v)).join(" "),
+    "接收  " + record.startup.rx.map(([, ,v]) => byte(v)).join(" "),
+    ...Object.entries(record.startup.calibration || {}).map(([k,v]) => "dig_" + k.toUpperCase() + "  " + v),
+  ].join("\n") : "";
+  $("trace").textContent = [
+    "场景   " + row.name + " · " + faults[row.fault],
+    "输入   " + row.temp + " °C / " + row.rh + " %RH",
+    "启动   " + (record.boot || "无输出"),
+    "判定   " + row.code,
+    ...tx.map(([a,b,t]) => "写入   " + t + " µs  " + byte(a) + " → " + byte(b)),
+    ...rx.map(([i,a,b]) => "读取   " + pad(i) + "   " + byte(a) + " → " + byte(b)),
+    "源帧   " + bytes(row.original),
+    "送达   " + bytes(row.delivered),
+    "记录   " + (swap ? variant + "/" + origin.variant : variant) + "/r" + pad(round) + "/evidence.json",
+  ].join("\n");
+  $("warnings").textContent = record.warnings.join("\n") || "本次未记录额外提示。";
+  $("meta").textContent = [
+    "固件 SHA-256  " + data.images[variant],
+    "场景 SHA-256  " + data.scenario_sha256,
+    "板卡 SHA-256  " + origin.board_sha256,
+    "脚本 SHA-256  " + (origin.experiment_sha256 || "旧批次"),
+    ...(origin.model_sha256 ? ["模型 SHA-256  " + origin.model_sha256] : []),
+    "仿真进程  " + entry.process.pid + " · exit " + entry.process.exit + " · " + entry.process.seconds + " s"
+  ].join("\n");
+  $("bounds").replaceChildren(
+    element("p",plan.part + " · " + plan.reference + " · " + plan.command),
+    element("p",limits[key]),
+    element("p","总线记录来自模拟器数据寄存器，虚拟时钟记录寄存器访问间隔。地址无应答由重定向至空地址触发。"),
+    element("p","待实测或未覆盖 · " + plan.pending.join("、")));
+  $("saveEvidence").onclick = () => saveJSON({
+    run:data.run,round,variant,part:plan.part,address:plan.address,firmware:data.images[variant],
+    scenario:data.scenario_sha256,board:origin.board_sha256,process:entry.process,
+    startup:record.startup,sample:row,warnings:record.warnings
+  }, key + "-" + variant + "-" + pad(row.index) + ".json");
+}
+
+function move(delta) {
+  const next = selected + delta;
+  if (next < 0 || next >= scenario.length) return;
+  focusCell(variant,next);
+}
+
+function saveJSON(value,filename) {
+  downloadFile(JSON.stringify(value, null, 2) + "\n",filename,"application/json");
+}
+
+function downloadFile(value,filename,mime) {
+  const blob = new Blob([value], {type:mime});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+
+function exportSteps(list) {
+  saveJSON(list, (swap ? "swap" : sensorKey) + "-scenario.json");
+}
+
+function addRow(step) {
+  const line = element("div", undefined, "editRow");
+  if (step.raw) line.dataset.raw = step.raw;
+  if (step.trim) line.dataset.trim = step.trim;
+  for (const [field, title] of [["name","名称"],["temp","温度 °C"],["rh","湿度 %"],["fault","条件"]]) {
+    const label = element("label",title);
+    const control = element(field === "fault" ? "select" : "input");
+    control.name = field;
+    if (field === "fault") {
+      for (const [value, text] of Object.entries(faults)) {
+        if (value !== "frame" || step.raw) control.add(new Option(text,value));
+      }
+    } else if (field === "name") {
+      control.maxLength = 60;
+      control.pattern = ".*\\S.*";
+    } else {
+      control.type = "number";
+      control.min = field === "temp" ? (step.raw ? rawLimits[sensorKey][0] : -40) : 0;
+      control.max = field === "temp" ? (step.raw ? rawLimits[sensorKey][1] : maxTemp) : 100;
+      control.step = "0.01";
+    }
+    control.value = step[field];
+    if (step.raw && field !== "name") {
+      control.disabled = true;
+      control.title = bytes(step.raw);
+    }
+    control.required = true;
+    label.append(control);
+    line.append(label);
+  }
+  const remove = element("button","×","link");
+  remove.type = "button";
+  remove.setAttribute("aria-label", "移除样本 " + step.name);
+  remove.onclick = () => {
+    if ($("steps").children.length > 1) line.remove();
+    $("preset").value = "edited";
+    syncRowButtons();
+  };
+  line.append(remove);
+  if (step.raw) line.append(element("small", "原始帧  " + bytes(step.raw), "captured"));
+  $("steps").append(line);
+  syncRowButtons();
+}
+
+function syncRowButtons() {
+  const count = $("steps").children.length;
+  for (const btn of $("steps").querySelectorAll("button")) btn.disabled = count <= 1;
+  $("add").disabled = count >= 64 || !!$("steps").querySelector("[data-trim]");
+}
+
+function loadSteps(list, source) {
+  $("steps").replaceChildren();
+  list.forEach(addRow);
+  $("preset").value = source;
+  $("progress").textContent = "";
+}
+
+function restore() {
+  loadSteps(scenario, "original");
+}
+
+$("preset").onchange = () => {
+  const key = $("preset").value;
+  if (key === "original") restore();
+  else loadSteps(data.presets[key], key);
+};
+$("steps").oninput = () => { $("preset").value = "edited"; };
+$("import").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  try {
+    if (file.size > 65536) throw new Error("场景文件最大 64 KiB。");
+    const list = JSON.parse(await file.text());
+    if (!Array.isArray(list) || !list.length || list.length > 64) {
+      throw new Error("场景需要 1–64 个样本。");
+    }
+    for (const [i, step] of list.entries()) {
+      const captured = step?.fault === "frame";
+      const needsTrim = sensorKey === "bme280" && captured;
+      const [min,max] = captured ? rawLimits[sensorKey] : [-40,maxTemp];
+      if (!step || typeof step.name !== "string" || !step.name.trim() || step.name.length > 60 ||
+          !Number.isFinite(step.temp) || step.temp < min || step.temp > max ||
+          !Number.isFinite(step.rh) || step.rh < 0 || step.rh > 100 ||
+          [step.temp,step.rh].some(n => Math.abs(n*100-Math.round(n*100)) > 1e-8) ||
+          (captured ? swap || typeof step.raw !== "string" || step.raw.length !== selectedPlan().frame_bytes*2 ||
+                      !/^[0-9a-f]+$/i.test(step.raw) : "raw" in step) ||
+          (needsTrim ? typeof step.trim !== "string" || !/^[0-9a-f]{66}$/i.test(step.trim) : "trim" in step) ||
+          Object.keys(step).some(k => !["name", "temp", "rh", "fault", "raw","trim"].includes(k)) ||
+          ("fault" in step && (typeof step.fault !== "string" || !Object.hasOwn(faults, step.fault)))) {
+        throw new Error("请核对第 " + (i + 1) + " 个样本的名称、数值范围和条件。");
+      }
+      if (!("fault" in step)) step.fault = "none";
+    }
+    if (new Set(list.map(s => s.trim?.toLowerCase())).size > 1) {
+      throw new Error("BME280 每次回放需使用同一组校准参数。");
+    }
+    loadSteps(list, "edited");
+  } catch (error) {
+    $("progress").textContent = error.message;
+  } finally {
+    $("file").value = "";
+  }
+};
+
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("nextIssue").onclick = showNextIssue;
+$("download").onclick = () => exportSteps(scenario);
+$("openInfo").onclick = () => {
+  $("scope").querySelector("details").open = true;
+  $("scope").scrollIntoView({block: "start"});
+};
+function showCompare() {
+  $("compareLabel").hidden = !comparison && (!variants.includes("good") || $("target").value === "good");
+  $("compareText").textContent = comparison ? "同时跑另一个版本" : "同时跑参考固件";
+}
+const checkResult = $("selectionResult");
+$("preflight").onclick = () => {
+  const plan = selectedPlan();
+  $("selectionTitle").textContent = plan.part + " 选型预检";
+  $("selectionPart").textContent = "I²C1 · " + plan.address + " · 100 kHz · " + plan.command;
+  $("selectionBasis").textContent = plan.reference + "。请核对上拉电平、总线竞争及测量精度。";
+  if (!$("selection").dataset.initialized) {
+    $("delay").value = plan.delay_ms;
+    $("selection").dataset.initialized = "yes";
+  }
+  $("selection").showModal();
+};
+$("closeSelection").onclick = () => $("selection").close();
+$("selectionForm").oninput = () => checkResult.replaceChildren();
+$("conflict").onclick = () => {
+  $("occupied").value = "0x3C, " + selectedPlan().address;
+  $("vdd").value = "6";
+  $("delay").value = "2";
+  $("period").value = "8";
+  checkResult.replaceChildren();
+};
+$("selectionForm").onsubmit = async event => {
+  event.preventDefault();
+  const occupied = $("occupied").value.split(/[,，\s]+/).filter(Boolean);
+  if (!occupied.every(text => /^0x[0-9a-f]{1,2}$/i.test(text) && Number(text) >= 8 && Number(text) <= 119)) {
+    checkResult.textContent = "请输入 0x08 到 0x77 之间的 7 位地址，多个地址用逗号分隔。";
+    return;
+  }
+  const body = {
+    occupied: occupied.map((address, n) => "模块 " + (n + 1) + "=" + address),
+    vdd: $("vdd").valueAsNumber, period_ms: $("period").valueAsNumber, wait_ms: $("delay").valueAsNumber,
+    sensor: selectedPlan().sensor, address: Number(selectedPlan().address)
+  };
+  try {
+    const response = await fetch("/preflight", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    checkResult.replaceChildren();
+    const line = (ok, text) => checkResult.append(element("div", (ok ? "✓ " : "× ") + text, ok ? "pass" : "fail"));
+    if (!result.conflicts.length) line(true, "所列地址可区分。");
+    for (const conflict of result.conflicts) {
+      line(false, conflict.devices.join(" 与 ") + " 的地址都是 " + conflict.address + "。请核对可选地址或分配独立总线。");
+    }
+    for (const rule of result.constraints) {
+      const description = {
+        sensor_vdd_v: "芯片供电 " + rule.value + " V，工作范围 " + rule.min + " 至 " + rule.max + " V。",
+        measurement_wait_ms: "固定等待 " + rule.value + " ms。按最长测量时间，至少预留 " + rule.min + " ms。",
+        period_ms: "目标周期 " + rule.value + " ms。计入 " + result.bus_clocks +
+          " 个 SCL 时钟，周期应大于 " + rule.exclusive_min + " ms，另留系统余量。"
+      };
+      line(rule.result === "PASS", description[rule.field]);
+    }
+    for (const note of result.notes) checkResult.append(element("p",note));
+  } catch (error) {
+    checkResult.textContent = error.message;
+  }
+};
+$("target").onchange = showCompare;
+for (const name of Object.keys(data.presets)) {
+  $("preset").add(new Option(presetNames[name],name));
+}
+const manual = new Option("手动编辑","edited");
+manual.disabled = true;
+$("preset").add(manual);
+function openEditor(jump) {
+  if (running || invalidBus) return;
+  const command = swap ? "swap --scenario swap-scenario.json" :
+    "run --sensor " + sensorKey + " --address " + selectedPlan().address + " --scenario " + sensorKey + "-scenario.json";
+  $("editHint").textContent = data.live ? (swap ? "每个候选器件都使用相同输入，结果另存为新实验。" :
+    "重新运行已加载的固件，结果另存为新实验。") : "导出后运行  python lab.py " + command;
+  $("mode").hidden = !data.live || swap;
+  $("target").replaceChildren(...variants.map(key => new Option(payload(key).label, key)));
+  $("target").value = variant;
+  showCompare();
+  $("rerun").hidden = !data.live;
+  if (!$("steps").children.length) restore();
+  $("editor").showModal();
+  if (jump) {
+    const line = $("steps").children[selected];
+    if (line) {
+      const field = line.querySelector('input[name="temp"]:enabled') || line.querySelector("input");
+      field.focus();
+      field.select();
+      field.scrollIntoView({block:"center"});
+    }
+  }
+}
+$("edit").onclick = () => openEditor(false);
+$("editSample").onclick = () => openEditor(true);
+$("quick").onclick = () => {
+  const targets = swap || comparison ? variants : [variant];
+  if (!swap && !comparison && variant !== "good" && variants.includes("good")) targets.push("good");
+  launch(scenario,targets);
+};
+$("close").onclick = () => $("editor").close();
+$("restore").onclick = restore;
+$("add").onclick = () => {
+  $("preset").value = "edited";
+  addRow({name: "新增样本", temp:25, rh:50, fault:"none"});
+  $("steps").lastElementChild.querySelector("input").focus();
+};
+$("editorForm").onsubmit = async event => {
+  event.preventDefault();
+  const edited = [...$("steps").children].map(line => {
+    const step = {};
+    for (const field of line.querySelectorAll("input,select")) {
+      step[field.name] = field.type === "number" ? field.valueAsNumber : field.value.trim();
+    }
+    if (line.dataset.raw) step.raw = line.dataset.raw;
+    if (line.dataset.trim) step.trim = line.dataset.trim;
+    return step;
+  });
+  if (!data.live || event.submitter !== $("rerun")) {
+    exportSteps(edited);
+    return;
+  }
+  const pair = !swap && !$("compareLabel").hidden && $("compare").checked;
+  const targets = swap ? variants : pair && comparison ? ["before","after"] : [$("target").value];
+  if (pair && !comparison) targets.push("good");
+  await launch(edited,targets);
+};
+
+async function launch(steps,targets,driverRequest=null,endpoint=null) {
+  if (running || invalidBus) return;
+  running = true;
+  const start = Date.now();
+  const body = driverRequest || {steps, variants:targets,source:location.pathname};
+  if (swap && !driverRequest) body.conditions = staged;
+  const controls = ["quick","edit","rerun","editSample","restore","save","add","import","openDriver","fix"];
+  for (const id of controls) $(id).disabled = true;
+  const fields = document.querySelectorAll(
+    "#constraints input:enabled, #constraints select:enabled, #editor select:enabled, #editor input:enabled, .editRow button:enabled, #driverForm select:enabled, #driverForm button:enabled");
+  for (const input of fields) input.disabled = true;
+  $("resetBus").disabled = true;
+  $("runState").hidden = false;
+  $("runState").classList.remove("fail");
+  function status(text) {
+    $("runState").textContent = text;
+    $("progress").textContent = text;
+    if (endpoint === "/repair") $("fixStatus").textContent = text;
+    else if (driverRequest) $("inputStatus").textContent = text;
+  }
+  let detail = endpoint === "/repair" ? "准备副本，原输入和额外输入各运行两份固件" :
+    "准备 " + targets.length + " 个固件、每个 " + steps.length + " 项输入";
+  let polling = false;
+  status(detail);
+  const interval = setInterval(async () => {
+    const elapsed = Math.floor((Date.now() - start) / 1000);
+    status(detail + " · 已用 " + elapsed + " 秒");
+    if (polling) return;
+    polling = true;
+    try {
+      const response = await fetch("/progress");
+      const state = await response.json();
+      if (state.total) {
+        detail = "已完成 " + state.finished + " / " + state.total +
+          " · " + (state.running.length ? "仿真中 " + state.running.join("、") : "构建与复核中");
+      }
+    } catch { /* The run response reports errors even if polling fails. */ }
+    finally { polling = false; }
+  },1000);
+  try {
+    const response = await fetch(endpoint || (driverRequest ? "/project" : "/run"), {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    status("证据复核完成，正在打开结果…");
+    window.location.assign(result.page);
+  } catch (error) {
+    $("runState").classList.add("fail");
+    if (endpoint === "/repair") $("fixStatus").classList.add("fail");
+    else if (driverRequest) $("inputStatus").classList.add("fail");
+    status(error.message === "Failed to fetch" ? "连接中断，请确认本地实验台仍在运行。" : error.message);
+  } finally {
+    clearInterval(interval);
+    running = false;
+    for (const id of controls) $(id).disabled = false;
+    for (const input of fields) input.disabled = false;
+    $("resetBus").disabled = false;
+    syncRowButtons();
+  }
+}
+summary();
+drawMatrix();
+drawSample();
+</script>
+  <script><!--INPUT_JS--></script>
+</body>
+</html>

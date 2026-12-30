@@ -1,0 +1,33 @@
+{
+  "run": "20261228-110644-retest-9mgqbst9",
+  "created_utc": "2026-12-28T03:06:45+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "Imported ELF",
+  "scenario_sha256": "b8dc5259c3e8ee1d0edfe3e16fd0290d00d12a65d87038f832cf32e299a05a48",
+  "experiment_sha256": "c734a6b104af8e23232d27abbc0681284ba6dc81d6fe9c49ecfbca1fbc1a5747",
+  "sensor": "bme280",
+  "address": 118,
+  "projects": {},
+  "board_sha256": "47b4d0ef3b1a2a30c8f3666fc342618f44e1aafc51833041dc4e85afd7c60c19",
+  "model_sha256": null,
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 2,
+  "images": {
+    "before": "aef36b3d089b3751df20135e7dd93b4bb3ce4cd00a48bdf76109c989c156e6ea",
+    "after": "46b063e40db46e9c246983abce4eb1889bf311d65917a2e6233c21e9880ceca6"
+  },
+  "entries": [],
+  "retest_of": {
+    "run": "20261228-110559-bme280-mhvczg58",
+    "variant": "scale",
+    "baseline_sha256": "aef36b3d089b3751df20135e7dd93b4bb3ce4cd00a48bdf76109c989c156e6ea",
+    "scenario_sha256": "b8dc5259c3e8ee1d0edfe3e16fd0290d00d12a65d87038f832cf32e299a05a48",
+    "board_sha256": "47b4d0ef3b1a2a30c8f3666fc342618f44e1aafc51833041dc4e85afd7c60c19",
+    "model_sha256": null,
+    "renode": "Renode v1.17.1",
+    "candidate_sha256": "46b063e40db46e9c246983abce4eb1889bf311d65917a2e6233c21e9880ceca6",
+    "diff_sha256": "258340970e3eb80c46251940860d14abf9ce012f870313b6e9ba3a470438c1b1"
+  }
+}

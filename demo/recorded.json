@@ -1,0 +1,30 @@
+[
+  {
+    "name": "串口帧 01",
+    "temp": 20.0,
+    "rh": 60.0,
+    "fault": "frame",
+    "raw": "5F161A872A51"
+  },
+  {
+    "name": "串口帧 02",
+    "temp": 28.25,
+    "rh": 63.0,
+    "fault": "frame",
+    "raw": "6B27DE8D4FF1"
+  },
+  {
+    "name": "串口帧 03",
+    "temp": 28.25,
+    "rh": 63.0,
+    "fault": "frame",
+    "raw": "6B27DF8D4FF1"
+  },
+  {
+    "name": "串口帧 04",
+    "temp": 25.0,
+    "rh": 60.0,
+    "fault": "frame",
+    "raw": "6665C0872A51"
+  }
+]

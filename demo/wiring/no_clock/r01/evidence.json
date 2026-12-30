@@ -1,0 +1,970 @@
+{
+  "verdict": "FAIL",
+  "boot": "READY",
+  "counts": {
+    "FAIL": 12
+  },
+  "codes": {
+    "CLOCK_GATE": 12
+  },
+  "hints": [],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 666693872A51 OK 2500 6000",
+      "tx": [
+        [
+          136,
+          136,
+          10086
+        ],
+        [
+          253,
+          253,
+          10100
+        ],
+        [
+          137,
+          137,
+          20173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          102,
+          102
+        ],
+        [
+          2,
+          102,
+          102
+        ],
+        [
+          3,
+          147,
+          147
+        ],
+        [
+          4,
+          135,
+          135
+        ],
+        [
+          5,
+          42,
+          42
+        ],
+        [
+          6,
+          81,
+          81
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "666693872A51",
+      "delivered": "666693872A51",
+      "observed": {
+        "status": "OK",
+        "raw": "666693872A51",
+        "temp": 2500,
+        "rh": 6000
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 2,
+      "name": "温度字节顺序",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 5F161A872A51 OK 2000 6000",
+      "tx": [
+        [
+          136,
+          136,
+          40086
+        ],
+        [
+          253,
+          253,
+          40100
+        ],
+        [
+          137,
+          137,
+          50173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          95,
+          95
+        ],
+        [
+          2,
+          22,
+          22
+        ],
+        [
+          3,
+          26,
+          26
+        ],
+        [
+          4,
+          135,
+          135
+        ],
+        [
+          5,
+          42,
+          42
+        ],
+        [
+          6,
+          81,
+          81
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "5F161A872A51",
+      "delivered": "5F161A872A51",
+      "observed": {
+        "status": "OK",
+        "raw": "5F161A872A51",
+        "temp": 2000,
+        "rh": 6000
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 3,
+      "name": "跳变与更新",
+      "temp": 40,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 7C57E7872A51 OK 4000 6000",
+      "tx": [
+        [
+          136,
+          136,
+          70086
+        ],
+        [
+          253,
+          253,
+          70100
+        ],
+        [
+          137,
+          137,
+          80173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          124,
+          124
+        ],
+        [
+          2,
+          87,
+          87
+        ],
+        [
+          3,
+          231,
+          231
+        ],
+        [
+          4,
+          135,
+          135
+        ],
+        [
+          5,
+          42,
+          42
+        ],
+        [
+          6,
+          81,
+          81
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "7C57E7872A51",
+      "delivered": "7C57E7872A51",
+      "observed": {
+        "status": "OK",
+        "raw": "7C57E7872A51",
+        "temp": 4000,
+        "rh": 6000
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 4,
+      "name": "温度校验位翻转",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "temp_crc",
+      "expected": "CRC_ERROR",
+      "uart": "SAMPLE 6B27DE8D4FF1 CRC_ERROR",
+      "tx": [
+        [
+          136,
+          136,
+          100086
+        ],
+        [
+          253,
+          253,
+          100100
+        ],
+        [
+          137,
+          137,
+          110173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          107,
+          107
+        ],
+        [
+          2,
+          39,
+          39
+        ],
+        [
+          3,
+          223,
+          222
+        ],
+        [
+          4,
+          141,
+          141
+        ],
+        [
+          5,
+          79,
+          79
+        ],
+        [
+          6,
+          241,
+          241
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "6B27DF8D4FF1",
+      "delivered": "6B27DE8D4FF1",
+      "observed": {
+        "status": "CRC_ERROR",
+        "raw": "6B27DE8D4FF1"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 5,
+      "name": "坏帧后恢复",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 6B27DF8D4FF1 OK 2825 6300",
+      "tx": [
+        [
+          136,
+          136,
+          130086
+        ],
+        [
+          253,
+          253,
+          130100
+        ],
+        [
+          137,
+          137,
+          140173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          107,
+          107
+        ],
+        [
+          2,
+          39,
+          39
+        ],
+        [
+          3,
+          223,
+          223
+        ],
+        [
+          4,
+          141,
+          141
+        ],
+        [
+          5,
+          79,
+          79
+        ],
+        [
+          6,
+          241,
+          241
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "6B27DF8D4FF1",
+      "delivered": "6B27DF8D4FF1",
+      "observed": {
+        "status": "OK",
+        "raw": "6B27DF8D4FF1",
+        "temp": 2825,
+        "rh": 6300
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。",
+      "recovery": false
+    },
+    {
+      "index": 6,
+      "name": "湿度校验位翻转",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "rh_crc",
+      "expected": "CRC_ERROR",
+      "uart": "SAMPLE 2FC71448B445 CRC_ERROR",
+      "tx": [
+        [
+          136,
+          136,
+          160086
+        ],
+        [
+          253,
+          253,
+          160100
+        ],
+        [
+          137,
+          137,
+          170173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          47,
+          47
+        ],
+        [
+          2,
+          199,
+          199
+        ],
+        [
+          3,
+          20,
+          20
+        ],
+        [
+          4,
+          72,
+          72
+        ],
+        [
+          5,
+          180,
+          180
+        ],
+        [
+          6,
+          68,
+          69
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "2FC71448B444",
+      "delivered": "2FC71448B445",
+      "observed": {
+        "status": "CRC_ERROR",
+        "raw": "2FC71448B445"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 7,
+      "name": "负温与恢复",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 2FC71448B444 OK -1234 2950",
+      "tx": [
+        [
+          136,
+          136,
+          190086
+        ],
+        [
+          253,
+          253,
+          190100
+        ],
+        [
+          137,
+          137,
+          200173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          47,
+          47
+        ],
+        [
+          2,
+          199,
+          199
+        ],
+        [
+          3,
+          20,
+          20
+        ],
+        [
+          4,
+          72,
+          72
+        ],
+        [
+          5,
+          180,
+          180
+        ],
+        [
+          6,
+          68,
+          68
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "2FC71448B444",
+      "delivered": "2FC71448B444",
+      "observed": {
+        "status": "OK",
+        "raw": "2FC71448B444",
+        "temp": -1234,
+        "rh": 2950
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。",
+      "recovery": false
+    },
+    {
+      "index": 8,
+      "name": "地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          136,
+          138,
+          220086
+        ]
+      ],
+      "rx": [],
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 5AB255645AF2 OK 1700 4300",
+      "tx": [
+        [
+          136,
+          136,
+          250086
+        ],
+        [
+          253,
+          253,
+          250100
+        ],
+        [
+          137,
+          137,
+          260173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          90,
+          90
+        ],
+        [
+          2,
+          178,
+          178
+        ],
+        [
+          3,
+          85,
+          85
+        ],
+        [
+          4,
+          100,
+          100
+        ],
+        [
+          5,
+          90,
+          90
+        ],
+        [
+          6,
+          242,
+          242
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "5AB255645AF2",
+      "delivered": "5AB255645AF2",
+      "observed": {
+        "status": "OK",
+        "raw": "5AB255645AF2",
+        "temp": 1700,
+        "rh": 4300
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。",
+      "recovery": false
+    },
+    {
+      "index": 10,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 0750510C4AD3 OK -4000 0",
+      "tx": [
+        [
+          136,
+          136,
+          280086
+        ],
+        [
+          253,
+          253,
+          280100
+        ],
+        [
+          137,
+          137,
+          290173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          7,
+          7
+        ],
+        [
+          2,
+          80,
+          80
+        ],
+        [
+          3,
+          81,
+          81
+        ],
+        [
+          4,
+          12,
+          12
+        ],
+        [
+          5,
+          74,
+          74
+        ],
+        [
+          6,
+          211,
+          211
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "0750510C4AD3",
+      "delivered": "0750510C4AD3",
+      "observed": {
+        "status": "OK",
+        "raw": "0750510C4AD3",
+        "temp": -4000,
+        "rh": 0
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 11,
+      "name": "高温上界",
+      "temp": 125,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE F8AF7CD91663 OK 12500 10000",
+      "tx": [
+        [
+          136,
+          136,
+          310086
+        ],
+        [
+          253,
+          253,
+          310100
+        ],
+        [
+          137,
+          137,
+          320173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          248,
+          248
+        ],
+        [
+          2,
+          175,
+          175
+        ],
+        [
+          3,
+          124,
+          124
+        ],
+        [
+          4,
+          217,
+          217
+        ],
+        [
+          5,
+          22,
+          22
+        ],
+        [
+          6,
+          99,
+          99
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "F8AF7CD91663",
+      "delivered": "F8AF7CD91663",
+      "observed": {
+        "status": "OK",
+        "raw": "F8AF7CD91663",
+        "temp": 12500,
+        "rh": 10000
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    },
+    {
+      "index": 12,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 703E60B2AF1B OK 3173 8125",
+      "tx": [
+        [
+          136,
+          136,
+          340086
+        ],
+        [
+          253,
+          253,
+          340100
+        ],
+        [
+          137,
+          137,
+          350173
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          112,
+          112
+        ],
+        [
+          2,
+          62,
+          62
+        ],
+        [
+          3,
+          96,
+          96
+        ],
+        [
+          4,
+          178,
+          178
+        ],
+        [
+          5,
+          175,
+          175
+        ],
+        [
+          6,
+          27,
+          27
+        ]
+      ],
+      "wait_us": 10073,
+      "original": "703E60B2AF1B",
+      "delivered": "703E60B2AF1B",
+      "observed": {
+        "status": "OK",
+        "raw": "703E60B2AF1B",
+        "temp": 3173,
+        "rh": 8125
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 0,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "CLOCK_GATE",
+      "message": "检查 RCC 的 GPIOB 和 I²C1 时钟使能位。"
+    }
+  ],
+  "warnings": [
+    "i2c1: Child address changed to 0x45, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."
+  ],
+  "variant": "no_clock",
+  "label": "漏开外设时钟",
+  "process": {
+    "pid": 15112,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 8.438
+  },
+  "files": {
+    "01.uart": "2cd877cf1e1d4c14fe979cf633e59fbad7cd7cb2d59480af30c33614f7908b4b",
+    "02.uart": "492b6c576d7a9209970d9ece341ab839e3535caea6c1eadf3348bdcb8a8b4e52",
+    "03.uart": "f8e8c56849bf2730d76c12bb0836226de43e85e05b77f1737e4b55b2f584fb2e",
+    "04.uart": "4a33370a099d095c6a2a98942588b2b1d1b6a5eac6e48b2fa499bd5058837c24",
+    "05.uart": "53cf09b76e0b408407479ac116cb92f3d18b0f311eb4cb2b837fc0834c7caadf",
+    "06.uart": "3cc5038cb55582607ee3d3d5a162cb9964f19447a985049068f584eba1bfd875",
+    "07.uart": "4caa63e57c120b29a21effb1fd5e93be62309fa36a3ee98dcd300295904fe367",
+    "08.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "09.uart": "0262ba22b72dbd94a6c9399f852bbf7388989c221e185448e518e8c03dc1964b",
+    "10.uart": "bd2643e9c690eb6da20237c544369693075cb82bd7f4cfa2922a8ba3c93955ef",
+    "11.uart": "a9ae85c9c0fe0115f346290ef6e6cd14e936035aac7a2970ec17fb4e59d90696",
+    "12.uart": "23c90511fdf0cef84f5f3f87a474e7db2545d5b6a730f8e32aa1bde31c195717",
+    "boot.uart": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5",
+    "firmware.elf": "d166b8809a1ed5b10028a27cd30e809911c3ca7c092d4b64b8355340bd9e1d2b",
+    "lab.repl": "178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5",
+    "lab.resc": "b66a7ecf7242947dd9723eadc48748ac49122db1ba35cefa67f182362cc739f2",
+    "renode.log": "177052a049933678a03eba1bcc07170d4b101a45ecb1c7c225d3419724dca55c"
+  }
+}

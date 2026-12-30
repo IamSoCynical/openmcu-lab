@@ -1,0 +1,9 @@
+{
+  "boot_ms": 10,
+  "period_ms": 40,
+  "sequence": "samples_completed",
+  "temp": "room_temperature",
+  "rh": "room_humidity",
+  "status": "sample_status",
+  "codes": {"OK": 0, "BUS_ERROR": 1, "CRC_ERROR": 2, "BUSY": 3}
+}

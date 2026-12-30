@@ -1,0 +1,11 @@
+--- a/adapter.c
++++ b/adapter.c
+@@ -24,7 +24,7 @@
+     if (!i2c_read(SENSOR_ADDRESS, frame, SENSOR_FRAME_BYTES)) {
+         return SAMPLE_BUS_ERROR;
+     }
+-    if (frame[0] & 0x80) {
++    if (false) {
+         return SAMPLE_BUSY;
+     }
+     if (!aht20_valid(frame)) {

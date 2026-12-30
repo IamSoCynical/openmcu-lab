@@ -1,0 +1,11 @@
+--- a/board.c
++++ b/board.c
+@@ -83,7 +83,7 @@
+     I2C_CR1 = 0;
+     I2C_OAR1 = 1u << 14;
+ #ifdef LAB_PLL72
+-    I2C_CR2 = 36u;
++    I2C_CR2 = 8u;
+     I2C_CCR = 180u;
+     I2C_TRISE = 37u;
+ #else

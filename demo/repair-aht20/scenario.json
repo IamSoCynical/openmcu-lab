@@ -1,0 +1,86 @@
+[
+  {
+    "name": "室温基准",
+    "temp": 25,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "20 位温度拼接",
+    "temp": 20,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "温湿度共用字节",
+    "temp": 40,
+    "rh": 63.4,
+    "fault": "none"
+  },
+  {
+    "name": "整帧 CRC 损坏",
+    "temp": 28.25,
+    "rh": 63,
+    "fault": "crc"
+  },
+  {
+    "name": "坏帧后恢复",
+    "temp": 28.25,
+    "rh": 63,
+    "fault": "none"
+  },
+  {
+    "name": "传感器忙，保留旧值",
+    "temp": 12,
+    "rh": 21,
+    "fault": "sensor_busy"
+  },
+  {
+    "name": "忙态后恢复",
+    "temp": 12,
+    "rh": 21,
+    "fault": "none"
+  },
+  {
+    "name": "写地址无应答",
+    "temp": 17,
+    "rh": 43,
+    "fault": "absent"
+  },
+  {
+    "name": "通信恢复",
+    "temp": 17,
+    "rh": 43,
+    "fault": "none"
+  },
+  {
+    "name": "读地址无应答",
+    "temp": -12.34,
+    "rh": 29.5,
+    "fault": "busy"
+  },
+  {
+    "name": "负温与恢复",
+    "temp": -12.34,
+    "rh": 29.5,
+    "fault": "none"
+  },
+  {
+    "name": "低温下界",
+    "temp": -40,
+    "rh": 0,
+    "fault": "none"
+  },
+  {
+    "name": "高温上界",
+    "temp": 85,
+    "rh": 100,
+    "fault": "none"
+  },
+  {
+    "name": "独立复核点",
+    "temp": 31.73,
+    "rh": 81.25,
+    "fault": "none"
+  }
+]

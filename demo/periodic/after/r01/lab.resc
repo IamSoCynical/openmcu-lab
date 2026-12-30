@@ -1,0 +1,377 @@
+mach create
+machine LoadPlatformDescription $ORIGIN/lab.repl
+sysbus LoadELF $ORIGIN/firmware.elf
+sysbus.cpu PerformanceInMips 8
+sysbus.i2c1 I2CReadCount 6
+emulation RunFor "0.010"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 0 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 0 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 0 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 0 rh {0} {1}', int(address), word)
+"""
+
+$write_normal = """
+from System import UInt64
+if offset == 0x10:
+    clock = int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+    previous = int(value)
+    if previous == -1:
+        value = UInt64(previous ^ 2)
+    self.InfoLog('LAB TX {0} {1} {2}', previous, int(value), clock)
+"""
+
+
+$write_absent = """
+from System import UInt64
+if offset == 0x10:
+    clock = int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+    previous = int(value)
+    if previous == 136:
+        value = UInt64(previous ^ 2)
+    self.InfoLog('LAB TX {0} {1} {2}', previous, int(value), clock)
+"""
+
+
+$write_busy = """
+from System import UInt64
+if offset == 0x10:
+    clock = int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+    previous = int(value)
+    if previous == 137:
+        value = UInt64(previous ^ 2)
+    self.InfoLog('LAB TX {0} {1} {2}', previous, int(value), clock)
+"""
+
+
+$read_0 = """
+from System import UInt64
+if offset == 0x10:
+    ix = globals().get('ix', 0) + 1
+    original = int(value)
+    if ix == 0:
+        value = UInt64(original ^ 1)
+    self.InfoLog('LAB RX {0} {1} {2}', ix, original, int(value))
+"""
+
+
+$read_3 = """
+from System import UInt64
+if offset == 0x10:
+    ix = globals().get('ix', 0) + 1
+    original = int(value)
+    if ix == 3:
+        value = UInt64(original ^ 1)
+    self.InfoLog('LAB RX {0} {1} {2}', ix, original, int(value))
+"""
+
+
+$read_6 = """
+from System import UInt64
+if offset == 0x10:
+    ix = globals().get('ix', 0) + 1
+    original = int(value)
+    if ix == 6:
+        value = UInt64(original ^ 1)
+    self.InfoLog('LAB RX {0} {1} {2}', ix, original, int(value))
+"""
+
+log "LAB CASE 1"
+sysbus.i2c1.sht45 Temperature 25.00
+sysbus.i2c1.sht45 Humidity 60.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 1 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 1 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 1 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 1 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 2"
+sysbus.i2c1.sht45 Temperature 20.00
+sysbus.i2c1.sht45 Humidity 60.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 2 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 2 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 2 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 2 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 3"
+sysbus.i2c1.sht45 Temperature 40.00
+sysbus.i2c1.sht45 Humidity 60.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 3 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 3 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 3 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 3 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 4"
+sysbus.i2c1.sht45 Temperature 28.25
+sysbus.i2c1.sht45 Humidity 63.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_3
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 4 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 4 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 4 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 4 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 5"
+sysbus.i2c1.sht45 Temperature 28.25
+sysbus.i2c1.sht45 Humidity 63.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 5 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 5 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 5 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 5 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 6"
+sysbus.i2c1.sht45 Temperature -12.34
+sysbus.i2c1.sht45 Humidity 29.50
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_6
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 6 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 6 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 6 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 6 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 7"
+sysbus.i2c1.sht45 Temperature -12.34
+sysbus.i2c1.sht45 Humidity 29.50
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 7 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 7 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 7 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 7 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 8"
+sysbus.i2c1.sht45 Temperature 17.00
+sysbus.i2c1.sht45 Humidity 43.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_absent
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 8 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 8 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 8 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 8 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 9"
+sysbus.i2c1.sht45 Temperature 17.00
+sysbus.i2c1.sht45 Humidity 43.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 9 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 9 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 9 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 9 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 10"
+sysbus.i2c1.sht45 Temperature -40.00
+sysbus.i2c1.sht45 Humidity 0.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 10 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 10 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 10 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 10 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 11"
+sysbus.i2c1.sht45 Temperature 125.00
+sysbus.i2c1.sht45 Humidity 100.00
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 11 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 11 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 11 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 11 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 12"
+sysbus.i2c1.sht45 Temperature 31.73
+sysbus.i2c1.sht45 Humidity 81.25
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+emulation RunFor "0.040"
+python """
+bus = monitor.Machine.SystemBus
+cpu = monitor.Machine['sysbus.cpu']
+address = bus.GetSymbolAddress('samples_completed')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 12 sequence {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('sample_status')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 12 status {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_temperature')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 12 temp {0} {1}', int(address), word)
+address = bus.GetSymbolAddress('room_humidity')
+word = int(bus.ReadDoubleWord(address & 0xFFFFFFFC))
+cpu.InfoLog('LAB MEM 12 rh {0} {1}', int(address), word)
+"""
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB FINISHED"

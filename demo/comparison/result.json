@@ -1,0 +1,61 @@
+{
+  "run": "20261227-125821-compare-fwj81z6o",
+  "created_utc": "2026-12-27T04:58:21+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "Imported ELF",
+  "scenario_sha256": "c891b3b5238eeee703513640436a8f7a76cc7521150e3aca20549cda9f892a68",
+  "experiment_sha256": "b2a7d872d0a845a317d4856275f51fa208887ba984387015df3e9e5eab061d8f",
+  "board_sha256": "178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5",
+  "steps": 12,
+  "rounds": 1,
+  "jobs": 2,
+  "images": {
+    "before": "fa15e95a38f737b34121c50cc9bb857ce9dc83c1c38dd8a2e39d0f901086a040",
+    "after": "87a215d8675090976c47a4b16c3e389a0da25bf33035f9ae0086f035589c437b"
+  },
+  "entries": [
+    {
+      "variant": "before",
+      "verdict": "FAIL",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 8
+      },
+      "codes": {
+        "MEASURED": 1,
+        "BYTE_ORDER": 8,
+        "CRC_REJECTED": 2,
+        "BUS_REPORTED": 1
+      },
+      "process": {
+        "pid": 16752,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 6.125
+      },
+      "round": 1
+    },
+    {
+      "variant": "after",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 12
+      },
+      "codes": {
+        "MEASURED": 9,
+        "CRC_REJECTED": 2,
+        "BUS_REPORTED": 1
+      },
+      "process": {
+        "pid": 13028,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 6.125
+      },
+      "round": 1
+    }
+  ],
+  "seconds": 6.296,
+  "exit": 0
+}

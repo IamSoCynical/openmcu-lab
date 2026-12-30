@@ -1,0 +1,24 @@
+# OpenMCU Lab 文档维护约定
+
+本文件适用于 OpenMCU-Lab 项目。项目目前验证 STM32F103C8 裸机固件与 SHT45、AHT20、BME280 的交互，命令行、MCP 和本地实验台共用实验与判定逻辑。时钟配置为默认的 8 MHz HSI 和可选的 8 MHz HSE ×9（`--clock 72`）。
+
+## 按变更更新文档
+
+| 改动 | 同步更新 |
+|---|---|
+| CLI 参数、JSON 输出、退出码、安装或启动方式 | 更新 [README](README.md) 的命令、示例和依赖说明 |
+| MCU、外设、固件协议、场景字段或故障条件 | 更新 README 的支持范围、场景表和相关示例 |
+| 网页或 MCP 的操作入口、参数和返回值 | 更新 README 对应操作流程，使用实际界面名称和工具名 |
+| 验收结果或模型边界 | 更新相关报告的证据和范围说明，在 README 链接经核对的报告 |
+| 产品范围、阶段目标或验收口径 | 更新 [产品计划](../嵌入式验证平台产品计划.md)，保留原始计划和实际结果的区别 |
+
+## 核对和发布
+
+- 先从代码确认现行行为。CLI 以 `lab.py` 为准，场景以 `scenarios/` 和 `openmcu/scenarios.py` 为准，MCP 以 `openmcu/agent.py` 为准。
+- 在同一次修改中更新受影响的文档。核对相对链接、命令参数和预期退出码。能安全复跑时执行文档中的关键命令，并记录实测范围。
+- 周期固件观察使用 openmcu/signals.py 和 examples/periodic/signals.json。涉及采样窗口、状态码或变量时，同时检查 demo/periodic 的错误和正确固件。
+- 板级配置检查使用 openmcu/wiring.py，时钟模型为 platform/LabF103Rcc.cs。修改任一项后，用 python lab.py qualify --wiring 和 python lab.py qualify --cube --wiring --clock 72 重跑两种时钟，再更新 demo/wiring 与 demo/clock72，并在 README 的时钟段落写明模型未模拟的内容。
+- 时钟在报告与实验台页面中不是装饰字段：openmcu/report.py 传给 test_plan 的 clock_mhz、report.js 的 drawSetup 期望值（8 MHz：8/40/9；72 MHz：36/180/37）必须与 index 的 clock_mhz 一致。实验台 /run 接受可选 clock（8 或 72）；与源实验同时钟走 replay 复用 ELF，跨时钟只能用 run_batch 重建 firmware_choices 内的内置版本，不能对外部 ELF、驱动或 SRAM 观察固件跨时钟重建。
+- 明确标注结果来自仿真、合成注入、串口回放或真机。缺少真机记录时保留“待实测”。区分通过次数与符合预期的缺陷对照次数。
+- 保留 `runs/` 中的原始证据。更新演示时从已核对的记录生成报告，分享前检查本机路径，并用 `python lab.py check demo/comparison` 复核随附示例。用 `python tools/export_demo.py <批次目录> demo/<名称>` 复制批次，该命令替换日志中的本机路径、更新对应摘要并重新判定。
+- 更新体验包时核对其中的 README、代理约定、源码、上游许可证和演示版本，解压后检查相对链接及复现入口。用 python lab.py check demo/swap 和 python lab.py check demo/upstream 复算换型批次，后者含独立驱动的源文件和适配层摘要。

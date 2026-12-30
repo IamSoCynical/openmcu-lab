@@ -1,0 +1,279 @@
+{
+  "run": "20261230-114653-controls-bq2q5que",
+  "created_utc": "2026-12-30T03:46:53+00:00",
+  "mode": "qualify",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "c891b3b5238eeee703513640436a8f7a76cc7521150e3aca20549cda9f892a68",
+  "experiment_sha256": "41816bf4e9deaa47198b095b49989109b4f97b9f10591ec0de1acbe5780d66f3",
+  "sensor": "sht45",
+  "address": 68,
+  "projects": {
+    "good": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "5e296fe150aa915f0dba7d0d5442ef7d6f98b4bbda64fe45306246e7c8305217",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "swapped": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "5e296fe150aa915f0dba7d0d5442ef7d6f98b4bbda64fe45306246e7c8305217",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "18733a58426b95cf05b1a568bc2491c0f2435905d7c941c6d21696e68baa755a",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "stuck": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "5e296fe150aa915f0dba7d0d5442ef7d6f98b4bbda64fe45306246e7c8305217",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "541a0eece73f677109140068b2cf8dd50f2d14d5b9583310cbd96cf82cadbe69",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "skip_crc": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "5e296fe150aa915f0dba7d0d5442ef7d6f98b4bbda64fe45306246e7c8305217",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "dd416d0a9f6a34912fde5f423d41cf1fc34f20c829bffd53dcd963ab863aa492",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "early": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "b45ec8d3d4940e3340726c94947a32c22c37eb1bd5b9323d34639c6cf64f064a",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "silent": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "2933f32eb409ca87d2b74b76f656f04648ce2a98a82692e974458f0c2b7485c7",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "push_pull": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "161aa130e1fd4233374bca52429a1d1b58aab8021c2016726cc0ab38f0f43b47",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "no_clock": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "db26d775372e0d612fe1602f3750c59b07cb31a145e6c39dac2a1462fd845a7d",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "divider": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "06700af29bbda2f7b046818c7c702c52ce17c6fc88daf343085d33b512a07127",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "rise": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "342eb01e1d363c0b7f72bf33b962eee7d20613330575ec421c183d575284f5c8",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    },
+    "clock_values": {
+      "sensor": "sht45",
+      "transport": "register",
+      "interface": "sht45-decoder",
+      "sources": [
+        "sht45.c"
+      ],
+      "defines": {},
+      "include_dirs": [],
+      "files": {
+        "startup.c": "961686c6007806b9905b347b04b73ee67566f2ae718db1fe384e93039cd85bf6",
+        "board.c": "8b113cc4444b8066d6f57320907a408bfe8d9d3fffc091f72bdcba74e53cc8ee",
+        "main.c": "375405edeb5866a2b1c34885732a55f1589cbbe583a3e137b7872ba0c10cdce8",
+        "memory.c": "cfd668e27727fff1eb2f437b41a010fe5cbcda97bc058253700598cf8c768340",
+        "board.h": "ea4ed30ad30d85f6c692ea6ec43f1dfdd7ad227491d59ffc4a0c98fd5375a739",
+        "sensor.h": "f8546a94d38d8167965d6397c5f187a980ada23dff2f1e9dafc60e639cd951b6",
+        "stm32f103.ld": "22683aee526df682275ed5f2a97c9972c82cc4024071058fee9cbe3e4591bb14",
+        "sht45_adapter.c": "dbe5461e1052ef7a9fc32c2f632c208a9e7ee757f96689f54e39cd469596dadf",
+        "sht45.c": "b413562477a466258ce8e897c0ae125e97c0443f6db14c45b22ea04c19bfa517",
+        "sht45.h": "2156a4c36f2688d92b556fdfedd356ac5ddf817f14670f225a01fd1211f04747"
+      }
+    }
+  },
+  "audit": true,
+  "board_sha256": "ea13f90fd77ef846f0ab9713602dc57f6119a6bb8bb16ba4bdc5a40d51106b96",
+  "model_sha256": null,
+  "steps": 12,
+  "rounds": 1,
+  "jobs": 6,
+  "images": {
+    "good": "8f51e1fff894e153a88962e70fb4775fb794439fd8278149e1af18acac1cdd2d",
+    "swapped": "1966e1dad37ff38617e03ce26f6a4c0673f1390eb3c718802d55eeea4bfc5b12",
+    "stuck": "32af6105fc54d52e879d8d08436bf3d3becc607e4196f258e892a6813f355f80",
+    "skip_crc": "b6b529c45afb60772eee0a1bfbd57736b9f858fa5809b03ea8b967093d414b8a",
+    "early": "5045ac205cd6913eee3c7ba398c196c3d1ec7385df5878977dc2eb7e50ce6c5f",
+    "silent": "e0e436d9a1b7218abdf21b4509bd8b10b0894b3df19b6ebc56c0e90f679c8401",
+    "cube": "d85c908e03feca0fe0db8f91954f36c493499793b4cab8909f8745c69becb9f6",
+    "push_pull": "1bb7b114753849c578250120adf891990487c4d181d856bc11f7afa6324aba40",
+    "no_clock": "12bd70043d977a16fe3016e39208a6a921e1165676bf679a76af41f9a84efd0e",
+    "divider": "43324b1b0eef09a70301950fe21dbc2e9021ede422718c7cc3e6a6f429fbfdd0",
+    "rise": "a4091a8253f7cd2587c283bfcfafad44d04a11c7f8e45ef8fa9b693f73ba7106",
+    "clock_values": "bcd7c90c725c0a24b18999a39d8710ccbbf6ed18d941381968debd4c9e995dfa"
+  },
+  "entries": [],
+  "clock_mhz": 72,
+  "rcc_sha256": "4464d165ca3ffd2e6e89a5cd5bc14614d39ad3d0ea584ef58e3bb630fe95be8c",
+  "wiring_controls": true
+}

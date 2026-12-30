@@ -1,0 +1,107 @@
+{
+  "verdict": "PASS",
+  "exit": 0,
+  "changes": {
+    "fixed": [
+      {
+        "round": 1,
+        "step": 1,
+        "name": "室温基准",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 2,
+        "name": "20 位温度拼接",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 3,
+        "name": "温湿度共用字节",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 5,
+        "name": "坏帧后恢复",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 9,
+        "name": "通信恢复",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 13,
+        "name": "高温上界",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 14,
+        "name": "独立复核点",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      }
+    ],
+    "regressed": [],
+    "still_failing": [],
+    "blocked": [],
+    "unblocked": []
+  },
+  "holdout_changes": {
+    "fixed": [
+      {
+        "round": 1,
+        "step": 2,
+        "name": "额外验证 02",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 3,
+        "name": "额外验证 03",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 5,
+        "name": "额外验证 05",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 6,
+        "name": "额外验证 06",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      },
+      {
+        "round": 1,
+        "step": 8,
+        "name": "额外验证 08",
+        "before": "HUMIDITY",
+        "after": "MEASURED"
+      }
+    ],
+    "regressed": [],
+    "still_failing": [],
+    "blocked": [],
+    "unblocked": []
+  },
+  "holdout_steps": 8,
+  "holdout_result": "3e5413635799703c9c487944554b27d32a98a9072feb32547f62004a81e93223",
+  "original_result": "eeb841e938a164515db89c9adba482a0fadab8e3f160de55d42ef6cb62b7c93b"
+}

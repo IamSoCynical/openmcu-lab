@@ -1,0 +1,8 @@
+# Preserve byte-exact hashes when transferring demo evidence across Windows and Unix.
+demo/** -text
+platform/*.repl -text
+platform/*.cs -text
+examples/bme280/bosch/** -text
+examples/sht45/sensirion/** -text
+examples/aht20/libdriver/** -text
+*.cmd text eol=crlf

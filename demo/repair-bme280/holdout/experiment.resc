@@ -1,0 +1,164 @@
+mach create
+machine LoadPlatformDescription $ORIGIN/lab.repl
+sysbus LoadELF $ORIGIN/firmware.elf
+sysbus.cpu PerformanceInMips 8
+sysbus.i2c1 I2CReadCount 1
+
+$write_normal = """
+from System import UInt64
+if offset == 0x10:
+    clock = int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+    previous = int(value)
+    if previous == -1:
+        value = UInt64(previous ^ 2)
+    self.InfoLog('LAB TX {0} {1} {2}', previous, int(value), clock)
+"""
+
+
+$write_absent = """
+from System import UInt64
+if offset == 0x10:
+    clock = int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+    previous = int(value)
+    if previous == 236:
+        value = UInt64(previous ^ 2)
+    self.InfoLog('LAB TX {0} {1} {2}', previous, int(value), clock)
+"""
+
+
+$write_busy = """
+from System import UInt64
+if offset == 0x10:
+    clock = int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+    previous = int(value)
+    if previous == 237:
+        value = UInt64(previous ^ 2)
+    self.InfoLog('LAB TX {0} {1} {2}', previous, int(value), clock)
+"""
+
+
+$read_0 = """
+from System import UInt64
+if offset == 0x10:
+    ix = globals().get('ix', 0) + 1
+    original = int(value)
+    if ix == 0:
+        value = UInt64(original ^ 1)
+    self.InfoLog('LAB RX {0} {1} {2}', ix, original, int(value))
+"""
+
+
+$read_8 = """
+from System import UInt64
+if offset == 0x10:
+    ix = globals().get('ix', 0) + 1
+    original = int(value)
+    if ix == 8:
+        value = UInt64(original ^ 1)
+    self.InfoLog('LAB RX {0} {1} {2}', ix, original, int(value))
+"""
+
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/boot.uart
+emulation RunFor "0.030"
+sysbus.usart1 CloseFileBackend $ORIGIN/boot.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 1"
+sysbus.i2c1.bme280 Temperature -21.11
+sysbus.i2c1.bme280 Humidity 40.94
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/01.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/01.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 2"
+sysbus.i2c1.bme280 Temperature 0.25
+sysbus.i2c1.bme280 Humidity 40.97
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/02.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/02.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 3"
+sysbus.i2c1.bme280 Temperature 29.67
+sysbus.i2c1.bme280 Humidity 87.62
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/03.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/03.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 4"
+sysbus.i2c1.bme280 Temperature 42.37
+sysbus.i2c1.bme280 Humidity 2.19
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/04.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/04.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 5"
+sysbus.i2c1.bme280 Temperature 21.71
+sysbus.i2c1.bme280 Humidity 72.88
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/05.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/05.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 6"
+sysbus.i2c1.bme280 Temperature 78.30
+sysbus.i2c1.bme280 Humidity 93.02
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/06.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/06.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 7"
+sysbus.i2c1.bme280 Temperature -3.81
+sysbus.i2c1.bme280 Humidity 19.13
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/07.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/07.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB CASE 8"
+sysbus.i2c1.bme280 Temperature 55.55
+sysbus.i2c1.bme280 Humidity 55.55
+sysbus.i2c1.bme280 Pressure 1000
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 $write_normal
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 $read_0
+sysbus.usart1 CreateFileBackend $ORIGIN/08.uart
+sysbus.usart1 WriteChar 0x52
+emulation RunFor "0.035"
+sysbus.usart1 CloseFileBackend $ORIGIN/08.uart
+sysbus SetHookBeforePeripheralWrite sysbus.i2c1 ""
+sysbus SetHookAfterPeripheralRead sysbus.i2c1 ""
+log "LAB FINISHED"

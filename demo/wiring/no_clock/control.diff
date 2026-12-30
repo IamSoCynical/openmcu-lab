@@ -1,0 +1,11 @@
+--- a/board.c
++++ b/board.c
+@@ -51,7 +51,7 @@
+ void board_init(void)
+ {
+     RCC_APB2ENR |= (1u << 14) | (1u << 3) | (1u << 2) | 1u;
+-    RCC_APB1ENR |= 1u << 21;
++    RCC_APB1ENR &= ~(1u << 21);
+     (void)RCC_APB1ENR;
+     GPIOA_CRH = (GPIOA_CRH & ~0xFF0u) | 0x4B0u;
+     GPIOB_CRL = (GPIOB_CRL & 0x00FFFFFFu) | 0xFF000000u;

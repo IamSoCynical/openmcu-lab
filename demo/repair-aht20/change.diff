@@ -1,0 +1,9 @@
+--- a/project/aht20.c
++++ b/project/aht20.c
+@@ -18,5 +18,5 @@
+     uint32_t temperature = ((frame[3] & 15u) << 16) | (frame[4] << 8) | frame[5];
+     // Widen before scaling. Both channels can exceed a 32-bit product.
+     *temp = (int32_t)((temperature * 20000ull + (1u << 19)) >> 20) - 5000;
+-    *rh = (int32_t)((humidity * 10000u + (1u << 19)) >> 20);
++    *rh = (int32_t)((humidity * 10000ull + (1u << 19)) >> 20);
+ }

@@ -1,0 +1,66 @@
+{
+  "run": "20261228-120215-repair-aht20-ir9e4hcc",
+  "created_utc": "2026-12-28T04:02:16+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "Imported ELF",
+  "scenario_sha256": "4cfed84bb9b5fe7533ef9f68a735c348bc5fecd5ab4a4e4318e5c6abdb4441c3",
+  "experiment_sha256": "33bae1f68c5930f3da858d0cfb136af641aec6b1fdde75f83f255326fb97517b",
+  "sensor": "aht20",
+  "address": 56,
+  "projects": {
+    "before": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "88f5137489ca4267a2a7a72cf8ee1d591eb84a653878adb77bc018b8fc86376d",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    },
+    "after": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "40d860a84eface80016b677d210f1beebbeebc1ef774b66a374b75431ac1f048",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    }
+  },
+  "board_sha256": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+  "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+  "steps": 14,
+  "rounds": 1,
+  "jobs": 2,
+  "images": {
+    "before": "be3eac7a4718f514e45dc3a79047dc9b84dbb4456f60bb65a1911523398fa9b8",
+    "after": "f66a2db4b547967cc2703623fdb64a9a5829814a662d07618b0c1c1b4fe3669f"
+  },
+  "entries": [],
+  "retest_of": {
+    "run": "20261228-112419-aht20-k1mzyzxi",
+    "variant": "overflow",
+    "baseline_sha256": "be3eac7a4718f514e45dc3a79047dc9b84dbb4456f60bb65a1911523398fa9b8",
+    "scenario_sha256": "4cfed84bb9b5fe7533ef9f68a735c348bc5fecd5ab4a4e4318e5c6abdb4441c3",
+    "board_sha256": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+    "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+    "renode": "Renode v1.17.1",
+    "candidate_sha256": "f66a2db4b547967cc2703623fdb64a9a5829814a662d07618b0c1c1b4fe3669f",
+    "diff_sha256": "761f3144f9aaafaff60c7de66a0dc222db58cbe6770b6f32010bcf6b7e6d505c",
+    "hypothesis": "overflow_rh",
+    "additional_check": true
+  }
+}

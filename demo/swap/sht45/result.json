@@ -1,0 +1,42 @@
+{
+  "run": "sht45",
+  "created_utc": "2026-12-28T03:24:19+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "fc7f6c21176cd5387eb7ddfdd91948a3618adb847256a18317753a05be605e50",
+  "experiment_sha256": "5556a4ea2eeec876f1870aeea5591f00c5735fca255cf4e50cc85c013485d078",
+  "sensor": "sht45",
+  "address": 68,
+  "projects": {},
+  "board_sha256": "178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5",
+  "model_sha256": null,
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 1,
+  "images": {
+    "good": "747ccf001433c6b0731d561cb58f3d113a698db62cb04901c65972a862ec0e66"
+  },
+  "entries": [
+    {
+      "variant": "good",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 22148,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 8.985
+      },
+      "round": 1
+    }
+  ],
+  "seconds": 9.937,
+  "exit": 0
+}

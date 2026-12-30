@@ -1,0 +1,122 @@
+[
+  {
+    "name": "blind-01",
+    "temp": 0.79,
+    "rh": 11.32
+  },
+  {
+    "name": "blind-02",
+    "temp": 80.42,
+    "rh": 19.58
+  },
+  {
+    "name": "blind-03",
+    "temp": 33.23,
+    "rh": 45.82
+  },
+  {
+    "name": "blind-04",
+    "temp": 94.63,
+    "rh": 41.26
+  },
+  {
+    "name": "blind-05",
+    "temp": -9.18,
+    "rh": 38.56
+  },
+  {
+    "name": "blind-06",
+    "temp": 61.4,
+    "rh": 65.52
+  },
+  {
+    "name": "blind-07",
+    "temp": 34.73,
+    "rh": 88.43
+  },
+  {
+    "name": "blind-08",
+    "temp": 86.68,
+    "rh": 18.42
+  },
+  {
+    "name": "blind-09",
+    "temp": 45.37,
+    "rh": 32.34
+  },
+  {
+    "name": "blind-10",
+    "temp": 95.29,
+    "rh": 54.61
+  },
+  {
+    "name": "blind-11",
+    "temp": 108.17,
+    "rh": 75.14
+  },
+  {
+    "name": "blind-12",
+    "temp": 15.31,
+    "rh": 10.72
+  },
+  {
+    "name": "blind-13",
+    "temp": 119.06,
+    "rh": 83.43
+  },
+  {
+    "name": "blind-14",
+    "temp": -8.27,
+    "rh": 79.24
+  },
+  {
+    "name": "blind-15",
+    "temp": 74.84,
+    "rh": 85.91
+  },
+  {
+    "name": "blind-16",
+    "temp": -33.86,
+    "rh": 39.31
+  },
+  {
+    "name": "blind-17",
+    "temp": 48.71,
+    "rh": 91.54
+  },
+  {
+    "name": "blind-18",
+    "temp": 96.68,
+    "rh": 91.67
+  },
+  {
+    "name": "blind-19",
+    "temp": 4.15,
+    "rh": 39.62
+  },
+  {
+    "name": "blind-20",
+    "temp": 64.75,
+    "rh": 55.5
+  },
+  {
+    "name": "blind-21",
+    "temp": 28.83,
+    "rh": 86.21
+  },
+  {
+    "name": "blind-22",
+    "temp": 115.75,
+    "rh": 54.63
+  },
+  {
+    "name": "blind-23",
+    "temp": -9.76,
+    "rh": 84.64
+  },
+  {
+    "name": "blind-24",
+    "temp": 27.19,
+    "rh": 5.4
+  }
+]

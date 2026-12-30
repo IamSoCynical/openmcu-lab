@@ -1,0 +1,28 @@
+{
+  "run": "20261228-112419-upstream-_70dqb5e",
+  "created_utc": "2026-12-28T03:24:19+00:00",
+  "mode": "swap",
+  "conditions": {
+    "occupied": [
+      "ADC=0x44"
+    ],
+    "vdd": 3.3,
+    "period_ms": 20,
+    "addresses": {
+      "sht45": 68,
+      "aht20": 56,
+      "bme280": 118
+    }
+  },
+  "format": 4,
+  "scenario_sha256": "fc7f6c21176cd5387eb7ddfdd91948a3618adb847256a18317753a05be605e50",
+  "candidates": [
+    "sht45",
+    "aht20",
+    "bme280"
+  ],
+  "rounds": 1,
+  "steps": 11,
+  "jobs": 3,
+  "seconds": 16.25
+}

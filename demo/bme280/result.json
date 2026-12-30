@@ -1,0 +1,232 @@
+{
+  "run": "20261228-110559-bme280-mhvczg58",
+  "created_utc": "2026-12-28T03:05:59+00:00",
+  "mode": "qualify",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "b8dc5259c3e8ee1d0edfe3e16fd0290d00d12a65d87038f832cf32e299a05a48",
+  "experiment_sha256": "c734a6b104af8e23232d27abbc0681284ba6dc81d6fe9c49ecfbca1fbc1a5747",
+  "sensor": "bme280",
+  "address": 118,
+  "projects": {
+    "good": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "stuck": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "6a54a62cc969533574ba0c8fea0095d0359ed8e8a62613eaa989994283a740ec",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "silent": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "1e622791d6dc3f705cb680fb1efbd3508b6ec49d30376c27e825e44f04413838",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "early": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "01ba2f41191e5067da22532f2775c9cf1a95da5cb39abef0a199ae3b636d64ba",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    },
+    "scale": {
+      "sensor": "bme280",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "bosch/bme280.c"
+      ],
+      "include_dirs": [
+        "bosch"
+      ],
+      "defines": {
+        "BME280_64BIT_ENABLE": 1
+      },
+      "files": {
+        "adapter.c": "90e0f993c8c08d73b3ed849bcdba9144b2e2844547d39ba00e53c90a11d81099",
+        "bosch/bme280.c": "7de1e7d3082b85e90db1daa34573ba77553a7caf44e06e216de5216b7ed4fa12",
+        "bosch/bme280.h": "6f144510e103f0ab1a24244a71f7ff8ab7f23147b4899aa7bfd0f526062d2163",
+        "bosch/bme280_defs.h": "541bbd32498b8603bc8fe8eafac26b15d09fb032d37448ca88e7aa398d6a0769",
+        "bosch/LICENSE": "8c966978a9f67992e824d0b76381eab42f240c0049881f7bf2b46c2c093191aa"
+      }
+    }
+  },
+  "board_sha256": "47b4d0ef3b1a2a30c8f3666fc342618f44e1aafc51833041dc4e85afd7c60c19",
+  "model_sha256": null,
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 4,
+  "images": {
+    "good": "46b063e40db46e9c246983abce4eb1889bf311d65917a2e6233c21e9880ceca6",
+    "stuck": "a8f15e1bd54324f3463753fc14a882724c52ab32ad9656b9bd7f83e58443845d",
+    "silent": "52516a4233b3b6d6df726c8a98333fb917e79c704b793611d771055b6f7d64d7",
+    "early": "b521b053955bbaeed356fbdce49095a61dcd567307842532b02df5a6778f33bd",
+    "scale": "aef36b3d089b3751df20135e7dd93b4bb3ce4cd00a48bdf76109c989c156e6ea"
+  },
+  "entries": [
+    {
+      "variant": "good",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 11508,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 13.657
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "stuck",
+      "verdict": "FAIL",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 8
+      },
+      "codes": {
+        "MEASURED": 1,
+        "TEMPERATURE": 8,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 4856,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 13.782
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "silent",
+      "verdict": "BLOCKED",
+      "counts": {
+        "BLOCKED": 11
+      },
+      "codes": {
+        "BOOT": 11
+      },
+      "process": {
+        "pid": 17068,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 13.407
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "early",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 9,
+        "PASS": 2
+      },
+      "codes": {
+        "EARLY_READ": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 11520,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 12.407
+      },
+      "matched": true,
+      "round": 1
+    },
+    {
+      "variant": "scale",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 9,
+        "PASS": 2
+      },
+      "codes": {
+        "HUMIDITY": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 28612,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 8.672
+      },
+      "matched": true,
+      "round": 1
+    }
+  ],
+  "seconds": 24.5,
+  "exit": 0
+}

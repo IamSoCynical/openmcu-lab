@@ -1,0 +1,11 @@
+--- a/board.c
++++ b/board.c
+@@ -73,7 +73,7 @@
+     RCC_APB1ENR |= 1u << 21;
+     (void)RCC_APB1ENR;
+     GPIOA_CRH = (GPIOA_CRH & ~0xFF0u) | 0x4B0u;
+-    GPIOB_CRL = (GPIOB_CRL & 0x00FFFFFFu) | 0xFF000000u;
++    GPIOB_CRL = (GPIOB_CRL & 0x00FFFFFFu) | 0xBB000000u;
+ #ifdef LAB_PLL72
+     USART_BRR = 625u;
+ #else

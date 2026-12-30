@@ -1,0 +1,7 @@
+[
+  {"name":"25°C · 默认模型", "temp":25, "rh":60},
+  {"name":"25°C · 最慢转换", "temp":25, "rh":60, "fault":"max_delay"},
+  {"name":"20°C · 默认模型", "temp":20, "rh":60},
+  {"name":"20°C · 最慢转换", "temp":20, "rh":60, "fault":"max_delay"},
+  {"name":"恢复到默认模型", "temp":20, "rh":60}
+]

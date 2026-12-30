@@ -1,0 +1,58 @@
+{
+  "run": "aht20",
+  "created_utc": "2026-12-28T03:24:19+00:00",
+  "mode": "test",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "fc7f6c21176cd5387eb7ddfdd91948a3618adb847256a18317753a05be605e50",
+  "experiment_sha256": "d219d1cf51eb89987f559eb84ba50ec3063ed2bc3623fda321b703accdd84529",
+  "sensor": "aht20",
+  "address": 56,
+  "projects": {
+    "good": {
+      "sensor": "aht20",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "aht20.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "21e96f2022b7e7ffee332998268c6085e19a579c0e23dd2bfc33f667db36f6fb",
+        "aht20.c": "b58349f409260fb05eacb5209e1ee290a3dfde017d0937bc260142df220e91aa",
+        "aht20.h": "6adccf394ce70646c37ad9f339ac295169fc5dccb5d9dd604355a31ad1686dfa"
+      }
+    }
+  },
+  "board_sha256": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+  "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+  "steps": 11,
+  "rounds": 1,
+  "jobs": 1,
+  "images": {
+    "good": "f66a2db4b547967cc2703623fdb64a9a5829814a662d07618b0c1c1b4fe3669f"
+  },
+  "entries": [
+    {
+      "variant": "good",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 21692,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 15.625
+      },
+      "round": 1
+    }
+  ],
+  "seconds": 16.656,
+  "exit": 0
+}

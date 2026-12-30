@@ -1,0 +1,11 @@
+--- a/board.c
++++ b/board.c
+@@ -104,7 +104,7 @@
+ void uart_put(char ch)
+ {
+     while ((USART_SR & (1u << 7)) == 0) {}
+-    USART_DR = (unsigned char)ch;
++    (void)ch;
+ }
+ 
+ static bool wait_flag(uint32_t flag)

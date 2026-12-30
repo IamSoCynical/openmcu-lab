@@ -1,0 +1,11 @@
+--- a/board.c
++++ b/board.c
+@@ -54,7 +54,7 @@
+     RCC_APB1ENR |= 1u << 21;
+     (void)RCC_APB1ENR;
+     GPIOA_CRH = (GPIOA_CRH & ~0xFF0u) | 0x4B0u;
+-    GPIOB_CRL = (GPIOB_CRL & 0x00FFFFFFu) | 0xFF000000u;
++    GPIOB_CRL = (GPIOB_CRL & 0x00FFFFFFu) | 0xBB000000u;
+     USART_BRR = 69u;  // 115200 baud
+     USART_CR1 = (1u << 13) | (1u << 3) | (1u << 2);
+     I2C_CR1 = 0;

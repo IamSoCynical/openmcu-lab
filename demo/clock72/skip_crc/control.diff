@@ -1,0 +1,11 @@
+--- a/sht45.c
++++ b/sht45.c
+@@ -15,7 +15,7 @@
+ bool sht45_decode(const uint8_t frame[6], Reading *reading)
+ {
+     if (checksum(frame) != frame[2] || checksum(frame + 3) != frame[5]) {
+-        return false;
++        /* intentionally continue with damaged data */
+     }
+     uint32_t raw_temp = (frame[0] << 8) | frame[1];
+     uint32_t raw_rh = (frame[3] << 8) | frame[4];

@@ -1,0 +1,11 @@
+[
+  {"name":"设备上电缺席", "temp":23, "rh":55, "fault":"absent"},
+  {"name":"首次恢复", "temp":23, "rh":55},
+  {"name":"测量后读地址无应答", "temp":24, "rh":56, "fault":"busy"},
+  {"name":"第二次读无应答", "temp":25, "rh":57, "fault":"busy"},
+  {"name":"新一轮测量成功", "temp":26, "rh":58},
+  {"name":"温度校验位错误", "temp":27, "rh":59, "fault":"temp_crc"},
+  {"name":"湿度校验位错误", "temp":28, "rh":60, "fault":"rh_crc"},
+  {"name":"跨零回读", "temp":-0.01, "rh":0.01},
+  {"name":"正温回读", "temp":0.01, "rh":99.99}
+]

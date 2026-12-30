@@ -1,0 +1,1137 @@
+{
+  "verdict": "FAIL",
+  "boot": "READY",
+  "counts": {
+    "FAIL": 12,
+    "PASS": 2
+  },
+  "codes": {
+    "EARLY_READ": 12,
+    "BUS_REPORTED": 2
+  },
+  "hints": [
+    "固定等待不足。该检查以仿真时钟为准，真实总线时序需上板确认。"
+  ],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 988000060000CF BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          530086
+        ],
+        [
+          172,
+          172,
+          530100
+        ],
+        [
+          51,
+          51,
+          530101
+        ],
+        [
+          0,
+          0,
+          530103
+        ],
+        [
+          113,
+          113,
+          531111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          128,
+          128
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          6,
+          6
+        ],
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          7,
+          207,
+          207
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "988000060000CF",
+      "delivered": "988000060000CF",
+      "observed": {
+        "status": "BUSY",
+        "raw": "988000060000CF"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 2,
+      "name": "20 位温度拼接",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 989999A60000BC BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          636086
+        ],
+        [
+          172,
+          172,
+          636100
+        ],
+        [
+          51,
+          51,
+          636101
+        ],
+        [
+          0,
+          0,
+          636103
+        ],
+        [
+          113,
+          113,
+          637111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          153,
+          153
+        ],
+        [
+          3,
+          153,
+          153
+        ],
+        [
+          4,
+          166,
+          166
+        ],
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          7,
+          188,
+          188
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "989999A60000BC",
+      "delivered": "989999A60000BC",
+      "observed": {
+        "status": "BUSY",
+        "raw": "989999A60000BC"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 3,
+      "name": "温湿度共用字节",
+      "temp": 40,
+      "rh": 63.4,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 989999A5999A1A BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          742086
+        ],
+        [
+          172,
+          172,
+          742100
+        ],
+        [
+          51,
+          51,
+          742101
+        ],
+        [
+          0,
+          0,
+          742103
+        ],
+        [
+          113,
+          113,
+          743111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          153,
+          153
+        ],
+        [
+          3,
+          153,
+          153
+        ],
+        [
+          4,
+          165,
+          165
+        ],
+        [
+          5,
+          153,
+          153
+        ],
+        [
+          6,
+          154,
+          154
+        ],
+        [
+          7,
+          26,
+          26
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "989999A5999A1A",
+      "delivered": "989999A5999A1A",
+      "observed": {
+        "status": "BUSY",
+        "raw": "989999A5999A1A"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 4,
+      "name": "整帧 CRC 损坏",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "crc",
+      "expected": "CRC_ERROR",
+      "uart": "SAMPLE 98A24DD7333304 BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          848086
+        ],
+        [
+          172,
+          172,
+          848100
+        ],
+        [
+          51,
+          51,
+          848101
+        ],
+        [
+          0,
+          0,
+          848103
+        ],
+        [
+          113,
+          113,
+          849111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          162,
+          162
+        ],
+        [
+          3,
+          77,
+          77
+        ],
+        [
+          4,
+          215,
+          215
+        ],
+        [
+          5,
+          51,
+          51
+        ],
+        [
+          6,
+          51,
+          51
+        ],
+        [
+          7,
+          5,
+          4
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "98A24DD7333305",
+      "delivered": "98A24DD7333304",
+      "observed": {
+        "status": "BUSY",
+        "raw": "98A24DD7333304"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 5,
+      "name": "坏帧后恢复",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 98A147B6428F9A BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          954086
+        ],
+        [
+          172,
+          172,
+          954100
+        ],
+        [
+          51,
+          51,
+          954101
+        ],
+        [
+          0,
+          0,
+          954103
+        ],
+        [
+          113,
+          113,
+          955111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          154,
+          154
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "98A147B6428F9A",
+      "delivered": "98A147B6428F9A",
+      "observed": {
+        "status": "BUSY",
+        "raw": "98A147B6428F9A"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。",
+      "recovery": false
+    },
+    {
+      "index": 6,
+      "name": "传感器忙，保留旧值",
+      "temp": 12,
+      "rh": 21,
+      "fault": "sensor_busy",
+      "expected": "BUSY",
+      "uart": "SAMPLE 98A147B6428F9A BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1060086
+        ],
+        [
+          172,
+          172,
+          1060100
+        ],
+        [
+          51,
+          51,
+          1060101
+        ],
+        [
+          0,
+          0,
+          1060103
+        ],
+        [
+          113,
+          113,
+          1061111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          161,
+          161
+        ],
+        [
+          3,
+          71,
+          71
+        ],
+        [
+          4,
+          182,
+          182
+        ],
+        [
+          5,
+          66,
+          66
+        ],
+        [
+          6,
+          143,
+          143
+        ],
+        [
+          7,
+          154,
+          154
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "98A147B6428F9A",
+      "delivered": "98A147B6428F9A",
+      "observed": {
+        "status": "BUSY",
+        "raw": "98A147B6428F9A"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 7,
+      "name": "忙态后恢复",
+      "temp": 12,
+      "rh": 21,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 9835C294F5C3A4 BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1166086
+        ],
+        [
+          172,
+          172,
+          1166100
+        ],
+        [
+          51,
+          51,
+          1166101
+        ],
+        [
+          0,
+          0,
+          1166103
+        ],
+        [
+          113,
+          113,
+          1167111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          53,
+          53
+        ],
+        [
+          3,
+          194,
+          194
+        ],
+        [
+          4,
+          148,
+          148
+        ],
+        [
+          5,
+          245,
+          245
+        ],
+        [
+          6,
+          195,
+          195
+        ],
+        [
+          7,
+          164,
+          164
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "9835C294F5C3A4",
+      "delivered": "9835C294F5C3A4",
+      "observed": {
+        "status": "BUSY",
+        "raw": "9835C294F5C3A4"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。",
+      "recovery": false
+    },
+    {
+      "index": 8,
+      "name": "写地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          112,
+          114,
+          1272086
+        ]
+      ],
+      "rx": [],
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 9835C294F5C3A4 BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1378086
+        ],
+        [
+          172,
+          172,
+          1378100
+        ],
+        [
+          51,
+          51,
+          1378101
+        ],
+        [
+          0,
+          0,
+          1378103
+        ],
+        [
+          113,
+          113,
+          1379111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          53,
+          53
+        ],
+        [
+          3,
+          194,
+          194
+        ],
+        [
+          4,
+          148,
+          148
+        ],
+        [
+          5,
+          245,
+          245
+        ],
+        [
+          6,
+          195,
+          195
+        ],
+        [
+          7,
+          164,
+          164
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "9835C294F5C3A4",
+      "delivered": "9835C294F5C3A4",
+      "observed": {
+        "status": "BUSY",
+        "raw": "9835C294F5C3A4"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。",
+      "recovery": false
+    },
+    {
+      "index": 10,
+      "name": "读地址无应答",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "busy",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          112,
+          112,
+          1484086
+        ],
+        [
+          172,
+          172,
+          1484100
+        ],
+        [
+          51,
+          51,
+          1484101
+        ],
+        [
+          0,
+          0,
+          1484103
+        ],
+        [
+          113,
+          115,
+          1485111
+        ]
+      ],
+      "rx": [],
+      "wait_us": 1008,
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 11,
+      "name": "负温与恢复",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 984B8523034732 BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1590096
+        ],
+        [
+          172,
+          172,
+          1590100
+        ],
+        [
+          51,
+          51,
+          1590101
+        ],
+        [
+          0,
+          0,
+          1590103
+        ],
+        [
+          113,
+          113,
+          1591111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          75,
+          75
+        ],
+        [
+          3,
+          133,
+          133
+        ],
+        [
+          4,
+          35,
+          35
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          6,
+          71,
+          71
+        ],
+        [
+          7,
+          50,
+          50
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "984B8523034732",
+      "delivered": "984B8523034732",
+      "observed": {
+        "status": "BUSY",
+        "raw": "984B8523034732"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。",
+      "recovery": false
+    },
+    {
+      "index": 12,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 984B8523034732 BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1696086
+        ],
+        [
+          172,
+          172,
+          1696100
+        ],
+        [
+          51,
+          51,
+          1696101
+        ],
+        [
+          0,
+          0,
+          1696103
+        ],
+        [
+          113,
+          113,
+          1697111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          75,
+          75
+        ],
+        [
+          3,
+          133,
+          133
+        ],
+        [
+          4,
+          35,
+          35
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          6,
+          71,
+          71
+        ],
+        [
+          7,
+          50,
+          50
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "984B8523034732",
+      "delivered": "984B8523034732",
+      "observed": {
+        "status": "BUSY",
+        "raw": "984B8523034732"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 13,
+      "name": "高温上界",
+      "temp": 85,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 98000000CCCDCC BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1802086
+        ],
+        [
+          172,
+          172,
+          1802100
+        ],
+        [
+          51,
+          51,
+          1802101
+        ],
+        [
+          0,
+          0,
+          1802103
+        ],
+        [
+          113,
+          113,
+          1803111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          5,
+          204,
+          204
+        ],
+        [
+          6,
+          205,
+          205
+        ],
+        [
+          7,
+          204,
+          204
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "98000000CCCDCC",
+      "delivered": "98000000CCCDCC",
+      "observed": {
+        "status": "BUSY",
+        "raw": "98000000CCCDCC"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    },
+    {
+      "index": 14,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 98FFFFFACCCDAC BUSY",
+      "tx": [
+        [
+          112,
+          112,
+          1908086
+        ],
+        [
+          172,
+          172,
+          1908100
+        ],
+        [
+          51,
+          51,
+          1908101
+        ],
+        [
+          0,
+          0,
+          1908103
+        ],
+        [
+          113,
+          113,
+          1909111
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          152,
+          152
+        ],
+        [
+          2,
+          255,
+          255
+        ],
+        [
+          3,
+          255,
+          255
+        ],
+        [
+          4,
+          250,
+          250
+        ],
+        [
+          5,
+          204,
+          204
+        ],
+        [
+          6,
+          205,
+          205
+        ],
+        [
+          7,
+          172,
+          172
+        ]
+      ],
+      "wait_us": 1008,
+      "original": "98FFFFFACCCDAC",
+      "delivered": "98FFFFFACCCDAC",
+      "observed": {
+        "status": "BUSY",
+        "raw": "98FFFFFACCCDAC"
+      },
+      "verdict": "FAIL",
+      "code": "EARLY_READ",
+      "message": "固定等待不足，当前 AHT20 场景要求至少 80 ms。"
+    }
+  ],
+  "warnings": [
+    "i2c1: Child address changed to 0x39, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."
+  ],
+  "startup": {
+    "tx": [
+      [
+        113,
+        113,
+        102003
+      ]
+    ],
+    "rx": [
+      [
+        1,
+        24,
+        24
+      ]
+    ]
+  },
+  "variant": "early",
+  "label": "过早读取",
+  "process": {
+    "pid": 21448,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 12.969
+  },
+  "files": {
+    "01.uart": "d0702e03195373eccfa6fd6ff49275ad9c214799726893ded195fd4ddcf17a4c",
+    "02.uart": "99149c129c505c4b4b54f85b430372a33c42081c5dfccabd83489caa5733b9a5",
+    "03.uart": "4f3dba8fa773ccec1ef0fc5f1f0cf97f384c03a8f33e1bb9408f614c7fa30b82",
+    "04.uart": "854bb812ac964cb398d74ed276cee1efa0a1dfa13209df71dd02a5063550e735",
+    "05.uart": "b6abeca59e579bf3649201e7799e4fbcc553325cc80a75e13084c9f85d629d52",
+    "06.uart": "b6abeca59e579bf3649201e7799e4fbcc553325cc80a75e13084c9f85d629d52",
+    "07.uart": "261f12b144f9bd0fa07261e99d46988d90be431d1d0933d32ee02f4f5e8a7adb",
+    "08.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "09.uart": "261f12b144f9bd0fa07261e99d46988d90be431d1d0933d32ee02f4f5e8a7adb",
+    "10.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "11.uart": "be0552df9cddbca6b2e82b8b9bbe6bb553d57bf7d0160413db706af316813c71",
+    "12.uart": "be0552df9cddbca6b2e82b8b9bbe6bb553d57bf7d0160413db706af316813c71",
+    "13.uart": "65b98f73d5cca9c788f08d43865051c64ae702d165538cec8a750e0dc6fcbfbd",
+    "14.uart": "4d895b513f7333adf160f5a772e64c0409e0a7ba61c995f4f901e5fc062e9aba",
+    "boot.uart": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5",
+    "firmware.elf": "a4b38ba18a4034fe56e1861c6a66ddcb39633cae03d3a627322645fdbdceabbe",
+    "lab.repl": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+    "lab.resc": "33bae1f68c5930f3da858d0cfb136af641aec6b1fdde75f83f255326fb97517b",
+    "LabAht20.cs": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+    "renode.log": "14f915b8a9e082f6b5d18a1b4285ea85f112fe144f99dab8b09de40bb5593332"
+  },
+  "matched": true
+}

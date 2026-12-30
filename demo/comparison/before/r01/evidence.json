@@ -1,0 +1,844 @@
+{
+  "verdict": "FAIL",
+  "boot": "READY",
+  "counts": {
+    "PASS": 4,
+    "FAIL": 8
+  },
+  "codes": {
+    "MEASURED": 1,
+    "BYTE_ORDER": 8,
+    "CRC_REJECTED": 2,
+    "BUS_REPORTED": 1
+  },
+  "hints": [
+    "多个样本符合高低字节倒置的计算结果。检查温度寄存器拼接，保留原始帧校验顺序。"
+  ],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 666693872A51 OK 2500 6000",
+      "tx": [
+        [
+          136,
+          136,
+          10086
+        ],
+        [
+          253,
+          253,
+          10093
+        ],
+        [
+          137,
+          137,
+          20103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          102,
+          102
+        ],
+        [
+          2,
+          102,
+          102
+        ],
+        [
+          3,
+          147,
+          147
+        ],
+        [
+          4,
+          135,
+          135
+        ],
+        [
+          5,
+          42,
+          42
+        ],
+        [
+          6,
+          81,
+          81
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "666693872A51",
+      "delivered": "666693872A51",
+      "observed": {
+        "status": "OK",
+        "raw": "666693872A51",
+        "temp": 2500,
+        "rh": 6000
+      },
+      "verdict": "PASS",
+      "code": "MEASURED",
+      "message": "温湿度、校验、命令和固定等待策略均符合样例约定。"
+    },
+    {
+      "index": 2,
+      "name": "温度字节顺序",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 5F161A872A51 OK -2971 6000",
+      "tx": [
+        [
+          136,
+          136,
+          40086
+        ],
+        [
+          253,
+          253,
+          40093
+        ],
+        [
+          137,
+          137,
+          50103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          95,
+          95
+        ],
+        [
+          2,
+          22,
+          22
+        ],
+        [
+          3,
+          26,
+          26
+        ],
+        [
+          4,
+          135,
+          135
+        ],
+        [
+          5,
+          42,
+          42
+        ],
+        [
+          6,
+          81,
+          81
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "5F161A872A51",
+      "delivered": "5F161A872A51",
+      "observed": {
+        "status": "OK",
+        "raw": "5F161A872A51",
+        "temp": -2971,
+        "rh": 6000
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 3,
+      "name": "跳变与更新",
+      "temp": 40,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 7C57E7872A51 OK 1480 6000",
+      "tx": [
+        [
+          136,
+          136,
+          70086
+        ],
+        [
+          253,
+          253,
+          70093
+        ],
+        [
+          137,
+          137,
+          80103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          124,
+          124
+        ],
+        [
+          2,
+          87,
+          87
+        ],
+        [
+          3,
+          231,
+          231
+        ],
+        [
+          4,
+          135,
+          135
+        ],
+        [
+          5,
+          42,
+          42
+        ],
+        [
+          6,
+          81,
+          81
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "7C57E7872A51",
+      "delivered": "7C57E7872A51",
+      "observed": {
+        "status": "OK",
+        "raw": "7C57E7872A51",
+        "temp": 1480,
+        "rh": 6000
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 4,
+      "name": "温度校验位翻转",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "temp_crc",
+      "expected": "CRC_ERROR",
+      "uart": "SAMPLE 6B27DE8D4FF1 CRC_ERROR",
+      "tx": [
+        [
+          136,
+          136,
+          100086
+        ],
+        [
+          253,
+          253,
+          100093
+        ],
+        [
+          137,
+          137,
+          110103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          107,
+          107
+        ],
+        [
+          2,
+          39,
+          39
+        ],
+        [
+          3,
+          223,
+          222
+        ],
+        [
+          4,
+          141,
+          141
+        ],
+        [
+          5,
+          79,
+          79
+        ],
+        [
+          6,
+          241,
+          241
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "6B27DF8D4FF1",
+      "delivered": "6B27DE8D4FF1",
+      "observed": {
+        "status": "CRC_ERROR",
+        "raw": "6B27DE8D4FF1"
+      },
+      "verdict": "PASS",
+      "code": "CRC_REJECTED",
+      "message": "已核对损坏的帧，固件拒绝了无效读数。"
+    },
+    {
+      "index": 5,
+      "name": "坏帧后恢复",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 6B27DF8D4FF1 OK -1805 6300",
+      "tx": [
+        [
+          136,
+          136,
+          130086
+        ],
+        [
+          253,
+          253,
+          130093
+        ],
+        [
+          137,
+          137,
+          140103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          107,
+          107
+        ],
+        [
+          2,
+          39,
+          39
+        ],
+        [
+          3,
+          223,
+          223
+        ],
+        [
+          4,
+          141,
+          141
+        ],
+        [
+          5,
+          79,
+          79
+        ],
+        [
+          6,
+          241,
+          241
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "6B27DF8D4FF1",
+      "delivered": "6B27DF8D4FF1",
+      "observed": {
+        "status": "OK",
+        "raw": "6B27DF8D4FF1",
+        "temp": -1805,
+        "rh": 6300
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。",
+      "recovery": false
+    },
+    {
+      "index": 6,
+      "name": "湿度校验位翻转",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "rh_crc",
+      "expected": "CRC_ERROR",
+      "uart": "SAMPLE 2FC71448B445 CRC_ERROR",
+      "tx": [
+        [
+          136,
+          136,
+          160086
+        ],
+        [
+          253,
+          253,
+          160093
+        ],
+        [
+          137,
+          137,
+          170103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          47,
+          47
+        ],
+        [
+          2,
+          199,
+          199
+        ],
+        [
+          3,
+          20,
+          20
+        ],
+        [
+          4,
+          72,
+          72
+        ],
+        [
+          5,
+          180,
+          180
+        ],
+        [
+          6,
+          68,
+          69
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "2FC71448B444",
+      "delivered": "2FC71448B445",
+      "observed": {
+        "status": "CRC_ERROR",
+        "raw": "2FC71448B445"
+      },
+      "verdict": "PASS",
+      "code": "CRC_REJECTED",
+      "message": "已核对损坏的帧，固件拒绝了无效读数。"
+    },
+    {
+      "index": 7,
+      "name": "负温与恢复",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 2FC71448B444 OK 9116 2950",
+      "tx": [
+        [
+          136,
+          136,
+          190086
+        ],
+        [
+          253,
+          253,
+          190093
+        ],
+        [
+          137,
+          137,
+          200103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          47,
+          47
+        ],
+        [
+          2,
+          199,
+          199
+        ],
+        [
+          3,
+          20,
+          20
+        ],
+        [
+          4,
+          72,
+          72
+        ],
+        [
+          5,
+          180,
+          180
+        ],
+        [
+          6,
+          68,
+          68
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "2FC71448B444",
+      "delivered": "2FC71448B444",
+      "observed": {
+        "status": "OK",
+        "raw": "2FC71448B444",
+        "temp": 9116,
+        "rh": 2950
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。",
+      "recovery": false
+    },
+    {
+      "index": 8,
+      "name": "地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          136,
+          138,
+          220086
+        ]
+      ],
+      "rx": [],
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 5AB255645AF2 OK 7692 4300",
+      "tx": [
+        [
+          136,
+          136,
+          250086
+        ],
+        [
+          253,
+          253,
+          250093
+        ],
+        [
+          137,
+          137,
+          260103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          90,
+          90
+        ],
+        [
+          2,
+          178,
+          178
+        ],
+        [
+          3,
+          85,
+          85
+        ],
+        [
+          4,
+          100,
+          100
+        ],
+        [
+          5,
+          90,
+          90
+        ],
+        [
+          6,
+          242,
+          242
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "5AB255645AF2",
+      "delivered": "5AB255645AF2",
+      "observed": {
+        "status": "OK",
+        "raw": "5AB255645AF2",
+        "temp": 7692,
+        "rh": 4300
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。",
+      "recovery": false
+    },
+    {
+      "index": 10,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 0750510C4AD3 OK 971 0",
+      "tx": [
+        [
+          136,
+          136,
+          280086
+        ],
+        [
+          253,
+          253,
+          280093
+        ],
+        [
+          137,
+          137,
+          290103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          7,
+          7
+        ],
+        [
+          2,
+          80,
+          80
+        ],
+        [
+          3,
+          81,
+          81
+        ],
+        [
+          4,
+          12,
+          12
+        ],
+        [
+          5,
+          74,
+          74
+        ],
+        [
+          6,
+          211,
+          211
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "0750510C4AD3",
+      "delivered": "0750510C4AD3",
+      "observed": {
+        "status": "OK",
+        "raw": "0750510C4AD3",
+        "temp": 971,
+        "rh": 0
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 11,
+      "name": "高温上界",
+      "temp": 125,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE F8AF7CD91663 OK 7529 10000",
+      "tx": [
+        [
+          136,
+          136,
+          310086
+        ],
+        [
+          253,
+          253,
+          310093
+        ],
+        [
+          137,
+          137,
+          320103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          248,
+          248
+        ],
+        [
+          2,
+          175,
+          175
+        ],
+        [
+          3,
+          124,
+          124
+        ],
+        [
+          4,
+          217,
+          217
+        ],
+        [
+          5,
+          22,
+          22
+        ],
+        [
+          6,
+          99,
+          99
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "F8AF7CD91663",
+      "delivered": "F8AF7CD91663",
+      "observed": {
+        "status": "OK",
+        "raw": "F8AF7CD91663",
+        "temp": 7529,
+        "rh": 10000
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 12,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 703E60B2AF1B OK -232 8125",
+      "tx": [
+        [
+          136,
+          136,
+          340086
+        ],
+        [
+          253,
+          253,
+          340093
+        ],
+        [
+          137,
+          137,
+          350103
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          112,
+          112
+        ],
+        [
+          2,
+          62,
+          62
+        ],
+        [
+          3,
+          96,
+          96
+        ],
+        [
+          4,
+          178,
+          178
+        ],
+        [
+          5,
+          175,
+          175
+        ],
+        [
+          6,
+          27,
+          27
+        ]
+      ],
+      "wait_us": 10010,
+      "original": "703E60B2AF1B",
+      "delivered": "703E60B2AF1B",
+      "observed": {
+        "status": "OK",
+        "raw": "703E60B2AF1B",
+        "temp": -232,
+        "rh": 8125
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    }
+  ],
+  "warnings": [
+    "i2c1: Child address changed to 0x45, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."
+  ],
+  "variant": "before",
+  "label": "修改前",
+  "process": {
+    "pid": 16752,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 6.125
+  },
+  "files": {
+    "01.uart": "2cd877cf1e1d4c14fe979cf633e59fbad7cd7cb2d59480af30c33614f7908b4b",
+    "02.uart": "a736902c97d356b3cde187214960bc8e108feeeef307af015aab4e8b8e62a065",
+    "03.uart": "1c1f1bf865673890cf38e12a83eb9c5749a50991992ff5a970ce725979549371",
+    "04.uart": "4a33370a099d095c6a2a98942588b2b1d1b6a5eac6e48b2fa499bd5058837c24",
+    "05.uart": "c6a0351d80c0db30c2b05e2aba01993afaef68e0b5157213b293b55712d0a8c2",
+    "06.uart": "3cc5038cb55582607ee3d3d5a162cb9964f19447a985049068f584eba1bfd875",
+    "07.uart": "27428c8863a1724f3dd0d0e265df6f224dff5451da0b4e02cba54a803f72a8b8",
+    "08.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "09.uart": "9dc98e88b3e81fc6eb97884665703fdefcc9252aa143bd5c31b00e8c7e8f9a57",
+    "10.uart": "1a4e1f31579659f3caba2d9aafecadc0a81b70522f938fbbf635e226f9abef6c",
+    "11.uart": "c8f5814a0143369834d515dec016202420257d4cdc104d46ab43ad3dcd970159",
+    "12.uart": "4a944d495bc4c2cd8cc07230700d578f497872368fb0fbaa187cfb8a1beb70a2",
+    "boot.uart": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5",
+    "firmware.elf": "fa15e95a38f737b34121c50cc9bb857ce9dc83c1c38dd8a2e39d0f901086a040",
+    "lab.repl": "178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5",
+    "lab.resc": "b2a7d872d0a845a317d4856275f51fa208887ba984387015df3e9e5eab061d8f",
+    "renode.log": "2c93c0444144f872d4d62d3f235f464c3e2537d29cd7e9bd66129502f6de90c2"
+  }
+}

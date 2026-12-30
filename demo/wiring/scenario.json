@@ -1,0 +1,74 @@
+[
+  {
+    "name": "室温基准",
+    "temp": 25,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "温度字节顺序",
+    "temp": 20,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "跳变与更新",
+    "temp": 40,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "温度校验位翻转",
+    "temp": 28.25,
+    "rh": 63,
+    "fault": "temp_crc"
+  },
+  {
+    "name": "坏帧后恢复",
+    "temp": 28.25,
+    "rh": 63,
+    "fault": "none"
+  },
+  {
+    "name": "湿度校验位翻转",
+    "temp": -12.34,
+    "rh": 29.5,
+    "fault": "rh_crc"
+  },
+  {
+    "name": "负温与恢复",
+    "temp": -12.34,
+    "rh": 29.5,
+    "fault": "none"
+  },
+  {
+    "name": "地址无应答",
+    "temp": 17,
+    "rh": 43,
+    "fault": "absent"
+  },
+  {
+    "name": "通信恢复",
+    "temp": 17,
+    "rh": 43,
+    "fault": "none"
+  },
+  {
+    "name": "低温下界",
+    "temp": -40,
+    "rh": 0,
+    "fault": "none"
+  },
+  {
+    "name": "高温上界",
+    "temp": 125,
+    "rh": 100,
+    "fault": "none"
+  },
+  {
+    "name": "独立复核点",
+    "temp": 31.73,
+    "rh": 81.25,
+    "fault": "none"
+  }
+]

@@ -1,0 +1,260 @@
+{
+  "run": "20261228-112419-swap-x02_0z8q",
+  "created_utc": "2026-12-28T03:24:19+00:00",
+  "mode": "swap",
+  "conditions": {
+    "occupied": [
+      "ADC=0x44"
+    ],
+    "vdd": 3.3,
+    "period_ms": 20,
+    "addresses": {
+      "sht45": 68,
+      "aht20": 56,
+      "bme280": 118
+    }
+  },
+  "format": 4,
+  "scenario_sha256": "fc7f6c21176cd5387eb7ddfdd91948a3618adb847256a18317753a05be605e50",
+  "candidates": [
+    "sht45",
+    "aht20",
+    "bme280"
+  ],
+  "rounds": 1,
+  "steps": 11,
+  "jobs": 3,
+  "seconds": 16.703,
+  "preflight": {
+    "sht45": {
+      "check": "SHT45-AD1B / I2C1, 0xFD, fixed wait, 100 kHz",
+      "sensor": "sht45",
+      "address": "0x44",
+      "available_alternates": [],
+      "bus_clocks": 81,
+      "wait_ms": 10.073,
+      "notes": [],
+      "missing": [],
+      "pin_check": null,
+      "conflicts": [
+        {
+          "address": "0x44",
+          "devices": [
+            "SHT45-AD1B",
+            "ADC"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "field": "sensor_vdd_v",
+          "value": 3.3,
+          "min": 1.08,
+          "max": 3.6,
+          "result": "PASS",
+          "basis": "Sensirion SHT4x v7.3 · 表 4、5"
+        },
+        {
+          "field": "measurement_wait_ms",
+          "value": 10.073,
+          "min": 8.3,
+          "max": null,
+          "result": "PASS",
+          "basis": "Sensirion SHT4x v7.3 · 表 4、5"
+        },
+        {
+          "field": "period_ms",
+          "value": 20,
+          "exclusive_min": 10.883,
+          "result": "PASS",
+          "basis": "Sensirion SHT4x v7.3 · 表 4、5 + 81 clocks at 100 kHz"
+        }
+      ],
+      "verdict": "FAIL",
+      "checked": 2,
+      "scope": "Only stated constraints, supply at the sensor pin. Check pull-ups, system margins and measurement accuracy on hardware.",
+      "wait_source": "register_trace"
+    },
+    "aht20": {
+      "check": "AHT20 / I2C1, 0xAC 33 00, fixed wait, 100 kHz",
+      "sensor": "aht20",
+      "address": "0x38",
+      "available_alternates": [],
+      "bus_clocks": 108,
+      "wait_ms": 81.008,
+      "notes": [
+        "为控制自身温升，AHT20 手册 §4.4 建议采样周期大于 1 秒。"
+      ],
+      "missing": [],
+      "pin_check": null,
+      "conflicts": [],
+      "constraints": [
+        {
+          "field": "sensor_vdd_v",
+          "value": 3.3,
+          "min": 2.2,
+          "max": 5.5,
+          "result": "PASS",
+          "basis": "ASAIR AHT20 v1.0（2021-05）· 表 2、3、§7.4、§8"
+        },
+        {
+          "field": "measurement_wait_ms",
+          "value": 81.008,
+          "min": 80.0,
+          "max": null,
+          "result": "PASS",
+          "basis": "ASAIR AHT20 v1.0（2021-05）· 表 2、3、§7.4、§8"
+        },
+        {
+          "field": "period_ms",
+          "value": 20,
+          "exclusive_min": 82.088,
+          "result": "FAIL",
+          "basis": "ASAIR AHT20 v1.0（2021-05）· 表 2、3、§7.4、§8 + 108 clocks at 100 kHz"
+        }
+      ],
+      "verdict": "FAIL",
+      "checked": 2,
+      "scope": "Only stated constraints, supply at the sensor pin. Check pull-ups, system margins and measurement accuracy on hardware.",
+      "wait_source": "register_trace"
+    },
+    "bme280": {
+      "check": "BME280 / I2C1, 0xF4 ← 0x25, fixed wait, 100 kHz",
+      "sensor": "bme280",
+      "address": "0x76",
+      "available_alternates": [
+        "0x77"
+      ],
+      "bus_clocks": 126,
+      "wait_ms": 10.012,
+      "notes": [],
+      "missing": [],
+      "pin_check": "SDO → GND",
+      "conflicts": [],
+      "constraints": [
+        {
+          "field": "sensor_vdd_v",
+          "value": 3.3,
+          "min": 1.71,
+          "max": 3.6,
+          "result": "PASS",
+          "basis": "Bosch BME280 v1.24 · §1.1、§6.2、§9.1"
+        },
+        {
+          "field": "measurement_wait_ms",
+          "value": 10.012,
+          "min": 9.3,
+          "max": null,
+          "result": "PASS",
+          "basis": "Bosch BME280 v1.24 · §1.1、§6.2、§9.1"
+        },
+        {
+          "field": "period_ms",
+          "value": 20,
+          "exclusive_min": 11.272,
+          "result": "PASS",
+          "basis": "Bosch BME280 v1.24 · §1.1、§6.2、§9.1 + 126 clocks at 100 kHz"
+        }
+      ],
+      "verdict": "PASS",
+      "checked": 2,
+      "scope": "Only stated constraints, supply at the sensor pin. Check pull-ups, system margins and measurement accuracy on hardware.",
+      "wait_source": "register_trace"
+    }
+  },
+  "outcomes": {
+    "sht45": "CONFLICT",
+    "aht20": "CONFLICT",
+    "bme280": "PASS"
+  },
+  "images": {
+    "sht45": "747ccf001433c6b0731d561cb58f3d113a698db62cb04901c65972a862ec0e66",
+    "aht20": "f66a2db4b547967cc2703623fdb64a9a5829814a662d07618b0c1c1b4fe3669f",
+    "bme280": "97c4a6dd48bff3305fc87d1bbdb6c205fe446c78acdf9eeb930f00b028dd3301"
+  },
+  "children": {
+    "sht45": {
+      "variant": "good",
+      "board_sha256": "178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5",
+      "model_sha256": null,
+      "run": "sht45",
+      "experiment_sha256": "5556a4ea2eeec876f1870aeea5591f00c5735fca255cf4e50cc85c013485d078",
+      "result_sha256": "7a28c3e0d111563849c02267ba503f0d9d71864a07c98941e9a2ff98567d1064"
+    },
+    "aht20": {
+      "variant": "good",
+      "board_sha256": "62b4d211fa747d3978231536f1a8b9e83c83b6eb5b0c669a82b610934b736e64",
+      "model_sha256": "6088a16304ccd28498ffda67561ffce39779860bc89c5bbb94b5dac61c8aab78",
+      "run": "aht20",
+      "experiment_sha256": "d219d1cf51eb89987f559eb84ba50ec3063ed2bc3623fda321b703accdd84529",
+      "result_sha256": "9ca6485d71ca23dc0a27d1a455f8414f6574e909f90c1cec2c04042fce21b2bf"
+    },
+    "bme280": {
+      "variant": "good",
+      "board_sha256": "47b4d0ef3b1a2a30c8f3666fc342618f44e1aafc51833041dc4e85afd7c60c19",
+      "model_sha256": null,
+      "run": "bme280",
+      "experiment_sha256": "60e79ca4b3ad241d9fa0102607f7ffe0510d1e7fe9b50881003e360e818293e1",
+      "result_sha256": "1efb22b9cb32414daa6a4383131c86bdfceaf65bca858e9cc55203f393b67131"
+    }
+  },
+  "entries": [
+    {
+      "variant": "sht45",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 22148,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 8.985
+      },
+      "round": 1
+    },
+    {
+      "variant": "aht20",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 21692,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 15.625
+      },
+      "round": 1
+    },
+    {
+      "variant": "bme280",
+      "verdict": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "codes": {
+        "MEASURED": 9,
+        "BUS_REPORTED": 2
+      },
+      "process": {
+        "pid": 27292,
+        "exit": 0,
+        "timeout": false,
+        "seconds": 10.125
+      },
+      "round": 1
+    }
+  ],
+  "exit": 0,
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626"
+}

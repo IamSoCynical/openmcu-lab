@@ -1,0 +1,11 @@
+--- a/board.c
++++ b/board.c
+@@ -61,7 +61,7 @@
+     I2C_CR2 = 8u;
+     I2C_OAR1 = 1u << 14;
+     I2C_CCR = 40u;   // 100 kHz standard mode
+-    I2C_TRISE = 9u;
++    I2C_TRISE = 5u;
+     I2C_CR1 = PE;
+     delay_ms(2);
+ }

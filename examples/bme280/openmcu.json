@@ -1,0 +1,7 @@
+{
+  "sensor": "bme280",
+  "sources": ["adapter.c", "bosch/bme280.c"],
+  "include_dirs": ["bosch"],
+  "defines": {"BME280_64BIT_ENABLE": 1},
+  "license": "bosch/LICENSE"
+}

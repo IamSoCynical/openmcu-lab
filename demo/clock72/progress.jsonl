@@ -1,0 +1,38 @@
+{"time": "2026-12-30T03:46:53+00:00", "event": "start", "pid": 15436, "total": 12}
+{"time": "2026-12-30T03:46:54+00:00", "event": "built", "variant": "good", "sha256": "8f51e1fff894e153a88962e70fb4775fb794439fd8278149e1af18acac1cdd2d"}
+{"time": "2026-12-30T03:46:55+00:00", "event": "built", "variant": "swapped", "sha256": "1966e1dad37ff38617e03ce26f6a4c0673f1390eb3c718802d55eeea4bfc5b12"}
+{"time": "2026-12-30T03:46:55+00:00", "event": "built", "variant": "stuck", "sha256": "32af6105fc54d52e879d8d08436bf3d3becc607e4196f258e892a6813f355f80"}
+{"time": "2026-12-30T03:46:56+00:00", "event": "built", "variant": "skip_crc", "sha256": "b6b529c45afb60772eee0a1bfbd57736b9f858fa5809b03ea8b967093d414b8a"}
+{"time": "2026-12-30T03:46:56+00:00", "event": "built", "variant": "early", "sha256": "5045ac205cd6913eee3c7ba398c196c3d1ec7385df5878977dc2eb7e50ce6c5f"}
+{"time": "2026-12-30T03:46:57+00:00", "event": "built", "variant": "silent", "sha256": "e0e436d9a1b7218abdf21b4509bd8b10b0894b3df19b6ebc56c0e90f679c8401"}
+{"time": "2026-12-30T03:47:00+00:00", "event": "built", "variant": "cube", "sha256": "d85c908e03feca0fe0db8f91954f36c493499793b4cab8909f8745c69becb9f6"}
+{"time": "2026-12-30T03:47:00+00:00", "event": "built", "variant": "push_pull", "sha256": "1bb7b114753849c578250120adf891990487c4d181d856bc11f7afa6324aba40"}
+{"time": "2026-12-30T03:47:01+00:00", "event": "built", "variant": "no_clock", "sha256": "12bd70043d977a16fe3016e39208a6a921e1165676bf679a76af41f9a84efd0e"}
+{"time": "2026-12-30T03:47:02+00:00", "event": "built", "variant": "divider", "sha256": "43324b1b0eef09a70301950fe21dbc2e9021ede422718c7cc3e6a6f429fbfdd0"}
+{"time": "2026-12-30T03:47:02+00:00", "event": "built", "variant": "rise", "sha256": "a4091a8253f7cd2587c283bfcfafad44d04a11c7f8e45ef8fa9b693f73ba7106"}
+{"time": "2026-12-30T03:47:03+00:00", "event": "built", "variant": "clock_values", "sha256": "bcd7c90c725c0a24b18999a39d8710ccbbf6ed18d941381968debd4c9e995dfa"}
+{"time": "2026-12-30T03:47:03+00:00", "event": "running", "pid": 18284, "variant": "good", "round": 1}
+{"time": "2026-12-30T03:47:03+00:00", "event": "running", "pid": 15640, "variant": "stuck", "round": 1}
+{"time": "2026-12-30T03:47:03+00:00", "event": "running", "pid": 25492, "variant": "swapped", "round": 1}
+{"time": "2026-12-30T03:47:03+00:00", "event": "running", "pid": 21684, "variant": "skip_crc", "round": 1}
+{"time": "2026-12-30T03:47:03+00:00", "event": "running", "pid": 27940, "variant": "early", "round": 1}
+{"time": "2026-12-30T03:47:03+00:00", "event": "running", "pid": 23432, "variant": "silent", "round": 1}
+{"time": "2026-12-30T03:47:21+00:00", "event": "finish", "variant": "early", "verdict": "FAIL", "counts": {"FAIL": 9, "PASS": 3}, "codes": {"EARLY_READ": 9, "CRC_REJECTED": 2, "BUS_REPORTED": 1}, "process": {"pid": 27940, "exit": 0, "timeout": false, "seconds": 17.605}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:21+00:00", "event": "running", "pid": 30488, "variant": "cube", "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "finish", "variant": "skip_crc", "verdict": "FAIL", "counts": {"PASS": 10, "FAIL": 2}, "codes": {"MEASURED": 9, "BAD_CRC_ACCEPTED": 2, "BUS_REPORTED": 1}, "process": {"pid": 21684, "exit": 0, "timeout": false, "seconds": 20.785}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "running", "pid": 2400, "variant": "push_pull", "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "finish", "variant": "good", "verdict": "PASS", "counts": {"PASS": 12}, "codes": {"MEASURED": 9, "CRC_REJECTED": 2, "BUS_REPORTED": 1}, "process": {"pid": 18284, "exit": 0, "timeout": false, "seconds": 20.874}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "running", "pid": 29268, "variant": "no_clock", "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "finish", "variant": "swapped", "verdict": "FAIL", "counts": {"PASS": 4, "FAIL": 8}, "codes": {"MEASURED": 1, "BYTE_ORDER": 8, "CRC_REJECTED": 2, "BUS_REPORTED": 1}, "process": {"pid": 25492, "exit": 0, "timeout": false, "seconds": 20.913}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "finish", "variant": "silent", "verdict": "BLOCKED", "counts": {"BLOCKED": 12}, "codes": {"BOOT": 12}, "process": {"pid": 23432, "exit": 0, "timeout": false, "seconds": 20.929}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "running", "pid": 20648, "variant": "divider", "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "running", "pid": 9684, "variant": "rise", "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "finish", "variant": "stuck", "verdict": "FAIL", "counts": {"PASS": 4, "FAIL": 8}, "codes": {"MEASURED": 1, "TEMPERATURE": 8, "CRC_REJECTED": 2, "BUS_REPORTED": 1}, "process": {"pid": 15640, "exit": 0, "timeout": false, "seconds": 21.051}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:24+00:00", "event": "running", "pid": 24988, "variant": "clock_values", "round": 1}
+{"time": "2026-12-30T03:47:39+00:00", "event": "finish", "variant": "cube", "verdict": "PASS", "counts": {"PASS": 12}, "codes": {"MEASURED": 9, "CRC_REJECTED": 2, "BUS_REPORTED": 1}, "process": {"pid": 30488, "exit": 0, "timeout": false, "seconds": 17.971}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:40+00:00", "event": "finish", "variant": "clock_values", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"I2C_FREQUENCY": 12}, "process": {"pid": 24988, "exit": 0, "timeout": false, "seconds": 16.281}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:43+00:00", "event": "finish", "variant": "no_clock", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"CLOCK_GATE": 12}, "process": {"pid": 29268, "exit": 0, "timeout": false, "seconds": 19.294}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:43+00:00", "event": "finish", "variant": "rise", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"I2C_TRISE": 12}, "process": {"pid": 9684, "exit": 0, "timeout": false, "seconds": 19.261}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:43+00:00", "event": "finish", "variant": "divider", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"I2C_CCR": 12}, "process": {"pid": 20648, "exit": 0, "timeout": false, "seconds": 19.341}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:43+00:00", "event": "finish", "variant": "push_pull", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"PIN_MODE": 12}, "process": {"pid": 2400, "exit": 0, "timeout": false, "seconds": 19.501}, "matched": true, "round": 1}
+{"time": "2026-12-30T03:47:44+00:00", "event": "verified", "exit": 0, "seconds": 50.109}
