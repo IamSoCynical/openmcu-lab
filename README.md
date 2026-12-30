@@ -39,7 +39,7 @@
 
 ## 第一次运行
 
-在 Windows 上双击 **OpenMCU-Lab.cmd** 启动本机实验台，或在项目目录运行下列命令。Python 3.10+ 可查看和核对报告。复跑预编译固件另需 Renode 1.17.1，编译新驱动另需 ARM GCC。`doctor` 逐项检查 Python、Renode、ARM GCC 以及可选的 STM32CubeF1、MCP SDK 和串口库：缺项时直接打印下载地址、官方 SHA-256、推荐解压目录和环境变量设法，就绪时给出三步首次验证命令；必需工具齐备退出 0，否则退出 2，加 `--json` 可输出结构化状态供脚本调用。
+在 Windows 上双击 **OpenMCU-Lab.cmd** 启动本机实验台（页面右上角 **docs · 怎么做** 随时打开图文操作指南），或在项目目录运行下列命令。Python 3.10+ 可查看和核对报告。复跑预编译固件另需 Renode 1.17.1，编译新驱动另需 ARM GCC。`doctor` 逐项检查 Python、Renode、ARM GCC 以及可选的 STM32CubeF1、MCP SDK 和串口库：缺项时直接打印下载地址、官方 SHA-256、推荐解压目录和环境变量设法，就绪时给出三步首次验证命令；必需工具齐备退出 0，否则退出 2，加 `--json` 可输出结构化状态供脚本调用。
 
 ```powershell
 python lab.py doctor
@@ -57,6 +57,10 @@ python lab.py studio --open
 命令行执行过 `qualify` 后可从「本机对照批次」打开最新成功批次。SHT45 对照中，选中「过早读取」再打开「编辑场景」，载入「最慢转换对照」，勾选同时跑参考固件，点击「运行新实验」。新实验写入 `runs/studio/`。关掉启动窗口或按 Ctrl+C 可停止本机服务。
 
 单器件实验的「编辑场景」里可以选择时钟（8 MHz · HSI 或 72 MHz · HSE ×9）。时钟与当前实验一致时直接复跑已保存的 ELF；切换时钟时会加载 `platform/LabF103Rcc.cs` 重新编译所选固件：内置版本从内置源码构建，接入的驱动工程或自选 SHT45 解码器则从该批次已核对哈希的源码快照（`projects` 记录）重建。无源码的外部预编译 ELF、SRAM 周期观察实验、复测基线和换型实验不能在网页切换时钟，会提示改用命令行 `--clock`。外部驱动跨时钟重建已实测：把 8 MHz 下 PASS 的 `examples/aht20` 工程批次通过实验台接口切到 72 MHz 从快照重建，AHT20 14 项全部 PASS，批次退出码 0 且通过 `check_run` 复核。页面顶栏、测试计划和板级配置面板（CR2.FREQ / CCR / TRISE 期望值）都按当前实验的时钟显示。也可以执行 `python lab.py studio demo/clock72 --open` 直接把 72 MHz 对照批次作为首页。2026-12-30 已通过实验台网页接口实测两条路径：在 72 MHz 首页复跑参考版通过 12/12、`clock_values` 12 项报 `I2C_FREQUENCY`；在 8 MHz 的引脚实验页切换为 72 MHz 重新编译，参考版通过 12/12、`divider` 12 项报 `I2C_CCR`。
+
+实验台「编辑场景」现在也提供 **板卡 MCU 下拉框**（对应 `--mcu`：`STM32F103C8` 或 `STM32F4 · mcu_profile`）。选 F4 时自动锁定固定 16 MHz HSI 并禁用 72 MHz 选项；跨 MCU（F103 ↔ F4）切换会用目标板的板级源码和链接脚本重新编译所选内置变体（支持 SHT45/AHT20/BME280 的内置版本，不兼容变体或外部工程/SRAM 周期实验会返回 400 并给出可选列表），同一 MCU 且不改时钟时直接复用已保存 ELF 重跑。跨 MCU 复跑由网页生成 `mode=test` 批次（资格矩阵 `qualify` 仍用 CLI `lab.py qualify --mcu ...`）。网页顶部「实验切换」导航也已加入「F4 SHT45 验证」「F4 AHT20 验证」「F4 BME280 验证」三个示例。2026-12-30 已通过真实本地服务 HTTP 接口实测：从 `demo/clock72`（72 MHz F103）跨 MCU 切到 F4 重编译参考版得到 PASS、`mcu_profile=stm32f407` 且 `check` 通过；随后在生成的 F4 页面上不传 `mcu` 再次 POST `/run`，自动继承 F4 重跑并通过 `check`；对 F4 提交 `clock=72` 返回 HTTP 400 明确提示。
+
+顶栏右上角常驻 **docs · 怎么做** 按钮（离线双击打开的静态 HTML 报告里也有），点开即读内置中文操作指南：三分钟上手、板卡 MCU 与时钟选择规则、场景故障条件含义表、PASS/FAIL/BLOCKED 与常见失败码速查及对应修法、顶栏各按钮说明、可直接复制的命令行等价命令、上游模型资产锁用法和 MCP 自检，以及仿真与真机的证据边界。
 
 独立 HTML 支持查看、切换轮次、核对字节、导入和导出场景。网页服务只绑定本机回环地址。下列命令依次复核随附换型证据、用预编译 ELF 复跑和编译上游驱动重测。最后一条可用单行执行。
 
@@ -154,7 +158,7 @@ python -m openmcu.f4_spike --output runs/f4-spike
 - 不传 `--mcu` 时默认 `stm32f103`，编译参数、`result.json` 字段、`check` 重算与历史证据完全不变；F4 批次会额外写入 `mcu_profile` 字段，`check` 和 `replay` 自动按该字段沿用 F4 规则。`replay` 同时会沿用原批次的时钟配置（本次顺手修复了 `replay` 因 `args.clock` 未定义而报错的问题）。
 - 支持的传感器为 `SHT45`（0x44）、`AHT20`（0x38）和 `BME280`（默认 0x76，可选 0x77）。`run` 支持内置 SHT45 变体（`good/swapped/stuck/skip_crc/early/silent`）、AHT20 内置变体（`good/stuck/silent/early/skip_crc/ignore_busy/overflow`）、BME280 内置变体（`good/stuck/silent/early/scale`）以及四种 F4 板级接线变体（`no_clock/push_pull/divider/rise`），另支持 `--elf`（F4 内存几何校验，已用 SHT45 ELF 实测）与 `--scenario`。
 - **`qualify --mcu stm32f407` 已开放**（`--wiring` 对应上述 4 个 F4 接线变体，不含 F103 专属的 `clock_values`）：F103 专用的 `expected_codes` 期望判据经核对为传感器/驱动语义级期望，在 F4 上原样适用。实测三套全矩阵（含 `--wiring`）全部 **MATCH、退出码 0**，并已导出为随包可核对报告：[F4 SHT45 10 变体](demo/f4-sht45/index.html)（12 步，120 项全符）、[F4 AHT20 11 变体](demo/f4-aht20/index.html)（14 步，154 项全符，含 `sensor_busy`/`crc`/`ignore_busy`/`overflow`）、[F4 BME280 9 变体](demo/f4-bme280/index.html)（11 步，99 项全符；BME280 本身无 `skip_crc` 对照）。对应命令 `python lab.py check demo/f4-sht45`、`demo/f4-aht20`、`demo/f4-bme280` 均返回 0。
-- 不支持组合：`--mcu stm32f407` 与 `--clock 72`（F4 固定 16 MHz HSI，不传或传默认 `--clock 8` 即可）、外部 `--project`、`--driver`、`--signals` 以及 `cube`/`sensirion`/`clock_values` 组合仍拒绝并返回退出码 2 的明确原因；网页实验台（studio）目前仍只面向 F103。MCP 的 `run_experiment` 已支持可选 `mcu` 参数（见「AI 调用」）。
+- 不支持组合：`--mcu stm32f407` 与 `--clock 72`（F4 固定 16 MHz HSI，不传或传默认 `--clock 8` 即可）、外部 `--project`、`--driver`、`--signals` 以及 `cube`/`sensirion`/`clock_values` 组合仍拒绝并返回退出码 2 的明确原因；网页实验台的「编辑场景」已支持板卡 MCU 下拉框（仅限内置变体，详见上文「第一次运行」），网页端外部工程跨 MCU、`qualify` 资格模式仍未开放。MCP 的 `run_experiment` 已支持可选 `mcu` 参数（见「AI 调用」）。
 - 报告页板级面板对 F4 快照改显 `AHB1ENR`、MODER/AFRL、OTYPER 开漏位和 16/80/17 时序期望；F103 面板分支未改。F4 适配仍然只在隔离构建副本里修改 `board.c` 并生成 `src/stm32f4.ld`（`-mcpu=cortex-m4`），仓库内 `firmware/` 不改，F4 也未新增 C# 外设模型。
 - 实测（Renode 1.17.1）：主链 8 个对照 `good`（PASS，退出码 0）、`swapped`（`BYTE_ORDER`）、`skip_crc`（`BAD_CRC_ACCEPTED`）、`early`（`EARLY_READ`）、`divider`（功能读数仍正确，板级检查全项判 `I2C_CCR`）、`push_pull`（`PIN_MODE`）、`no_clock`（`CLOCK_GATE`）、`silent`（`BLOCKED`/`BOOT`，退出码 2）结果均符合语义，8 个批次的 `python lab.py check` 全部返回 0 且生成了 `index.html`；F4 批次 `replay`（退出码 0）与 F4 `--elf` 运行+`check` 也已实测通过。证据保存在本机 `runs/`（不进 Git 和体验 zip）。
 
@@ -371,7 +375,7 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 - `--variant cube` 或 `qualify --cube` 使用本地 STM32CubeF1。设置 `STM32CUBE_F1` 指向含 Drivers 的目录，或使用已安装的 PlatformIO 包。本次核对版本为 1.8.7。[STM32CubeF1](https://github.com/STMicroelectronics/STM32CubeF1)
 - SHT45 的 `--variant sensirion` 或 `qualify --sensirion` 通过 [适配层](firmware/cube/vendor.c) 对接 Cube HAL，依次查找 SHT4X_DIR、.local/embedded-i2c-sht4x 和随包源码。仅用 `--project examples/sht45/sensirion` 可在寄存器版运行原厂驱动。
 - 只有 `mcp` 命令依赖 Python 包 `mcp>=2.3,<3`（执行 `pip install -r requirements-mcp.txt`，缺包时命令给出安装提示并以退出码 2 结束）。只有实物串口采集依赖 `pyserial>=3.5,<4`（`pip install -r requirements-uart.txt`）。
-- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（69 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
+- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（73 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
 - `python lab.py qualify --sensor aht20 --cube` 和 `python lab.py qualify --sensor bme280 --cube` 检查新器件。去掉 `--cube` 即可仅使用 ARM GCC 和 Renode 做对照。分发示例使用 OPENMCU_STRIP_DEBUG=1 重新构建，删除 ELF 调试段中的本机路径。
 - `python lab.py qualify --wiring` 检查板级配置对照，不需要 Cube。`python lab.py qualify --cube --wiring --clock 72` 另需 STM32CubeF1，72 MHz 配置每次运行的 Renode 启动时间约为 8 MHz 的两倍。`python lab.py check demo/wiring` 与 `python lab.py check demo/clock72` 复核随包证据。
 

@@ -133,11 +133,11 @@ class BoardConfiguration(unittest.TestCase):
         from openmcu.studio import parse_request
         steps = [s.record() for s in SHT45.steps()]
         published = {"/": DEMO, "/wiring": ROOT / "demo" / "wiring"}
-        *_, clock = parse_request({"source": "/", "steps": steps, "variants": ["good"]}, published)
-        self.assertEqual(clock, 72)
+        *_, clock, mcu = parse_request({"source": "/", "steps": steps, "variants": ["good"]}, published)
+        self.assertEqual((clock, mcu), (72, "stm32f103"))
         result = parse_request({"source": "/wiring", "steps": steps, "variants": ["good", "push_pull"],
                                 "clock": 72}, published)
-        self.assertEqual((result[-1], result[4]), (72, False))
+        self.assertEqual((result[-2], result[4], result[-1]), (72, False, "stm32f103"))
         for bad in (True, 72.0, "72", 16):
             with self.assertRaisesRegex(ValueError, "8 MHz 或 72 MHz"):
                 parse_request({"source": "/", "steps": steps, "variants": ["good"], "clock": bad}, published)

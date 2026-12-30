@@ -35,7 +35,9 @@ const qualification = data.mode === "qualify";
 const variants = Object.keys(data.images);
 const comparison = variants.length === 2 && variants.includes("before") && variants.includes("after");
 const clockMhz = data.clock_mhz || 8;
-const clockLabel = clockMhz === 72 ? "72 MHz PLL" : "8 MHz HSI";
+const mcuKey = data.mcu_profile || "stm32f103";
+const boardLabel = mcuKey === "stm32f407" ? "STM32F4 (mcu_profile)" : (mcuKey === "stm32f103" ? "STM32F103C8" : mcuKey);
+const clockLabel = mcuKey !== "stm32f103" ? "16 MHz HSI" : (clockMhz === 72 ? "72 MHz PLL" : "8 MHz HSI");
 const pad = n => String(n).padStart(2, "0");
 const number = n => (n / 100).toFixed(2);
 const byte = n => n.toString(16).toUpperCase().padStart(2, "0");
@@ -279,7 +281,7 @@ function summary() {
   $("preflight").hidden = !data.live || swap;
   $("quick").hidden = !data.live;
   drawNavigation();
-  $("targetName").textContent = "STM32F103C8  /  " + clockLabel + "  /  I²C1  /  " +
+  $("targetName").textContent = boardLabel + "  /  " + clockLabel + "  /  I²C1  /  " +
     (swap ? "传感器换型" : selectedPlan().part + " · " + selectedPlan().address) +
     (data.signals ? "  /  SRAM" : "");
   document.title = "OpenMCU Lab · " + (swap ? "传感器换型" : selectedPlan().part + " 驱动实验");
@@ -776,6 +778,9 @@ $("openInfo").onclick = () => {
   $("scope").querySelector("details").open = true;
   $("scope").scrollIntoView({block: "start"});
 };
+$("openDocs").onclick = () => { $("docsDialog").showModal(); };
+$("closeDocs").onclick = () => $("docsDialog").close();
+$("closeDocsBottom").onclick = () => $("docsDialog").close();
 function showCompare() {
   $("compareLabel").hidden = !comparison && (!variants.includes("good") || $("target").value === "good");
   $("compareText").textContent = comparison ? "同时跑另一个版本" : "同时跑参考固件";
@@ -851,16 +856,35 @@ function openEditor(jump) {
   const command = swap ? "swap --scenario swap-scenario.json" : data.signals ?
     "replay <原实验目录> --scenario " + sensorKey + "-scenario.json" :
     "run --sensor " + sensorKey + " --address " + selectedPlan().address + " --scenario " + sensorKey + "-scenario.json";
+  const mcuArg = mcuKey !== "stm32f103" ? " --mcu " + mcuKey : "";
   $("editHint").textContent = data.live ? (swap ? "每个候选器件都使用相同输入，结果另存为新实验。" :
-    "重新运行已加载的固件，结果另存为新实验。") : "导出后运行  python lab.py " + command;
+    "重新运行已加载的固件，结果另存为新实验。") : "导出后运行  python lab.py " + command + mcuArg;
   $("mode").hidden = !data.live || swap;
   $("clockLabel").hidden = !data.live || swap;
+  $("mcuLabel").hidden = !data.live || swap;
   $("clockSelect").value = String(clockMhz);
-  $("clockSelect").onchange = () => {
+  $("mcuSelect").value = mcuKey;
+  const updateRunHint = () => {
+    const chosenMcu = $("mcuSelect").value;
+    if (chosenMcu !== "stm32f103") {
+      $("clockSelect").value = "8";
+      $("clockSelect").disabled = true;
+      $("editHint").textContent = chosenMcu === mcuKey ? "在 STM32F4 板上重跑已加载固件（固定 16 MHz HSI），结果另存为新实验。" :
+        "切到 STM32F4 profile（固定 16 MHz HSI）将按 F4 板级源码重新编译所选内置变体（约几十秒），结果另存为新实验。";
+      return;
+    }
+    $("clockSelect").disabled = false;
     const chosen = Number($("clockSelect").value);
-    $("editHint").textContent = chosen === clockMhz ? "重新运行已加载的固件，结果另存为新实验。" :
-      "切换为 " + chosen + " MHz 将从内置源码或已核对的工程源码快照重新编译所选固件（外部预编译 ELF 不支持，约需数十秒）。";
+    if (chosenMcu !== mcuKey) {
+      $("editHint").textContent = "切回 STM32F103C8 将按 F103 板级源码与所选时钟重新编译内置版本，结果另存为新实验。";
+    } else {
+      $("editHint").textContent = chosen === clockMhz ? "重新运行已加载的固件，结果另存为新实验。" :
+        "切换为 " + chosen + " MHz 将从内置源码或已核对的工程源码快照重新编译所选固件（外部预编译 ELF 不支持，约需数十秒）。";
+    }
   };
+  $("clockSelect").onchange = updateRunHint;
+  $("mcuSelect").onchange = updateRunHint;
+  updateRunHint();
   $("target").replaceChildren(...variants.map(key => new Option(payload(key).label, key)));
   $("target").value = variant;
   showCompare();
@@ -910,15 +934,18 @@ $("editorForm").onsubmit = async event => {
   const targets = swap ? variants : pair && comparison ? ["before","after"] : [$("target").value];
   if (pair && !comparison) targets.push("good");
   const chosenClock = Number($("clockSelect").value);
-  await launch(edited,targets,null,null,chosenClock !== clockMhz ? chosenClock : null);
+  const chosenMcu = $("mcuSelect").value;
+  await launch(edited,targets,null,null,chosenClock !== clockMhz && chosenMcu === "stm32f103" ? chosenClock : null,
+               chosenMcu !== mcuKey ? chosenMcu : null);
 };
 
-async function launch(steps,targets,driverRequest=null,endpoint=null,clock=null) {
+async function launch(steps,targets,driverRequest=null,endpoint=null,clock=null,mcu=null) {
   if (running || invalidBus) return;
   running = true;
   const start = Date.now();
   const body = driverRequest || {steps, variants:targets,source:location.pathname};
   if (clock !== null && !driverRequest) body.clock = clock;
+  if (mcu !== null && !driverRequest) body.mcu = mcu;
   if (swap && !driverRequest) body.conditions = staged;
   const controls = ["quick","edit","rerun","editSample","restore","save","add","import","openDriver","fix"];
   for (const id of controls) $(id).disabled = true;

@@ -16,6 +16,7 @@
       <a href="/" id="home" hidden>实验首页</a>
       <button id="openDriver" class="btn primary" hidden>接入驱动</button>
       <button id="preflight" class="link" hidden>选型预检</button>
+      <button id="openDocs" class="btn" type="button">docs · 怎么做</button>
       <button id="openInfo" class="link">验证范围</button>
       <button id="download" class="btn">导出场景 <b>↓</b></button>
     </div>
@@ -123,6 +124,74 @@
     </section>
     <footer><span id="version"></span><span id="time"></span></footer>
   </main>
+  <dialog id="docsDialog" class="docsDialog" aria-labelledby="docsTitle">
+    <form>
+      <div class="tools"><h2 id="docsTitle">docs · 怎么用 OpenMCU Lab 验证你的驱动</h2><div class="grow"></div><button type="button" class="link" id="closeDocs" aria-label="关闭">关闭 ×</button></div>
+      <div class="editContent docsBody">
+        <h3>一、三分钟跑完第一次实验</h3>
+        <ol>
+          <li>在顶部「实验切换」选一个示例（例如 <strong>SHT45 字节序</strong> 或 <strong>F4 SHT45 验证</strong>）。主面板展示每颗固件在每个输入下的 PASS / FAIL / BLOCKED。</li>
+          <li>点左侧样本行，右边会显示原始 I²C 帧、固件回报的数值、独立换算公式和总线写入顺序。带「板级快照」的部分显示固件实际写入的时钟分频和 GPIO 配置。</li>
+          <li>点 <strong>编辑场景</strong> 修改温度/湿度或故障类型，选好固件后点 <strong>运行新实验</strong>。每次运行写入独立的 runs/ 目录，并从原始日志自动重算复核（check）。</li>
+          <li>如果是单器件实验且只有一个非 good 固件，勾上「同时跑参考固件」可以直接对照正确版和你的版本。</li>
+        </ol>
+
+        <h3>二、板卡 MCU（--mcu）与时钟怎么选</h3>
+        <ul>
+          <li>在「编辑场景」里的 <strong>板卡 MCU</strong> 下拉框选择：<code>STM32F103C8</code>（默认，支持 8 MHz HSI 与 72 MHz PLL）或 <code>STM32F4 · mcu_profile</code>（固定 16 MHz HSI，I²C1 在 PB6/PB7、100 kHz 标准模式，支持 SHT45 / AHT20 / BME280）。</li>
+          <li>同一 MCU 且不按时钟：直接复用已编译固件重跑（最快）。只切时钟（F103 的 8 ↔ 72 MHz）：从内置源码或已核对的源码快照重新编译；外部预编译 ELF 不支持网页跨时钟。</li>
+          <li><strong>跨 MCU 切换</strong>（F103 ↔ F4）：不能复用旧 ELF，网页会用对应板级源码与链接脚本重新构建所选内置变体（通常几十秒）。当前批量只显示内置可重建版本；外部工程 / 外部 ELF / SRAM 周期实验请改用命令行构建。</li>
+          <li>选 F4 时「时钟」下拉会锁定为固定 16 MHz HSI（I²C 参数 CR2=16、CCR=80、TRISE=17）。在 F4 的 <code>qualify</code> 示例批次上复跑时，页面顶部标题会标明 STM32F4 与 16 MHz HSI。</li>
+        </ul>
+
+        <h3>三、场景里的故障条件含义</h3>
+        <ul>
+          <li><code>none</code>：正常返回设定温湿度（核对换算与等待时间）。</li>
+          <li><code>temp_crc</code> / <code>rh_crc</code>（SHT45）、<code>crc</code>（AHT20）：翻转对应 CRC 字节，正确驱动必须报 CRC_ERROR；接受了报 BAD_CRC_ACCEPTED。</li>
+          <li><code>absent</code>：写地址直接无应答（模拟掉线/未焊接），期望驱动报 BUS_ERROR。<code>busy</code>：命令收下但读地址无应答（或忙态不完成），同样期望通信错误而不是伪造读数。</li>
+          <li><code>max_delay</code>（SHT45）：按最慢 8.3 ms 转换模型，早于 8.3 ms 的读取返回 NACK；抓「提前读取」缺陷。<code>sensor_busy</code>（AHT20）：状态字忙位为 1，期望驱动丢弃旧值报 BUSY。</li>
+          <li><code>frame</code>：按给定十六进制回放一整帧（用于复现真实抓帧），数值必须能由该帧独立算出。</li>
+        </ul>
+
+        <h3>四、结果怎么看：PASS / FAIL / BLOCKED 与失败码</h3>
+        <ul>
+          <li><strong>PASS</strong>：输入刺激已被证实送达、总线协议和等待符合约定、固件行为与独立换算一致。<strong>FAIL</strong>：已确认固件/接线配置有明确错误（功能失败或板级配置失败都会判 FAIL，状态严格分开）。<strong>BLOCKED</strong>：环境、启动或证据不足，不能当作驱动功能失败。</li>
+          <li>常见代码速查：<code>BYTE_ORDER</code> 高低字节拼反 → 交换顺序修驱动；<code>BAD_CRC_ACCEPTED</code> 坏帧被接受 → 先校验完整 CRC 再用数据；<code>EARLY_READ</code>/<code>EARLY_NACK</code> 固定延时不够；<code>I2C_CCR</code> / <code>I2C_TRISE</code> / <code>I2C_FREQUENCY</code> 分频与频率参数不对；<code>PIN_MODE</code> 引脚复用/开漏配置不对；<code>CLOCK_GATE</code> 外设时钟没开。</li>
+          <li>为什么模拟器显示温湿度读对了还判 FAIL？模拟器模型不模拟电气开漏和 CCR 分频物理效果，但板级检查会核对你写入的寄存器快照，把「碰巧读对但分频/引脚配错」抓出来。</li>
+          <li>失败报告底部提供「在副本中验证修复」（支持字节序反序、AHT20 乘法溢出、BME280 湿度量纲），修复版会同时复测原场景和 8 组额外输入，通过才认可。</li>
+        </ul>
+
+        <h3>五、顶栏其他入口与离线报告区别</h3>
+        <ul>
+          <li><strong>接入驱动</strong>（仅本地实验台）：接入你自己的裸机驱动目录（含 openmcu.json）、预编译 ELF 或周期采样 SRAM 配置，先用「检查输入」看测试计划再运行。</li>
+          <li><strong>选型预检</strong>：不开仿真直接核对同总线地址冲突、供电电压范围和最坏转换时间。<strong>验证范围</strong>：跳到当前器件覆盖与不覆盖的清单。<strong>导出场景</strong>：把当前编辑的输入存成 JSON，方便命令行复用或分享。</li>
+          <li>离线双击打开的 HTML 报告不能跑新仿真（「运行新实验」隐藏，编辑场景用于导出 JSON）。要跑新实验，在项目目录启动 <code>python lab.py studio</code>（或双击 OpenMCU-Lab.cmd），本地仅监听 127.0.0.1，代码不出本机。</li>
+        </ul>
+
+        <h3>六、对应的命令行命令（可直接复制到项目根目录）</h3>
+        <pre>python lab.py doctor
+python lab.py studio
+# 在 STM32F4 板上跑 SHT45 / AHT20 / BME280 驱动验证（--mcu 默认 stm32f103）
+python lab.py run --mcu stm32f407 --sensor aht20 --variant good
+python lab.py run --mcu stm32f407 --variant divider
+# 板卡对照验收（网页编辑场景 &gt; 对应 CLI qualify --wiring）
+python lab.py qualify --mcu stm32f407 --wiring
+python lab.py qualify --sensor bme280 --wiring --clock 72
+# 复跑保存批次 / 从原始证据重算核验（0=一致）
+python lab.py replay &lt;批次目录&gt;
+python lab.py check &lt;批次目录&gt;</pre>
+        <h3>七、从上游锁定模型资产（进阶扩展）</h3>
+        <p>个人开发者不必从零写 C# 外设模型。可用锁文件工具只下载/导入一次并锁死哈希，日常 run/check/verify 完全离线：</p>
+        <pre>python tools/fetch_asset.py add --name my-asset --from-local .local/renode_1.17.1-portable --file platforms/boards/stm32f4_discovery.repl --spdx MIT --license-file .local/renode_1.17.1-portable/licenses/renode-license
+python tools/fetch_asset.py verify --name my-asset</pre>
+        <p>默认缓存放在本机 .local/assets/，.repl 的远端 SVD 下载会自动注释掉。非白名单许可会标记为仅限本机缓存（redistributable: false）。AI 助手可用 MCP（python lab.py mcp）的 run_experiment 指定 mcu="stm32f407"；联调自检可运行 python tools/mcp_smoke.py（使用已安装 mcp&gt;=2.3,&lt;3 的 Python）。</p>
+
+        <h3>八、证据边界（重要）</h3>
+        <p>所有结果来自本地仿真、总线钩子注入或串口回放。仿真 PASS 不等于真机精度和电气特性合格：上电起振、PLL 锁定时间、Flash 等待、引脚上拉、总线电容波形与温湿度真值仍需硬件到货后实测复核。</p>
+      </div>
+      <div class="tools bottom"><div class="grow"></div><button type="button" class="btn primary" id="closeDocsBottom">明白了，开始验证</button></div>
+    </form>
+  </dialog>
   <dialog id="inputDialog" aria-labelledby="inputTitle">
     <form id="driverForm">
       <div class="tools">
@@ -242,6 +311,10 @@
           <label id="clockLabel" hidden>时钟 <select id="clockSelect">
             <option value="8">8 MHz · HSI</option>
             <option value="72">72 MHz · HSE ×9</option>
+          </select></label>
+          <label id="mcuLabel" hidden>板卡 MCU <select id="mcuSelect">
+            <option value="stm32f103">STM32F103C8（默认 · 8 / 72 MHz）</option>
+            <option value="stm32f407">STM32F4 · mcu_profile（16 MHz HSI）</option>
           </select></label>
         </div>
         <div class="presets">

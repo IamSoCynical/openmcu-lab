@@ -13,6 +13,7 @@ from .build import MUTATIONS, find_gcc, firmware_choices
 from .devices import device
 from .experiment import check_run, create_run, load_json, project_tree, run_batch
 from .imports import MAX_BODY, run_input, selected_input
+from .profiles import profile as mcu_profile_by_key, variants_for
 from .project import project_from_snapshot, read_project
 from .repair import try_repair
 from .report import page, render
@@ -46,17 +47,25 @@ class Progress:
 
 
 def parse_request(body, published):
-    if not isinstance(body, dict) or set(body) - {"source", "variants", "steps", "conditions", "clock"}:
+    if not isinstance(body, dict) or set(body) - {"source", "variants", "steps", "conditions", "clock", "mcu"}:
         raise ValueError("需要场景和固件列表。")
     source = body.get("source", "/")
     if not isinstance(source, str) or source not in published:
         raise ValueError("请选择已加载的实验。")
     folder = published[source]
     reference = check_run(folder)
+    base_mcu = reference.get("mcu_profile") or "stm32f103"
+    mcu = body.get("mcu", base_mcu)
+    if not isinstance(mcu, str) or mcu not in ("stm32f103", "stm32f407"):
+        raise ValueError("板卡 MCU 只支持 stm32f103 或 stm32f407。")
     base_clock = reference.get("clock_mhz", 8)
     clock = body.get("clock", base_clock)
     if type(clock) is not int or clock not in (8, 72):
         raise ValueError("时钟只支持 8 MHz 或 72 MHz。")
+    if mcu == "stm32f407":
+        if "clock" in body and clock != 8:
+            raise ValueError("stm32f407 profile 固定 16 MHz HSI，不支持 72 MHz 时钟；请先切回 stm32f103。")
+        clock = 8
     steps = parse_steps(body.get("steps"))
     variants = body.get("variants")
     if (not isinstance(variants, list) or not variants
@@ -64,6 +73,8 @@ def parse_request(body, published):
             or len(set(variants)) != len(variants)):
         raise ValueError("请选择已加载的固件。")
     if reference["mode"] == "swap":
+        if mcu != base_mcu:
+            raise ValueError("换型实验暂不支持在网页切换 MCU 板卡，请打开单器件实验。")
         if clock != base_clock:
             raise ValueError("换型实验暂不支持在网页切换时钟，请打开单器件实验。")
         sensors = select_sensors(variants)
@@ -76,15 +87,33 @@ def parse_request(body, published):
         changed = config["addresses"] != reference["conditions"]["addresses"]
         if changed and reference["children"].get("bme280", {}).get("variant") != "good":
             raise ValueError("外部工程变更地址需通过命令行重新构建。")
-        return folder, steps, variants, config, changed, clock
+        return folder, steps, variants, config, changed, clock, mcu
     if len(variants) > 2 or "conditions" in body:
         raise ValueError("单器件实验支持一次复测一到两个固件。")
     sensor = device(reference.get("sensor", "sht45"))
     sensor.validate(steps)
-    if clock != base_clock and not can_rebuild_clock(reference, sensor, variants):
+    if mcu != base_mcu:
+        check_mcu_rebuild(reference, mcu, variants, sensor)
+    elif mcu == "stm32f103" and clock != base_clock and not can_rebuild_clock(reference, sensor, variants):
         raise ValueError("当前固件不支持在实验台切换时钟重新构建（支持内置版本及带已核对源码快照的驱动/工程；"
                          "无源码的外部预编译 ELF 或 SRAM 周期实验请改用命令行 --clock）。")
-    return folder, steps, variants, None, False, clock
+    return folder, steps, variants, None, False, clock, mcu
+
+
+def check_mcu_rebuild(reference, target_mcu, variants, sensor):
+    """Validate source-only variant rebuilds when switching MCU profiles on the web."""
+    if reference.get("signals") or reference.get("retest_of"):
+        raise ValueError("SRAM 周期实验或复测基线不支持在网页跨 MCU 切换，请改用命令行构建。")
+    if target_mcu == "stm32f407":
+        if sensor.key not in mcu_profile_by_key(target_mcu)["sensor_keys"]:
+            raise ValueError(f"目标板 stm32f407 不支持传感器 {sensor.key}。")
+        allowed = variants_for(mcu_profile_by_key(target_mcu), sensor.key)
+    else:
+        allowed = firmware_choices(sensor)
+    bad = [key for key in variants if key not in allowed]
+    if bad:
+        raise ValueError(f"变体 {', '.join(bad)} 不支持在网页按 {target_mcu} 从内置源码重新构建；"
+                         f"可选内置变体：{', '.join(allowed)}。")
 
 
 def can_rebuild_clock(reference, sensor, variants):
@@ -165,7 +194,8 @@ def serve(folder=None, port=0, open_browser=False, connected=None):
     for key, title in (("swap", "传感器换型"), ("upstream", "上游驱动"), ("comparison", "SHT45 字节序"),
                        ("aht20", "AHT20 忙态与校验"), ("bme280", "BME280 补偿"),
                        ("retest", "修复复测"), ("periodic", "周期固件"), ("wiring", "引脚与时钟"),
-                       ("clock72", "72 MHz 时钟")):
+                       ("clock72", "72 MHz 时钟"), ("f4-sht45", "F4 SHT45 验证"),
+                       ("f4-aht20", "F4 AHT20 验证"), ("f4-bme280", "F4 BME280 验证")):
         target = ROOT / "demo" / key
         if (target / "result.json").is_file() and target.resolve() != folder.resolve():
             navigation["/" + key] = title
@@ -241,7 +271,7 @@ def serve(folder=None, port=0, open_browser=False, connected=None):
                     self.json_reply(check_bus(**body, sensor=sensor, address=address))
                     return
                 if self.path == "/run":
-                    src, steps, variants, config, rebuild, clock = parse_request(body, published)
+                    src, steps, variants, config, rebuild, clock, mcu = parse_request(body, published)
                 if self.path == "/repair":
                     if (not isinstance(body, dict) or set(body) != {"source","variant","sha256"}
                             or not isinstance(body["source"], str) or body["source"] not in published):
@@ -273,7 +303,23 @@ def serve(folder=None, port=0, open_browser=False, connected=None):
                                      rebuild_address=rebuild, notify=progress.update)
                 else:
                     progress.reset(len(variants))
-                    if clock != load_json(src / "result.json").get("clock_mhz", 8):
+                    prev = load_json(src / "result.json")
+                    base_mcu = prev.get("mcu_profile") or "stm32f103"
+                    base_clock = prev.get("clock_mhz", 8)
+                    target_sensor = device(prev.get("sensor", "sht45"))
+                    if mcu != base_mcu:
+                        if mcu == "stm32f407":
+                            index = run_batch(dest, steps, variants, jobs=2, sensor=target_sensor,
+                                              address=prev.get("address"), clock_mhz=8,
+                                              mcu_profile=mcu_profile_by_key(mcu), notify=progress.update)
+                        else:
+                            index = run_batch(dest, steps, variants, jobs=2, clock_mhz=clock,
+                                              sensor=target_sensor, address=prev.get("address"),
+                                              notify=progress.update)
+                    elif mcu == "stm32f407":
+                        index = run_batch(dest, steps, variants, jobs=2, replay=src, clock_mhz=clock,
+                                          mcu_profile=mcu_profile_by_key(mcu), notify=progress.update)
+                    elif clock != base_clock:
                         index = run_cross_clock(dest, src, steps, variants, clock, progress.update)
                     else:
                         index = run_batch(dest, steps, variants, jobs=2, replay=src, notify=progress.update)

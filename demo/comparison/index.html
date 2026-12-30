@@ -137,6 +137,9 @@ tbody td:last-child { text-align: center; font: 14px var(--mono); color: var(--m
 .byte { background: #eef2f1; padding: 5px 9px; border-radius: 5px }
 .byte:hover,.byte[aria-pressed=true] { outline: 2px solid var(--teal) }
 #byteDetail:not(:empty) { font:13px/1.6 var(--mono); margin-bottom: 6px; color:var(--teal) }
+.checkLine { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; border-bottom:1px solid #e6ebe9; font-size:13px; padding:4px 0 }
+.checkLine span:last-child { text-align:right }
+#setupRows .sub { margin:8px 0 12px }
 .frame details { margin-top: 5px }
 .byte.flag { background: #ffe2d9; color: var(--coral) }
 .byte:nth-child(4) { margin-left: 8px }
@@ -267,6 +270,14 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
   .sheet { break-inside: avoid }
   .cell { print-color-adjust: exact }
 }
+
+.docsBody h3 { margin: 18px 0 8px; font-size: 15px; color: var(--ink) }
+.docsBody h3:first-child { margin-top: 4px }
+.docsBody ul, .docsBody ol { margin: 6px 0 10px; padding-left: 22px; line-height: 1.75; font-size: 14px; color: var(--ink) }
+.docsBody li { margin: 4px 0 }
+.docsBody p { color: var(--ink); line-height: 1.7 }
+.docsBody code { display: inline; background: #eaf3f1; color: #164e47; padding: 1px 5px; margin: 0; font-size: 12px; border-radius: 4px }
+.docsBody pre { background: #f3f7f6; border: 1px solid var(--stroke); color: var(--ink); padding: 10px 12px; border-radius: 8px; line-height: 1.65 }
 </style>
 </head>
 <body>
@@ -278,6 +289,7 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
       <a href="/" id="home" hidden>实验首页</a>
       <button id="openDriver" class="btn primary" hidden>接入驱动</button>
       <button id="preflight" class="link" hidden>选型预检</button>
+      <button id="openDocs" class="btn" type="button">docs · 怎么做</button>
       <button id="openInfo" class="link">验证范围</button>
       <button id="download" class="btn">导出场景 <b>↓</b></button>
     </div>
@@ -362,11 +374,12 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
           <button type="button" class="link" id="editSample">修改这个样本 →</button>
         </div>
         <div class="frame">
-          <h3>寄存器与串口证据</h3>
+          <h3 id="evidenceTitle">寄存器与串口证据</h3>
           <div id="bytes"></div>
           <p id="byteDetail" class="sub" role="status"></p>
           <div id="bus" class="sub"></div>
           <code id="serial"></code>
+          <details id="setupEvidence" hidden><summary>I²C1 初始化与引脚</summary><div id="setupRows"></div></details>
           <details id="more"><summary>查看完整记录</summary><pre id="trace"></pre></details>
           <details id="bootDetails" hidden><summary>初始化记录与校准参数</summary><pre id="bootTrace"></pre></details>
           <button class="link" type="button" id="saveEvidence">导出本项证据 ↓</button>
@@ -384,69 +397,72 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
     </section>
     <footer><span id="version"></span><span id="time"></span></footer>
   </main>
-  <dialog id="inputDialog" aria-labelledby="inputTitle">
-    <form id="driverForm">
-      <div class="tools">
-        <h2 id="inputTitle">接入驱动</h2>
-        <div class="grow"></div>
-        <button type="button" class="link" id="closeInput">关闭 ×</button>
+  <dialog id="docsDialog" class="docsDialog" aria-labelledby="docsTitle">
+    <form>
+      <div class="tools"><h2 id="docsTitle">docs · 怎么用 OpenMCU Lab 验证你的驱动</h2><div class="grow"></div><button type="button" class="link" id="closeDocs" aria-label="关闭">关闭 ×</button></div>
+      <div class="editContent docsBody">
+        <h3>一、三分钟跑完第一次实验</h3>
+        <ol>
+          <li>在顶部「实验切换」选一个示例（例如 <strong>SHT45 字节序</strong> 或 <strong>F4 SHT45 验证</strong>）。主面板展示每颗固件在每个输入下的 PASS / FAIL / BLOCKED。</li>
+          <li>点左侧样本行，右边会显示原始 I²C 帧、固件回报的数值、独立换算公式和总线写入顺序。带「板级快照」的部分显示固件实际写入的时钟分频和 GPIO 配置。</li>
+          <li>点 <strong>编辑场景</strong> 修改温度/湿度或故障类型，选好固件后点 <strong>运行新实验</strong>。每次运行写入独立的 runs/ 目录，并从原始日志自动重算复核（check）。</li>
+          <li>如果是单器件实验且只有一个非 good 固件，勾上「同时跑参考固件」可以直接对照正确版和你的版本。</li>
+        </ol>
+
+        <h3>二、板卡 MCU（--mcu）与时钟怎么选</h3>
+        <ul>
+          <li>在「编辑场景」里的 <strong>板卡 MCU</strong> 下拉框选择：<code>STM32F103C8</code>（默认，支持 8 MHz HSI 与 72 MHz PLL）或 <code>STM32F4 · mcu_profile</code>（固定 16 MHz HSI，I²C1 在 PB6/PB7、100 kHz 标准模式，支持 SHT45 / AHT20 / BME280）。</li>
+          <li>同一 MCU 且不按时钟：直接复用已编译固件重跑（最快）。只切时钟（F103 的 8 ↔ 72 MHz）：从内置源码或已核对的源码快照重新编译；外部预编译 ELF 不支持网页跨时钟。</li>
+          <li><strong>跨 MCU 切换</strong>（F103 ↔ F4）：不能复用旧 ELF，网页会用对应板级源码与链接脚本重新构建所选内置变体（通常几十秒）。当前批量只显示内置可重建版本；外部工程 / 外部 ELF / SRAM 周期实验请改用命令行构建。</li>
+          <li>选 F4 时「时钟」下拉会锁定为固定 16 MHz HSI（I²C 参数 CR2=16、CCR=80、TRISE=17）。在 F4 的 <code>qualify</code> 示例批次上复跑时，页面顶部标题会标明 STM32F4 与 16 MHz HSI。</li>
+        </ul>
+
+        <h3>三、场景里的故障条件含义</h3>
+        <ul>
+          <li><code>none</code>：正常返回设定温湿度（核对换算与等待时间）。</li>
+          <li><code>temp_crc</code> / <code>rh_crc</code>（SHT45）、<code>crc</code>（AHT20）：翻转对应 CRC 字节，正确驱动必须报 CRC_ERROR；接受了报 BAD_CRC_ACCEPTED。</li>
+          <li><code>absent</code>：写地址直接无应答（模拟掉线/未焊接），期望驱动报 BUS_ERROR。<code>busy</code>：命令收下但读地址无应答（或忙态不完成），同样期望通信错误而不是伪造读数。</li>
+          <li><code>max_delay</code>（SHT45）：按最慢 8.3 ms 转换模型，早于 8.3 ms 的读取返回 NACK；抓「提前读取」缺陷。<code>sensor_busy</code>（AHT20）：状态字忙位为 1，期望驱动丢弃旧值报 BUSY。</li>
+          <li><code>frame</code>：按给定十六进制回放一整帧（用于复现真实抓帧），数值必须能由该帧独立算出。</li>
+        </ul>
+
+        <h3>四、结果怎么看：PASS / FAIL / BLOCKED 与失败码</h3>
+        <ul>
+          <li><strong>PASS</strong>：输入刺激已被证实送达、总线协议和等待符合约定、固件行为与独立换算一致。<strong>FAIL</strong>：已确认固件/接线配置有明确错误（功能失败或板级配置失败都会判 FAIL，状态严格分开）。<strong>BLOCKED</strong>：环境、启动或证据不足，不能当作驱动功能失败。</li>
+          <li>常见代码速查：<code>BYTE_ORDER</code> 高低字节拼反 → 交换顺序修驱动；<code>BAD_CRC_ACCEPTED</code> 坏帧被接受 → 先校验完整 CRC 再用数据；<code>EARLY_READ</code>/<code>EARLY_NACK</code> 固定延时不够；<code>I2C_CCR</code> / <code>I2C_TRISE</code> / <code>I2C_FREQUENCY</code> 分频与频率参数不对；<code>PIN_MODE</code> 引脚复用/开漏配置不对；<code>CLOCK_GATE</code> 外设时钟没开。</li>
+          <li>为什么模拟器显示温湿度读对了还判 FAIL？模拟器模型不模拟电气开漏和 CCR 分频物理效果，但板级检查会核对你写入的寄存器快照，把「碰巧读对但分频/引脚配错」抓出来。</li>
+          <li>失败报告底部提供「在副本中验证修复」（支持字节序反序、AHT20 乘法溢出、BME280 湿度量纲），修复版会同时复测原场景和 8 组额外输入，通过才认可。</li>
+        </ul>
+
+        <h3>五、顶栏其他入口与离线报告区别</h3>
+        <ul>
+          <li><strong>接入驱动</strong>（仅本地实验台）：接入你自己的裸机驱动目录（含 openmcu.json）、预编译 ELF 或周期采样 SRAM 配置，先用「检查输入」看测试计划再运行。</li>
+          <li><strong>选型预检</strong>：不开仿真直接核对同总线地址冲突、供电电压范围和最坏转换时间。<strong>验证范围</strong>：跳到当前器件覆盖与不覆盖的清单。<strong>导出场景</strong>：把当前编辑的输入存成 JSON，方便命令行复用或分享。</li>
+          <li>离线双击打开的 HTML 报告不能跑新仿真（「运行新实验」隐藏，编辑场景用于导出 JSON）。要跑新实验，在项目目录启动 <code>python lab.py studio</code>（或双击 OpenMCU-Lab.cmd），本地仅监听 127.0.0.1，代码不出本机。</li>
+        </ul>
+
+        <h3>六、对应的命令行命令（可直接复制到项目根目录）</h3>
+        <pre>python lab.py doctor
+python lab.py studio
+# 在 STM32F4 板上跑 SHT45 / AHT20 / BME280 驱动验证（--mcu 默认 stm32f103）
+python lab.py run --mcu stm32f407 --sensor aht20 --variant good
+python lab.py run --mcu stm32f407 --variant divider
+# 板卡对照验收（网页编辑场景 &gt; 对应 CLI qualify --wiring）
+python lab.py qualify --mcu stm32f407 --wiring
+python lab.py qualify --sensor bme280 --wiring --clock 72
+# 复跑保存批次 / 从原始证据重算核验（0=一致）
+python lab.py replay &lt;批次目录&gt;
+python lab.py check &lt;批次目录&gt;</pre>
+        <h3>七、从上游锁定模型资产（进阶扩展）</h3>
+        <p>个人开发者不必从零写 C# 外设模型。可用锁文件工具只下载/导入一次并锁死哈希，日常 run/check/verify 完全离线：</p>
+        <pre>python tools/fetch_asset.py add --name my-asset --from-local .local/renode_1.17.1-portable --file platforms/boards/stm32f4_discovery.repl --spdx MIT --license-file .local/renode_1.17.1-portable/licenses/renode-license
+python tools/fetch_asset.py verify --name my-asset</pre>
+        <p>默认缓存放在本机 .local/assets/，.repl 的远端 SVD 下载会自动注释掉。非白名单许可会标记为仅限本机缓存（redistributable: false）。AI 助手可用 MCP（python lab.py mcp）的 run_experiment 指定 mcu="stm32f407"；联调自检可运行 python tools/mcp_smoke.py（使用已安装 mcp&gt;=2.3,&lt;3 的 Python）。</p>
+
+        <h3>八、证据边界（重要）</h3>
+        <p>所有结果来自本地仿真、总线钩子注入或串口回放。仿真 PASS 不等于真机精度和电气特性合格：上电起振、PLL 锁定时间、Flash 等待、引脚上拉、总线电容波形与温湿度真值仍需硬件到货后实测复核。</p>
       </div>
-      <div class="editContent">
-        <label class="stack">输入来源
-          <select id="inputKind">
-            <option value="connected" hidden>已连接的工程</option>
-            <option value="project" selected>我的驱动目录</option>
-            <option value="elf">已编译的 ELF 或 AXF</option>
-            <option value="driver">SHT45 解码器 C 文件</option>
-            <optgroup label="试用随包源码">
-              <option value="sensirion">Sensirion · SHT4x 1.1.0</option>
-              <option value="libdriver">LibDriver · AHT20 1.0.6</option>
-              <option value="bosch">Bosch · BME280 3.5.1</option>
-            </optgroup>
-          </select>
-        </label>
-        <p id="inputHint" class="sub"></p>
-        <div id="fileControls">
-          <button type="button" id="pickSource" class="btn">选择目录</button>
-          <input type="file" id="sourceDirectory" webkitdirectory multiple hidden>
-          <input type="file" id="sourceFile" hidden>
-          <span id="fileSummary" class="sub"></span>
-        </div>
-        <div id="inputSettings">
-          <label class="stack" id="elfSensorLabel" hidden>固件对应器件
-            <select id="elfSensor">
-              <option value="sht45">SHT45-AD1B</option>
-              <option value="aht20">AHT20</option>
-              <option value="bme280">BME280</option>
-            </select>
-          </label>
-          <label class="stack" id="inputAddressLabel" hidden>BME280 地址
-            <select id="inputAddress">
-              <option value="118">0x76 · SDO 接地</option>
-              <option value="119">0x77 · SDO 接 VDDIO</option>
-            </select>
-          </label>
-        </div>
-        <section id="plan" hidden>
-          <h3 id="planTitle"></h3>
-          <p id="planDetails"></p>
-          <div id="planFiles"></div>
-          <p id="planCoverage"></p>
-          <p id="planLimits" class="sub"></p>
-          <div id="planTargets"></div>
-        </section>
-        <label class="stack" id="inputModeLabel" hidden>运行方式
-          <select id="inputMode"></select>
-        </label>
-        <p id="inputScope" class="sub"></p>
-      </div>
-      <pre id="inputStatus" role="status"></pre>
-      <div class="tools bottom">
-        <span class="sub" id="inputPrivacy">仅传到本机实验台</span>
-        <div class="grow"></div>
-        <button id="checkInput" class="btn" type="button">检查输入</button>
-        <button id="runInput" class="btn primary" type="submit" disabled>运行验证</button>
-      </div>
+      <div class="tools bottom"><div class="grow"></div><button type="button" class="btn primary" id="closeDocsBottom">明白了，开始验证</button></div>
     </form>
   </dialog>
   <dialog id="selection" aria-labelledby="selectionTitle">
@@ -490,6 +506,14 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
         <div id="mode">
           <label>固件 <select id="target"></select></label>
           <label id="compareLabel"><input type="checkbox" id="compare" checked> <span id="compareText">同时跑参考固件</span></label>
+          <label id="clockLabel" hidden>时钟 <select id="clockSelect">
+            <option value="8">8 MHz · HSI</option>
+            <option value="72">72 MHz · HSE ×9</option>
+          </select></label>
+          <label id="mcuLabel" hidden>板卡 MCU <select id="mcuSelect">
+            <option value="stm32f103">STM32F103C8（默认 · 8 / 72 MHz）</option>
+            <option value="stm32f407">STM32F4 · mcu_profile（16 MHz HSI）</option>
+          </select></label>
         </div>
         <div class="presets">
           <label>载入场景
@@ -510,7 +534,7 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
       </div>
     </form>
   </dialog>
-  <script type="application/json" id="data">{"run":"20261227-125821-compare-fwj81z6o","created_utc":"2026-12-27T04:58:21+00:00","mode":"test","renode":"Renode v1.17.1","compiler":"Imported ELF","scenario_sha256":"c891b3b5238eeee703513640436a8f7a76cc7521150e3aca20549cda9f892a68","experiment_sha256":"b2a7d872d0a845a317d4856275f51fa208887ba984387015df3e9e5eab061d8f","board_sha256":"178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5","steps":12,"rounds":1,"jobs":2,"images":{"before":"fa15e95a38f737b34121c50cc9bb857ce9dc83c1c38dd8a2e39d0f901086a040","after":"87a215d8675090976c47a4b16c3e389a0da25bf33035f9ae0086f035589c437b"},"entries":[{"variant":"before","verdict":"FAIL","counts":{"PASS":4,"FAIL":8},"codes":{"MEASURED":1,"BYTE_ORDER":8,"CRC_REJECTED":2,"BUS_REPORTED":1},"process":{"pid":16752,"exit":0,"timeout":false,"seconds":6.125},"round":1,"payload":0},{"variant":"after","verdict":"PASS","counts":{"PASS":12},"codes":{"MEASURED":9,"CRC_REJECTED":2,"BUS_REPORTED":1},"process":{"pid":13028,"exit":0,"timeout":false,"seconds":6.125},"round":1,"payload":1}],"seconds":6.296,"exit":0,"changes":{"fixed":[{"round":1,"step":2,"name":"温度字节顺序","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":3,"name":"跳变与更新","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":5,"name":"坏帧后恢复","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":7,"name":"负温与恢复","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":9,"name":"通信恢复","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":10,"name":"低温下界","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":11,"name":"高温上界","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":12,"name":"独立复核点","before":"BYTE_ORDER","after":"MEASURED"}],"regressed":[],"still_failing":[],"blocked":[],"unblocked":[]},"payloads":[{"rows":[{"index":1,"name":"室温基准","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 666693872A51 OK 2500 6000","tx":[[136,136,10086],[253,253,10093],[137,137,20103]],"rx":[[1,102,102],[2,102,102],[3,147,147],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"666693872A51","delivered":"666693872A51","observed":{"status":"OK","raw":"666693872A51","temp":2500,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":2,"name":"温度字节顺序","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 5F161A872A51 OK -2971 6000","tx":[[136,136,40086],[253,253,40093],[137,137,50103]],"rx":[[1,95,95],[2,22,22],[3,26,26],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"5F161A872A51","delivered":"5F161A872A51","observed":{"status":"OK","raw":"5F161A872A51","temp":-2971,"rh":6000},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":3,"name":"跳变与更新","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 7C57E7872A51 OK 1480 6000","tx":[[136,136,70086],[253,253,70093],[137,137,80103]],"rx":[[1,124,124],[2,87,87],[3,231,231],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"7C57E7872A51","delivered":"7C57E7872A51","observed":{"status":"OK","raw":"7C57E7872A51","temp":1480,"rh":6000},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":4,"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc","expected":"CRC_ERROR","uart":"SAMPLE 6B27DE8D4FF1 CRC_ERROR","tx":[[136,136,100086],[253,253,100093],[137,137,110103]],"rx":[[1,107,107],[2,39,39],[3,223,222],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DE8D4FF1","observed":{"status":"CRC_ERROR","raw":"6B27DE8D4FF1"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":5,"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE 6B27DF8D4FF1 OK -1805 6300","tx":[[136,136,130086],[253,253,130093],[137,137,140103]],"rx":[[1,107,107],[2,39,39],[3,223,223],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DF8D4FF1","observed":{"status":"OK","raw":"6B27DF8D4FF1","temp":-1805,"rh":6300},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。","recovery":false},{"index":6,"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc","expected":"CRC_ERROR","uart":"SAMPLE 2FC71448B445 CRC_ERROR","tx":[[136,136,160086],[253,253,160093],[137,137,170103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,69]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B445","observed":{"status":"CRC_ERROR","raw":"2FC71448B445"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":7,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE 2FC71448B444 OK 9116 2950","tx":[[136,136,190086],[253,253,190093],[137,137,200103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,68]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B444","observed":{"status":"OK","raw":"2FC71448B444","temp":9116,"rh":2950},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。","recovery":false},{"index":8,"name":"地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[136,138,220086]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":9,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE 5AB255645AF2 OK 7692 4300","tx":[[136,136,250086],[253,253,250093],[137,137,260103]],"rx":[[1,90,90],[2,178,178],[3,85,85],[4,100,100],[5,90,90],[6,242,242]],"wait_us":10010,"original":"5AB255645AF2","delivered":"5AB255645AF2","observed":{"status":"OK","raw":"5AB255645AF2","temp":7692,"rh":4300},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。","recovery":false},{"index":10,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE 0750510C4AD3 OK 971 0","tx":[[136,136,280086],[253,253,280093],[137,137,290103]],"rx":[[1,7,7],[2,80,80],[3,81,81],[4,12,12],[5,74,74],[6,211,211]],"wait_us":10010,"original":"0750510C4AD3","delivered":"0750510C4AD3","observed":{"status":"OK","raw":"0750510C4AD3","temp":971,"rh":0},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":11,"name":"高温上界","temp":125,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE F8AF7CD91663 OK 7529 10000","tx":[[136,136,310086],[253,253,310093],[137,137,320103]],"rx":[[1,248,248],[2,175,175],[3,124,124],[4,217,217],[5,22,22],[6,99,99]],"wait_us":10010,"original":"F8AF7CD91663","delivered":"F8AF7CD91663","observed":{"status":"OK","raw":"F8AF7CD91663","temp":7529,"rh":10000},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":12,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE 703E60B2AF1B OK -232 8125","tx":[[136,136,340086],[253,253,340093],[137,137,350103]],"rx":[[1,112,112],[2,62,62],[3,96,96],[4,178,178],[5,175,175],[6,27,27]],"wait_us":10010,"original":"703E60B2AF1B","delivered":"703E60B2AF1B","observed":{"status":"OK","raw":"703E60B2AF1B","temp":-232,"rh":8125},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"}],"warnings":["i2c1: Child address changed to 0x45, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":["多个样本符合高低字节倒置的计算结果。检查温度寄存器拼接，保留原始帧校验顺序。"],"label":"修改前","boot":"READY","hypotheses":[{"hypothesis":"byte_order","explanation":"温度高低字节读反可以复现输出，检查高字节左移和拼接顺序。","matches":[{"step":2,"reproduced":-2971,"expected":2000,"unit":"0.01 °C"},{"step":3,"reproduced":1480,"expected":4000,"unit":"0.01 °C"},{"step":5,"reproduced":-1805,"expected":2825,"unit":"0.01 °C"},{"step":7,"reproduced":9116,"expected":-1234,"unit":"0.01 °C"},{"step":9,"reproduced":7692,"expected":1700,"unit":"0.01 °C"},{"step":10,"reproduced":971,"expected":-4000,"unit":"0.01 °C"},{"step":11,"reproduced":7529,"expected":12500,"unit":"0.01 °C"},{"step":12,"reproduced":-232,"expected":3173,"unit":"0.01 °C"}]}]},{"rows":[{"index":1,"name":"室温基准","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 666693872A51 OK 2500 6000","tx":[[136,136,10086],[253,253,10093],[137,137,20103]],"rx":[[1,102,102],[2,102,102],[3,147,147],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"666693872A51","delivered":"666693872A51","observed":{"status":"OK","raw":"666693872A51","temp":2500,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":2,"name":"温度字节顺序","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 5F161A872A51 OK 2000 6000","tx":[[136,136,40086],[253,253,40093],[137,137,50103]],"rx":[[1,95,95],[2,22,22],[3,26,26],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"5F161A872A51","delivered":"5F161A872A51","observed":{"status":"OK","raw":"5F161A872A51","temp":2000,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":3,"name":"跳变与更新","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 7C57E7872A51 OK 4000 6000","tx":[[136,136,70086],[253,253,70093],[137,137,80103]],"rx":[[1,124,124],[2,87,87],[3,231,231],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"7C57E7872A51","delivered":"7C57E7872A51","observed":{"status":"OK","raw":"7C57E7872A51","temp":4000,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":4,"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc","expected":"CRC_ERROR","uart":"SAMPLE 6B27DE8D4FF1 CRC_ERROR","tx":[[136,136,100086],[253,253,100093],[137,137,110103]],"rx":[[1,107,107],[2,39,39],[3,223,222],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DE8D4FF1","observed":{"status":"CRC_ERROR","raw":"6B27DE8D4FF1"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":5,"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE 6B27DF8D4FF1 OK 2825 6300","tx":[[136,136,130086],[253,253,130093],[137,137,140103]],"rx":[[1,107,107],[2,39,39],[3,223,223],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DF8D4FF1","observed":{"status":"OK","raw":"6B27DF8D4FF1","temp":2825,"rh":6300},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。","recovery":true},{"index":6,"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc","expected":"CRC_ERROR","uart":"SAMPLE 2FC71448B445 CRC_ERROR","tx":[[136,136,160086],[253,253,160093],[137,137,170103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,69]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B445","observed":{"status":"CRC_ERROR","raw":"2FC71448B445"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":7,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE 2FC71448B444 OK -1234 2950","tx":[[136,136,190086],[253,253,190093],[137,137,200103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,68]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B444","observed":{"status":"OK","raw":"2FC71448B444","temp":-1234,"rh":2950},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。","recovery":true},{"index":8,"name":"地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[136,138,220086]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":9,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE 5AB255645AF2 OK 1700 4300","tx":[[136,136,250086],[253,253,250093],[137,137,260103]],"rx":[[1,90,90],[2,178,178],[3,85,85],[4,100,100],[5,90,90],[6,242,242]],"wait_us":10010,"original":"5AB255645AF2","delivered":"5AB255645AF2","observed":{"status":"OK","raw":"5AB255645AF2","temp":1700,"rh":4300},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。","recovery":true},{"index":10,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE 0750510C4AD3 OK -4000 0","tx":[[136,136,280086],[253,253,280093],[137,137,290103]],"rx":[[1,7,7],[2,80,80],[3,81,81],[4,12,12],[5,74,74],[6,211,211]],"wait_us":10010,"original":"0750510C4AD3","delivered":"0750510C4AD3","observed":{"status":"OK","raw":"0750510C4AD3","temp":-4000,"rh":0},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":11,"name":"高温上界","temp":125,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE F8AF7CD91663 OK 12500 10000","tx":[[136,136,310086],[253,253,310093],[137,137,320103]],"rx":[[1,248,248],[2,175,175],[3,124,124],[4,217,217],[5,22,22],[6,99,99]],"wait_us":10010,"original":"F8AF7CD91663","delivered":"F8AF7CD91663","observed":{"status":"OK","raw":"F8AF7CD91663","temp":12500,"rh":10000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":12,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE 703E60B2AF1B OK 3173 8125","tx":[[136,136,340086],[253,253,340093],[137,137,350103]],"rx":[[1,112,112],[2,62,62],[3,96,96],[4,178,178],[5,175,175],[6,27,27]],"wait_us":10010,"original":"703E60B2AF1B","delivered":"703E60B2AF1B","observed":{"status":"OK","raw":"703E60B2AF1B","temp":3173,"rh":8125},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"}],"warnings":["i2c1: Child address changed to 0x45, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":[],"label":"修改后","boot":"READY"}],"live":false,"plans":{"sht45":{"target":"STM32F103C8 / 8 MHz HSI / I2C1 PB6 PB7 / USART1 PA9 PA10","sensor":"sht45","part":"SHT45-AD1B","address":"0x44","address_choices":["0x44"],"max_temp":125,"vdd_range":[1.08,3.6],"delay_ms":10,"bus_clocks":81,"frame_bytes":6,"min_wait_ms":8.3,"command":"0xFD","faults":["none","absent","busy","temp_crc","rh_crc","max_delay","frame"],"reference":"Sensirion SHT4x v7.3 · 表 4、5","variants":["good","swapped","stuck","skip_crc","early","silent","cube","sensirion"],"project":null,"covers":["温湿度换算","输入变化","写地址无应答","读地址无应答","后续采样恢复","温度 CRC","湿度 CRC","固定等待时间"],"pending":["上拉与引脚复用","物理时序","精度及功耗","实际忙态轮询"],"steps":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度字节顺序","temp":20,"rh":60,"fault":"none"},{"name":"跳变与更新","temp":40,"rh":60,"fault":"none"},{"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc"},{"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none"},{"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"通信恢复","temp":17,"rh":43,"fault":"none"},{"name":"低温下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温上界","temp":125,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}]}},"presets":{"sht45":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度字节顺序","temp":20,"rh":60,"fault":"none"},{"name":"跳变与更新","temp":40,"rh":60,"fault":"none"},{"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc"},{"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none"},{"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"通信恢复","temp":17,"rh":43,"fault":"none"},{"name":"低温下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温上界","temp":125,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}],"swap":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度下降","temp":20,"rh":60,"fault":"none"},{"name":"温度上升","temp":40,"rh":60,"fault":"none"},{"name":"湿度变化","temp":40,"rh":32.5,"fault":"none"},{"name":"写地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"重新连接","temp":17,"rh":43,"fault":"none"},{"name":"读地址无应答","temp":-12.34,"rh":29.5,"fault":"busy"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"干燥下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温高湿","temp":85,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}],"timing":[{"name":"25°C · 默认模型","temp":25,"rh":60,"fault":"none"},{"name":"25°C · 最慢转换","temp":25,"rh":60,"fault":"max_delay"},{"name":"20°C · 默认模型","temp":20,"rh":60,"fault":"none"},{"name":"20°C · 最慢转换","temp":20,"rh":60,"fault":"max_delay"},{"name":"恢复到默认模型","temp":20,"rh":60,"fault":"none"}],"recovery":[{"name":"设备上电缺席","temp":23,"rh":55,"fault":"absent"},{"name":"首次恢复","temp":23,"rh":55,"fault":"none"},{"name":"测量后读地址无应答","temp":24,"rh":56,"fault":"busy"},{"name":"第二次读无应答","temp":25,"rh":57,"fault":"busy"},{"name":"新一轮测量成功","temp":26,"rh":58,"fault":"none"},{"name":"温度校验位错误","temp":27,"rh":59,"fault":"temp_crc"},{"name":"湿度校验位错误","temp":28,"rh":60,"fault":"rh_crc"},{"name":"跨零回读","temp":-0.01,"rh":0.01,"fault":"none"},{"name":"正温回读","temp":0.01,"rh":99.99,"fault":"none"}]},"navigation":{},"interfaces":{},"connected":null}</script>
+  <script type="application/json" id="data">{"run":"20261227-125821-compare-fwj81z6o","created_utc":"2026-12-27T04:58:21+00:00","mode":"test","renode":"Renode v1.17.1","compiler":"Imported ELF","scenario_sha256":"c891b3b5238eeee703513640436a8f7a76cc7521150e3aca20549cda9f892a68","experiment_sha256":"b2a7d872d0a845a317d4856275f51fa208887ba984387015df3e9e5eab061d8f","board_sha256":"178f27ba0f5fdfa9596c540e2feb8dc94ed593965056681ba7dc9dcfdf115db5","steps":12,"rounds":1,"jobs":2,"images":{"before":"fa15e95a38f737b34121c50cc9bb857ce9dc83c1c38dd8a2e39d0f901086a040","after":"87a215d8675090976c47a4b16c3e389a0da25bf33035f9ae0086f035589c437b"},"entries":[{"variant":"before","verdict":"FAIL","counts":{"PASS":4,"FAIL":8},"codes":{"MEASURED":1,"BYTE_ORDER":8,"CRC_REJECTED":2,"BUS_REPORTED":1},"process":{"pid":16752,"exit":0,"timeout":false,"seconds":6.125},"round":1,"payload":0},{"variant":"after","verdict":"PASS","counts":{"PASS":12},"codes":{"MEASURED":9,"CRC_REJECTED":2,"BUS_REPORTED":1},"process":{"pid":13028,"exit":0,"timeout":false,"seconds":6.125},"round":1,"payload":1}],"seconds":6.296,"exit":0,"changes":{"fixed":[{"round":1,"step":2,"name":"温度字节顺序","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":3,"name":"跳变与更新","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":5,"name":"坏帧后恢复","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":7,"name":"负温与恢复","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":9,"name":"通信恢复","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":10,"name":"低温下界","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":11,"name":"高温上界","before":"BYTE_ORDER","after":"MEASURED"},{"round":1,"step":12,"name":"独立复核点","before":"BYTE_ORDER","after":"MEASURED"}],"regressed":[],"still_failing":[],"blocked":[],"unblocked":[]},"payloads":[{"rows":[{"index":1,"name":"室温基准","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 666693872A51 OK 2500 6000","tx":[[136,136,10086],[253,253,10093],[137,137,20103]],"rx":[[1,102,102],[2,102,102],[3,147,147],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"666693872A51","delivered":"666693872A51","observed":{"status":"OK","raw":"666693872A51","temp":2500,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":2,"name":"温度字节顺序","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 5F161A872A51 OK -2971 6000","tx":[[136,136,40086],[253,253,40093],[137,137,50103]],"rx":[[1,95,95],[2,22,22],[3,26,26],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"5F161A872A51","delivered":"5F161A872A51","observed":{"status":"OK","raw":"5F161A872A51","temp":-2971,"rh":6000},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":3,"name":"跳变与更新","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 7C57E7872A51 OK 1480 6000","tx":[[136,136,70086],[253,253,70093],[137,137,80103]],"rx":[[1,124,124],[2,87,87],[3,231,231],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"7C57E7872A51","delivered":"7C57E7872A51","observed":{"status":"OK","raw":"7C57E7872A51","temp":1480,"rh":6000},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":4,"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc","expected":"CRC_ERROR","uart":"SAMPLE 6B27DE8D4FF1 CRC_ERROR","tx":[[136,136,100086],[253,253,100093],[137,137,110103]],"rx":[[1,107,107],[2,39,39],[3,223,222],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DE8D4FF1","observed":{"status":"CRC_ERROR","raw":"6B27DE8D4FF1"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":5,"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE 6B27DF8D4FF1 OK -1805 6300","tx":[[136,136,130086],[253,253,130093],[137,137,140103]],"rx":[[1,107,107],[2,39,39],[3,223,223],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DF8D4FF1","observed":{"status":"OK","raw":"6B27DF8D4FF1","temp":-1805,"rh":6300},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。","recovery":false},{"index":6,"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc","expected":"CRC_ERROR","uart":"SAMPLE 2FC71448B445 CRC_ERROR","tx":[[136,136,160086],[253,253,160093],[137,137,170103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,69]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B445","observed":{"status":"CRC_ERROR","raw":"2FC71448B445"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":7,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE 2FC71448B444 OK 9116 2950","tx":[[136,136,190086],[253,253,190093],[137,137,200103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,68]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B444","observed":{"status":"OK","raw":"2FC71448B444","temp":9116,"rh":2950},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。","recovery":false},{"index":8,"name":"地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[136,138,220086]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":9,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE 5AB255645AF2 OK 7692 4300","tx":[[136,136,250086],[253,253,250093],[137,137,260103]],"rx":[[1,90,90],[2,178,178],[3,85,85],[4,100,100],[5,90,90],[6,242,242]],"wait_us":10010,"original":"5AB255645AF2","delivered":"5AB255645AF2","observed":{"status":"OK","raw":"5AB255645AF2","temp":7692,"rh":4300},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。","recovery":false},{"index":10,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE 0750510C4AD3 OK 971 0","tx":[[136,136,280086],[253,253,280093],[137,137,290103]],"rx":[[1,7,7],[2,80,80],[3,81,81],[4,12,12],[5,74,74],[6,211,211]],"wait_us":10010,"original":"0750510C4AD3","delivered":"0750510C4AD3","observed":{"status":"OK","raw":"0750510C4AD3","temp":971,"rh":0},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":11,"name":"高温上界","temp":125,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE F8AF7CD91663 OK 7529 10000","tx":[[136,136,310086],[253,253,310093],[137,137,320103]],"rx":[[1,248,248],[2,175,175],[3,124,124],[4,217,217],[5,22,22],[6,99,99]],"wait_us":10010,"original":"F8AF7CD91663","delivered":"F8AF7CD91663","observed":{"status":"OK","raw":"F8AF7CD91663","temp":7529,"rh":10000},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"},{"index":12,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE 703E60B2AF1B OK -232 8125","tx":[[136,136,340086],[253,253,340093],[137,137,350103]],"rx":[[1,112,112],[2,62,62],[3,96,96],[4,178,178],[5,175,175],[6,27,27]],"wait_us":10010,"original":"703E60B2AF1B","delivered":"703E60B2AF1B","observed":{"status":"OK","raw":"703E60B2AF1B","temp":-232,"rh":8125},"verdict":"FAIL","code":"BYTE_ORDER","message":"交换温度高低字节可复算出该错误值，优先检查拼接顺序。"}],"warnings":["i2c1: Child address changed to 0x45, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":["多个样本符合高低字节倒置的计算结果。检查温度寄存器拼接，保留原始帧校验顺序。"],"label":"修改前","boot":"READY","hypotheses":[{"hypothesis":"byte_order","explanation":"温度高低字节读反可以复现输出，检查高字节左移和拼接顺序。","matches":[{"step":2,"reproduced":-2971,"expected":2000,"unit":"0.01 °C"},{"step":3,"reproduced":1480,"expected":4000,"unit":"0.01 °C"},{"step":5,"reproduced":-1805,"expected":2825,"unit":"0.01 °C"},{"step":7,"reproduced":9116,"expected":-1234,"unit":"0.01 °C"},{"step":9,"reproduced":7692,"expected":1700,"unit":"0.01 °C"},{"step":10,"reproduced":971,"expected":-4000,"unit":"0.01 °C"},{"step":11,"reproduced":7529,"expected":12500,"unit":"0.01 °C"},{"step":12,"reproduced":-232,"expected":3173,"unit":"0.01 °C"}]}]},{"rows":[{"index":1,"name":"室温基准","temp":25,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 666693872A51 OK 2500 6000","tx":[[136,136,10086],[253,253,10093],[137,137,20103]],"rx":[[1,102,102],[2,102,102],[3,147,147],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"666693872A51","delivered":"666693872A51","observed":{"status":"OK","raw":"666693872A51","temp":2500,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":2,"name":"温度字节顺序","temp":20,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 5F161A872A51 OK 2000 6000","tx":[[136,136,40086],[253,253,40093],[137,137,50103]],"rx":[[1,95,95],[2,22,22],[3,26,26],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"5F161A872A51","delivered":"5F161A872A51","observed":{"status":"OK","raw":"5F161A872A51","temp":2000,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":3,"name":"跳变与更新","temp":40,"rh":60,"fault":"none","expected":"OK","uart":"SAMPLE 7C57E7872A51 OK 4000 6000","tx":[[136,136,70086],[253,253,70093],[137,137,80103]],"rx":[[1,124,124],[2,87,87],[3,231,231],[4,135,135],[5,42,42],[6,81,81]],"wait_us":10010,"original":"7C57E7872A51","delivered":"7C57E7872A51","observed":{"status":"OK","raw":"7C57E7872A51","temp":4000,"rh":6000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":4,"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc","expected":"CRC_ERROR","uart":"SAMPLE 6B27DE8D4FF1 CRC_ERROR","tx":[[136,136,100086],[253,253,100093],[137,137,110103]],"rx":[[1,107,107],[2,39,39],[3,223,222],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DE8D4FF1","observed":{"status":"CRC_ERROR","raw":"6B27DE8D4FF1"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":5,"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none","expected":"OK","uart":"SAMPLE 6B27DF8D4FF1 OK 2825 6300","tx":[[136,136,130086],[253,253,130093],[137,137,140103]],"rx":[[1,107,107],[2,39,39],[3,223,223],[4,141,141],[5,79,79],[6,241,241]],"wait_us":10010,"original":"6B27DF8D4FF1","delivered":"6B27DF8D4FF1","observed":{"status":"OK","raw":"6B27DF8D4FF1","temp":2825,"rh":6300},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。","recovery":true},{"index":6,"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc","expected":"CRC_ERROR","uart":"SAMPLE 2FC71448B445 CRC_ERROR","tx":[[136,136,160086],[253,253,160093],[137,137,170103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,69]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B445","observed":{"status":"CRC_ERROR","raw":"2FC71448B445"},"verdict":"PASS","code":"CRC_REJECTED","message":"已核对损坏的帧，固件拒绝了无效读数。"},{"index":7,"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none","expected":"OK","uart":"SAMPLE 2FC71448B444 OK -1234 2950","tx":[[136,136,190086],[253,253,190093],[137,137,200103]],"rx":[[1,47,47],[2,199,199],[3,20,20],[4,72,72],[5,180,180],[6,68,68]],"wait_us":10010,"original":"2FC71448B444","delivered":"2FC71448B444","observed":{"status":"OK","raw":"2FC71448B444","temp":-1234,"rh":2950},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。","recovery":true},{"index":8,"name":"地址无应答","temp":17,"rh":43,"fault":"absent","expected":"BUS_ERROR","uart":"BUS_ERROR","tx":[[136,138,220086]],"rx":[],"observed":{"status":"BUS_ERROR"},"verdict":"PASS","code":"BUS_REPORTED","message":"已核对仿真地址无应答，固件报告了通信错误。"},{"index":9,"name":"通信恢复","temp":17,"rh":43,"fault":"none","expected":"OK","uart":"SAMPLE 5AB255645AF2 OK 1700 4300","tx":[[136,136,250086],[253,253,250093],[137,137,260103]],"rx":[[1,90,90],[2,178,178],[3,85,85],[4,100,100],[5,90,90],[6,242,242]],"wait_us":10010,"original":"5AB255645AF2","delivered":"5AB255645AF2","observed":{"status":"OK","raw":"5AB255645AF2","temp":1700,"rh":4300},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。","recovery":true},{"index":10,"name":"低温下界","temp":-40,"rh":0,"fault":"none","expected":"OK","uart":"SAMPLE 0750510C4AD3 OK -4000 0","tx":[[136,136,280086],[253,253,280093],[137,137,290103]],"rx":[[1,7,7],[2,80,80],[3,81,81],[4,12,12],[5,74,74],[6,211,211]],"wait_us":10010,"original":"0750510C4AD3","delivered":"0750510C4AD3","observed":{"status":"OK","raw":"0750510C4AD3","temp":-4000,"rh":0},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":11,"name":"高温上界","temp":125,"rh":100,"fault":"none","expected":"OK","uart":"SAMPLE F8AF7CD91663 OK 12500 10000","tx":[[136,136,310086],[253,253,310093],[137,137,320103]],"rx":[[1,248,248],[2,175,175],[3,124,124],[4,217,217],[5,22,22],[6,99,99]],"wait_us":10010,"original":"F8AF7CD91663","delivered":"F8AF7CD91663","observed":{"status":"OK","raw":"F8AF7CD91663","temp":12500,"rh":10000},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"},{"index":12,"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none","expected":"OK","uart":"SAMPLE 703E60B2AF1B OK 3173 8125","tx":[[136,136,340086],[253,253,340093],[137,137,350103]],"rx":[[1,112,112],[2,62,62],[3,96,96],[4,178,178],[5,175,175],[6,27,27]],"wait_us":10010,"original":"703E60B2AF1B","delivered":"703E60B2AF1B","observed":{"status":"OK","raw":"703E60B2AF1B","temp":3173,"rh":8125},"verdict":"PASS","code":"MEASURED","message":"温湿度、校验、命令和固定等待策略均符合样例约定。"}],"warnings":["i2c1: Child address changed to 0x45, but target is not registered","i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).","i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).","i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."],"hints":[],"label":"修改后","boot":"READY"}],"live":false,"plans":{"sht45":{"target":"STM32F103C8 / 8 MHz HSI / I2C1 PB6 PB7 / USART1 PA9 PA10","clock_mhz":8,"pclk1_mhz":8,"sensor":"sht45","part":"SHT45-AD1B","address":"0x44","address_choices":["0x44"],"max_temp":125,"vdd_range":[1.08,3.6],"delay_ms":10,"bus_clocks":81,"frame_bytes":6,"min_wait_ms":8.3,"command":"0xFD","faults":["none","absent","busy","temp_crc","rh_crc","max_delay","frame"],"reference":"Sensirion SHT4x v7.3 · 表 4、5","variants":["good","swapped","stuck","skip_crc","early","silent","push_pull","no_clock","divider","rise","clock_values","cube","sensirion"],"project":null,"covers":["温湿度换算","输入变化","写地址无应答","读地址无应答","后续采样恢复","PB6/PB7 复用开漏","时钟使能","100 kHz 分频与上升时间配置","温度 CRC","湿度 CRC","固定等待时间"],"pending":["上拉与实际引脚连通","物理时序","精度及功耗","实际忙态轮询"],"steps":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度字节顺序","temp":20,"rh":60,"fault":"none"},{"name":"跳变与更新","temp":40,"rh":60,"fault":"none"},{"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc"},{"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none"},{"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"通信恢复","temp":17,"rh":43,"fault":"none"},{"name":"低温下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温上界","temp":125,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}]}},"presets":{"sht45":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度字节顺序","temp":20,"rh":60,"fault":"none"},{"name":"跳变与更新","temp":40,"rh":60,"fault":"none"},{"name":"温度校验位翻转","temp":28.25,"rh":63,"fault":"temp_crc"},{"name":"坏帧后恢复","temp":28.25,"rh":63,"fault":"none"},{"name":"湿度校验位翻转","temp":-12.34,"rh":29.5,"fault":"rh_crc"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"通信恢复","temp":17,"rh":43,"fault":"none"},{"name":"低温下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温上界","temp":125,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}],"swap":[{"name":"室温基准","temp":25,"rh":60,"fault":"none"},{"name":"温度下降","temp":20,"rh":60,"fault":"none"},{"name":"温度上升","temp":40,"rh":60,"fault":"none"},{"name":"湿度变化","temp":40,"rh":32.5,"fault":"none"},{"name":"写地址无应答","temp":17,"rh":43,"fault":"absent"},{"name":"重新连接","temp":17,"rh":43,"fault":"none"},{"name":"读地址无应答","temp":-12.34,"rh":29.5,"fault":"busy"},{"name":"负温与恢复","temp":-12.34,"rh":29.5,"fault":"none"},{"name":"干燥下界","temp":-40,"rh":0,"fault":"none"},{"name":"高温高湿","temp":85,"rh":100,"fault":"none"},{"name":"独立复核点","temp":31.73,"rh":81.25,"fault":"none"}],"timing":[{"name":"25°C · 默认模型","temp":25,"rh":60,"fault":"none"},{"name":"25°C · 最慢转换","temp":25,"rh":60,"fault":"max_delay"},{"name":"20°C · 默认模型","temp":20,"rh":60,"fault":"none"},{"name":"20°C · 最慢转换","temp":20,"rh":60,"fault":"max_delay"},{"name":"恢复到默认模型","temp":20,"rh":60,"fault":"none"}],"recovery":[{"name":"设备上电缺席","temp":23,"rh":55,"fault":"absent"},{"name":"首次恢复","temp":23,"rh":55,"fault":"none"},{"name":"测量后读地址无应答","temp":24,"rh":56,"fault":"busy"},{"name":"第二次读无应答","temp":25,"rh":57,"fault":"busy"},{"name":"新一轮测量成功","temp":26,"rh":58,"fault":"none"},{"name":"温度校验位错误","temp":27,"rh":59,"fault":"temp_crc"},{"name":"湿度校验位错误","temp":28,"rh":60,"fault":"rh_crc"},{"name":"跨零回读","temp":-0.01,"rh":0.01,"fault":"none"},{"name":"正温回读","temp":0.01,"rh":99.99,"fault":"none"}]},"navigation":{},"interfaces":{},"connected":null,"signalMaps":{}}</script>
   <script>"use strict";
 
 const $ = id => document.getElementById(id);
@@ -547,6 +571,10 @@ const drivers = {"bosch-bme280":"Bosch SensorAPI","sensirion-sht4x":"Sensirion S
 const qualification = data.mode === "qualify";
 const variants = Object.keys(data.images);
 const comparison = variants.length === 2 && variants.includes("before") && variants.includes("after");
+const clockMhz = data.clock_mhz || 8;
+const mcuKey = data.mcu_profile || "stm32f103";
+const boardLabel = mcuKey === "stm32f407" ? "STM32F4 (mcu_profile)" : (mcuKey === "stm32f103" ? "STM32F103C8" : mcuKey);
+const clockLabel = mcuKey !== "stm32f103" ? "16 MHz HSI" : (clockMhz === 72 ? "72 MHz PLL" : "8 MHz HSI");
 const pad = n => String(n).padStart(2, "0");
 const number = n => (n / 100).toFixed(2);
 const byte = n => n.toString(16).toUpperCase().padStart(2, "0");
@@ -561,7 +589,7 @@ function element(tag, text, cls) {
 
 let round = 1;
 let variant = variants.find(key => data.outcomes?.[key] === "PASS") ||
-  variants.find(key => ["swapped","overflow","scale"].includes(key)) || variants[0];
+  variants.find(key => ["swapped","overflow","scale","push_pull"].includes(key)) || variants[0];
 const selectedPlan = () => data.plans[swap ? variant : sensorKey];
 function entryFor(key) {
   return data.entries.find(item => item.round === round && item.variant === key);
@@ -643,6 +671,7 @@ function optionResult(key, config) {
   if (new Set(occupied).size < occupied.length) reasons.push("总线上已有重复地址");
   if (config.vdd != null && (config.vdd < low || config.vdd > high)) reasons.push("供电超出范围");
   if (config.period_ms != null && config.period_ms <= period) reasons.push("周期过短");
+  if (config.period_ms != null && config.period_ms < check.publication_window_ms) reasons.push("固件更新过慢");
   const verdicts = data.entries.filter(e => e.variant === key).map(e => e.verdict);
   const changedAddress = data.conditions.addresses[key] !== address;
   const incomplete = config.vdd == null || config.period_ms == null;
@@ -702,6 +731,7 @@ function drawOptions() {
     button.append(top,result,spec);
     const driver = drivers[data.interfaces[key]];
     if (driver) button.append(element("small",driver,"sub"));
+    if (data.signalMaps[key]) button.append(element("small","SRAM · " + data.signalMaps[key].period_ms + " ms","sub"));
     if (info.hint) button.append(element("small",info.hint,"sub"));
     button.onclick = () => focusCell(key,selected,true);
     return button;
@@ -784,12 +814,13 @@ function summary() {
   for (const entry of data.entries) {
     for (const key of Object.keys(totals)) totals[key] += entry.counts[key] || 0;
   }
-  $("environment").textContent = data.live ? "本地实验台" : "离线实验报告";
+  $("environment").textContent = (data.live ? "本地实验台" : "离线实验报告") + " · " + clockLabel;
   $("preflight").hidden = !data.live || swap;
   $("quick").hidden = !data.live;
   drawNavigation();
-  $("targetName").textContent = "STM32F103C8  /  I²C1  /  " +
-    (swap ? "传感器换型" : selectedPlan().part + " · " + selectedPlan().address);
+  $("targetName").textContent = boardLabel + "  /  " + clockLabel + "  /  I²C1  /  " +
+    (swap ? "传感器换型" : selectedPlan().part + " · " + selectedPlan().address) +
+    (data.signals ? "  /  SRAM" : "");
   document.title = "OpenMCU Lab · " + (swap ? "传感器换型" : selectedPlan().part + " 驱动实验");
   $("matrixTitle").textContent = variants.length > 1 ? "固件对照" : "逐项验证";
   const matched = data.entries.filter(s => s.matched).length;
@@ -827,7 +858,7 @@ function summary() {
     $("title").textContent = caption + " · " +
       names[data.exit === 2 ? "BLOCKED" : data.exit === 1 ? "FAIL" : "PASS"];
     $("subtitle").textContent = variants.length + " 个版本 × " + data.rounds + " 轮 × " + data.steps +
-      " 项场景。结果来自裸机固件、I²C 读写记录和串口响应。";
+      " 项场景。结果来自裸机固件、I²C 读写记录和" + (data.signals ? "周期变量快照。" : "串口响应。");
   }
   const statBoxes = Object.keys(totals).map(key => {
     const box = element("div", undefined, "stat");
@@ -918,13 +949,67 @@ function resultText(row) {
   return number(actual.temp) + " °C";
 }
 
+function drawSetup(row) {
+  const regs = row.wiring;
+  const details = $("setupEvidence");
+  details.hidden = !regs;
+  if (!regs) return false;
+  const checks = [];
+  const bit = (name, register, mask) => {
+    if (register !== undefined) checks.push([name,register & mask ? "已开启" : "未开启","已开启",!!(register & mask)]);
+  };
+  if (regs.AHB1ENR !== undefined) {
+    bit("GPIOB 时钟",regs.AHB1ENR,2);
+    bit("I²C1 时钟",regs.APB1ENR,1 << 21);
+    bit("I²C1 PE",regs.CR1,1);
+    checks.push(["PB6/PB7 MODER(AF)",(regs.GPIOB_MODER >>> 12) & 15,10,((regs.GPIOB_MODER >>> 12) & 15) === 10]);
+    checks.push(["PB6/PB7 AFRL(AF4)",(regs.GPIOB_AFRL >>> 24) & 255,68,((regs.GPIOB_AFRL >>> 24) & 255) === 68]);
+    checks.push(["PB6/PB7 OTYPER(开漏位)",regs.GPIOB_OTYPER ?? "缺少记录",192,regs.GPIOB_OTYPER !== undefined && (regs.GPIOB_OTYPER & 192) === 192]);
+    for (const [label,actual,expected] of [["CR2.FREQ",regs.FREQ,16],["CCR",regs.CCR,80],["TRISE",regs.TRISE,17]]) {
+      checks.push([label,actual ?? "缺少记录",expected,actual === expected]);
+    }
+  } else {
+    bit("GPIOB 时钟",regs.APB2ENR,8);
+    bit("I²C1 时钟",regs.APB1ENR,1 << 21);
+    bit("I²C1 PE",regs.CR1,1);
+    if (regs.GPIOB_CRL !== undefined) {
+      for (const pin of [6,7]) {
+        const nibble = (regs.GPIOB_CRL >>> (4*pin)) & 15;
+        const mode = ["推挽","开漏","复用推挽","复用开漏"][nibble >>> 2];
+        checks.push(["PB" + pin,nibble & 3 ? mode : "输入","复用开漏",nibble >= 13]);
+      }
+    }
+    const clock = regs.FREQ;
+    for (const [label,actual,expected] of clockMhz === 72 ? [
+      ["CR2.FREQ",clock,36], ["CCR",regs.CCR,180], ["TRISE",regs.TRISE,37]
+    ] : [
+      ["CR2.FREQ",clock,8], ["CCR",regs.CCR,40], ["TRISE",regs.TRISE,9]
+    ]) checks.push([label,actual ?? "缺少记录",expected,actual === expected]);
+  }
+  const list = $("setupRows");
+  list.replaceChildren();
+  for (const [label,actual,expected,matched] of checks) {
+    const line = element("div",undefined,"checkLine");
+    line.append(element("span",label),element("span",String(actual),matched ? "pass":"fail"),
+                element("span",matched ? "✓" : "预期 " + expected,matched ? "pass":"fail"));
+    list.append(line);
+  }
+  list.append(element("p","取首笔数据访问时的配置和最近一次时序写入。实际频率和波形待实测。","sub"));
+  const issue = ["CLOCK_GATE","PIN_MODE","I2C_DISABLED","I2C_CCR","I2C_TRISE","I2C_FREQUENCY",
+                 "SETUP_EVIDENCE","CLOCK_PROFILE"].includes(row.code);
+  details.open = issue;
+  return issue;
+}
+
 function drawSample() {
   const entry = entryFor(variant);
   const record = payload(variant);
   const row = record.rows[selected];
   const cls = row.verdict.toLowerCase();
   const plan = selectedPlan();
+  const setupIssue = drawSetup(row);
   const key = plan.sensor;
+  const signals = data.signalMaps[key] || data.signals;
   const origin = swap ? data.children[key] : data;
   for (const card of $("options").children) {
     card.setAttribute("aria-pressed",String(card.dataset.sensor === key));
@@ -948,7 +1033,7 @@ function drawSample() {
   const humidity = row.observed?.rh;
   $("stimulus").textContent = (row.raw ? "原始帧反算" : "环境设定") + "  " + row.temp.toFixed(2) +
     " °C  /  " + row.rh.toFixed(2) + " %RH  ·  " + plan.address + "  ·  " + faults[row.fault];
-  const temperatureClass = row.code === "HUMIDITY" ? "pass" : cls;
+  const temperatureClass = row.code === "HUMIDITY" || setupIssue && resultText(row) === expected ? "pass" : cls;
   const boxes = [valueBox(row.expected === "OK" && row.reference ? "按字节反算温度" : "预期", expected),
                  valueBox("固件返回",resultText(row),temperatureClass)];
   if (row.code === "EARLY_READ" || row.code === "EARLY_NACK") {
@@ -1038,7 +1123,18 @@ function drawSample() {
   const lines = tx.map(([a,b]) => a === b ? byte(a) : byte(a) + "→" + byte(b));
   const timing = row.wait_us === undefined ? "" : " · 等待 " + (row.wait_us / 1000).toFixed(3) + " ms";
   $("bus").textContent = "写寄存器  " + (lines.join("  ") || "—") + timing;
-  $("serial").textContent = row.uart || "UART  ·  无输出";
+  $("evidenceTitle").textContent = signals ? "寄存器与内存证据" : "寄存器与串口证据";
+  if (signals) {
+    const m = row.memory;
+    $("serial").textContent = m ? "SRAM  #" + m.sequence + " · status=" + m.status +
+      "\n" + signals.temp + " = " + m.temp + "\n" + signals.rh + " = " + m.rh :
+      "SRAM  ·  缺少完整快照";
+    if (m && row.observed && row.observed.status !== "OK") {
+      $("serial").textContent += "\n本次状态为 " + row.observed.status + "，温湿度变量可能保留上次读数。";
+    }
+  } else {
+    $("serial").textContent = row.uart || "UART  ·  无输出";
+  }
   $("bootDetails").hidden = !record.startup;
   $("bootTrace").textContent = record.startup ? [
     "发送  " + record.startup.tx.map(([,v]) => byte(v)).join(" "),
@@ -1049,6 +1145,9 @@ function drawSample() {
     "场景   " + row.name + " · " + faults[row.fault],
     "输入   " + row.temp + " °C / " + row.rh + " %RH",
     "启动   " + (record.boot || "无输出"),
+    ...Object.entries(row.wiring || {}).map(([k,v]) => "配置   " + k + "  0x" + v.toString(16).toUpperCase()),
+    ...Object.entries(record.signals?.fields || {}).map(([k,f]) =>
+      "变量   " + f.name + "  0x" + f.address.toString(16) + "  " + f.bytes + " B  " + (row.memory?.[k] ?? "—")),
     "判定   " + row.code,
     ...tx.map(([a,b,t]) => "写入   " + t + " µs  " + byte(a) + " → " + byte(b)),
     ...rx.map(([i,a,b]) => "读取   " + pad(i) + "   " + byte(a) + " → " + byte(b)),
@@ -1058,6 +1157,7 @@ function drawSample() {
   ].join("\n");
   $("warnings").textContent = record.warnings.join("\n") || "本次未记录额外提示。";
   $("meta").textContent = [
+    "时钟配置  " + clockLabel,
     "固件 SHA-256  " + data.images[variant],
     "场景 SHA-256  " + data.scenario_sha256,
     "板卡 SHA-256  " + origin.board_sha256,
@@ -1070,10 +1170,12 @@ function drawSample() {
     element("p",limits[key]),
     element("p","总线记录来自模拟器数据寄存器，虚拟时钟记录寄存器访问间隔。地址无应答由重定向至空地址触发。"),
     element("p","待实测或未覆盖 · " + plan.pending.join("、")));
+  if (signals) $("bounds").append(element("p","启动窗口 " + signals.boot_ms +
+    " ms，采样窗口 " + signals.period_ms + " ms。每个窗口需恰好完成一次采样。原始字节取自总线，固件输出取自 SRAM。"));
   $("saveEvidence").onclick = () => saveJSON({
     run:data.run,round,variant,part:plan.part,address:plan.address,firmware:data.images[variant],
     scenario:data.scenario_sha256,board:origin.board_sha256,process:entry.process,
-    startup:record.startup,sample:row,warnings:record.warnings
+    startup:record.startup,signals:record.signals,sample:row,warnings:record.warnings
   }, key + "-" + variant + "-" + pad(row.index) + ".json");
 }
 
@@ -1213,6 +1315,9 @@ $("openInfo").onclick = () => {
   $("scope").querySelector("details").open = true;
   $("scope").scrollIntoView({block: "start"});
 };
+$("openDocs").onclick = () => { $("docsDialog").showModal(); };
+$("closeDocs").onclick = () => $("docsDialog").close();
+$("closeDocsBottom").onclick = () => $("docsDialog").close();
 function showCompare() {
   $("compareLabel").hidden = !comparison && (!variants.includes("good") || $("target").value === "good");
   $("compareText").textContent = comparison ? "同时跑另一个版本" : "同时跑参考固件";
@@ -1285,11 +1390,38 @@ manual.disabled = true;
 $("preset").add(manual);
 function openEditor(jump) {
   if (running || invalidBus) return;
-  const command = swap ? "swap --scenario swap-scenario.json" :
+  const command = swap ? "swap --scenario swap-scenario.json" : data.signals ?
+    "replay <原实验目录> --scenario " + sensorKey + "-scenario.json" :
     "run --sensor " + sensorKey + " --address " + selectedPlan().address + " --scenario " + sensorKey + "-scenario.json";
+  const mcuArg = mcuKey !== "stm32f103" ? " --mcu " + mcuKey : "";
   $("editHint").textContent = data.live ? (swap ? "每个候选器件都使用相同输入，结果另存为新实验。" :
-    "重新运行已加载的固件，结果另存为新实验。") : "导出后运行  python lab.py " + command;
+    "重新运行已加载的固件，结果另存为新实验。") : "导出后运行  python lab.py " + command + mcuArg;
   $("mode").hidden = !data.live || swap;
+  $("clockLabel").hidden = !data.live || swap;
+  $("mcuLabel").hidden = !data.live || swap;
+  $("clockSelect").value = String(clockMhz);
+  $("mcuSelect").value = mcuKey;
+  const updateRunHint = () => {
+    const chosenMcu = $("mcuSelect").value;
+    if (chosenMcu !== "stm32f103") {
+      $("clockSelect").value = "8";
+      $("clockSelect").disabled = true;
+      $("editHint").textContent = chosenMcu === mcuKey ? "在 STM32F4 板上重跑已加载固件（固定 16 MHz HSI），结果另存为新实验。" :
+        "切到 STM32F4 profile（固定 16 MHz HSI）将按 F4 板级源码重新编译所选内置变体（约几十秒），结果另存为新实验。";
+      return;
+    }
+    $("clockSelect").disabled = false;
+    const chosen = Number($("clockSelect").value);
+    if (chosenMcu !== mcuKey) {
+      $("editHint").textContent = "切回 STM32F103C8 将按 F103 板级源码与所选时钟重新编译内置版本，结果另存为新实验。";
+    } else {
+      $("editHint").textContent = chosen === clockMhz ? "重新运行已加载的固件，结果另存为新实验。" :
+        "切换为 " + chosen + " MHz 将从内置源码或已核对的工程源码快照重新编译所选固件（外部预编译 ELF 不支持，约需数十秒）。";
+    }
+  };
+  $("clockSelect").onchange = updateRunHint;
+  $("mcuSelect").onchange = updateRunHint;
+  updateRunHint();
   $("target").replaceChildren(...variants.map(key => new Option(payload(key).label, key)));
   $("target").value = variant;
   showCompare();
@@ -1338,14 +1470,19 @@ $("editorForm").onsubmit = async event => {
   const pair = !swap && !$("compareLabel").hidden && $("compare").checked;
   const targets = swap ? variants : pair && comparison ? ["before","after"] : [$("target").value];
   if (pair && !comparison) targets.push("good");
-  await launch(edited,targets);
+  const chosenClock = Number($("clockSelect").value);
+  const chosenMcu = $("mcuSelect").value;
+  await launch(edited,targets,null,null,chosenClock !== clockMhz && chosenMcu === "stm32f103" ? chosenClock : null,
+               chosenMcu !== mcuKey ? chosenMcu : null);
 };
 
-async function launch(steps,targets,driverRequest=null,endpoint=null) {
+async function launch(steps,targets,driverRequest=null,endpoint=null,clock=null,mcu=null) {
   if (running || invalidBus) return;
   running = true;
   const start = Date.now();
   const body = driverRequest || {steps, variants:targets,source:location.pathname};
+  if (clock !== null && !driverRequest) body.clock = clock;
+  if (mcu !== null && !driverRequest) body.mcu = mcu;
   if (swap && !driverRequest) body.conditions = staged;
   const controls = ["quick","edit","rerun","editSample","restore","save","add","import","openDriver","fix"];
   for (const id of controls) $(id).disabled = true;

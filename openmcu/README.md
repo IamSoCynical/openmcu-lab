@@ -32,6 +32,7 @@ python lab.py studio --project examples/aht20 --open   # 接入自己的工程�
 
 - 网页只绑定本机回环地址。关闭启动窗口或按 `Ctrl+C` 停止。
 - 「编辑场景」可改温湿度输入、导入/导出 JSON、选择时钟（8 MHz · HSI 或 72 MHz · HSE ×9）并重新运行。
+- 「编辑场景」还提供 **板卡 MCU 下拉框**（`stm32f103` / `stm32f407`）：选 F4 自动锁定固定 16 MHz HSI；同 MCU 不改时钟走 replay，跨 MCU 用目标板内置源码重建（限内置变体，外部工程/外部 ELF/SRAM 周期/换型跨 MCU 返回 400）。页面顶栏有 **docs · 怎么做** 按钮打开内置使用指南（离线 HTML 报告同样可用），顶部导航含三个 `demo/f4-*` 示例。
 - 网页切换时钟支持内置版本及带已核对源码快照（`projects` 记录）的接入驱动/自选解码器从源码重建；无源码的外部预编译 ELF、SRAM 周期观察固件和换型实验跨时钟须改用 CLI `--clock`。
 - 改同一工程代码时，把目录拖到 `OpenMCU-Lab.cmd` 启动，或加 `--project`；源文件变动后需重新「检查输入」再运行或复测。
 - 新实验写入 `runs/studio/`；本机对照批次来自 CLI `qualify` 输出目录。
@@ -77,7 +78,7 @@ python lab.py mcp --elf path/to/firmware.elf --sensor aht20 --signals examples/p
 - 时钟模型加载 [platform/LabF103Rcc.cs](../platform/LabF103Rcc.cs)：HSE 就绪和 PLL 锁定立即成立，不模拟起振/锁定时间与 Flash 等待周期。未开 HSE 就等 PLL 锁定的固件会停在启动阶段并判 **BLOCKED/BOOT**，不会误判通过。
 - 板级检查读取每次采样前的 RCC 时钟使能、GPIOB_CRL、RCC_CFGR 与 I²C1 CR1/CR2/CCR/TRISE。失败码：`CLOCK_GATE`、`PIN_MODE`、`I2C_DISABLED`、`I2C_FREQUENCY`、`I2C_CCR`、`I2C_TRISE`；缺启动写入记录判 BLOCKED。
 - 预编译 ELF 按所选 `--clock` 运行（`run --elf` 会向 stderr 打印提醒），使用者须确认 ELF 编译目标晶振一致。CFGR 与所选时钟不符时报 `BLOCKED / CLOCK_PROFILE`（消息含实际 `CFGR=0x...` 值与常见原因）；未匹配到 CFGR 错配时保持原通用 BOOT 文案，以保证历史 `evidence.json` 复核（`check`）逐字一致。
-- **STM32F4 板级 Profile（`--mcu` 已接入主构建链 run/qualify 与 MCP）**：`python lab.py run --mcu stm32f407 [--sensor sht45|aht20|bme280] --variant <...>` 与 `python lab.py qualify --mcu stm32f407 [--sensor ...] [--wiring]` 已开放。本地最小描述 [platform/stm32f4.repl](../platform/stm32f4.repl)（无远端 SVD）配合 [profiles.py](profiles.py) 的 `stm32f407`（固定 16 MHz HSI，CR2/CCR/TRISE = 16/80/17）：SHT45 支持 10 个变体（含 4 个 F4 接线变体）、AHT20 支持 11 个、BME280 支持 9 个（无 `skip_crc`）；`--wiring` 的 `qualify` 使用 4 个 F4 接线变体（不含 `clock_values`），三套 `qualify --mcu stm32f407 [--sensor ...] --wiring` 实测全部 MATCH，随包已核对示例见 `demo/f4-sht45`、`demo/f4-aht20`、`demo/f4-bme280`（`lab.py check` 全过）。F103 默认路径与 `result.json` 字段不变；F4 仍拒绝 `--clock 72`、`--project`、`--driver`、`--signals`、`cube` 等，网页实验台仍未接 `--mcu`。MCP `run_experiment` 支持 `mcu` 参数并已通过 `mcp 2.4.1` 在线联调。AHT20 运行时模型 `LabAht20.cs` 的批次 `model_sha256` 已核对与本机资产锁 `aht20-lab-model` 一致（该锁 `redistributable: false` 仅存 `.local`），BME280 上游 `BME280.cs` 源码也已按精确 commit 入锁 `bme280-upstream-model`（MIT）。
+- **STM32F4 板级 Profile（`--mcu` 已接入主构建链 run/qualify 与 MCP）**：`python lab.py run --mcu stm32f407 [--sensor sht45|aht20|bme280] --variant <...>` 与 `python lab.py qualify --mcu stm32f407 [--sensor ...] [--wiring]` 已开放。本地最小描述 [platform/stm32f4.repl](../platform/stm32f4.repl)（无远端 SVD）配合 [profiles.py](profiles.py) 的 `stm32f407`（固定 16 MHz HSI，CR2/CCR/TRISE = 16/80/17）：SHT45 支持 10 个变体（含 4 个 F4 接线变体）、AHT20 支持 11 个、BME280 支持 9 个（无 `skip_crc`）；`--wiring` 的 `qualify` 使用 4 个 F4 接线变体（不含 `clock_values`），三套 `qualify --mcu stm32f407 [--sensor ...] --wiring` 实测全部 MATCH，随包已核对示例见 `demo/f4-sht45`、`demo/f4-aht20`、`demo/f4-bme280`（`lab.py check` 全过）。F103 默认路径与 `result.json` 字段不变；F4 的 CLI 仍拒绝 `--clock 72`、`--project`、`--driver`、`--signals`、`cube` 等；网页实验台「编辑场景」已接入板卡 MCU 下拉框（仅限内置变体重建，`qualify` 模式与外部工程跨 MCU 仍走 CLI）。MCP `run_experiment` 支持 `mcu` 参数并已通过 `mcp 2.4.1` 在线联调。AHT20 运行时模型 `LabAht20.cs` 的批次 `model_sha256` 已核对与本机资产锁 `aht20-lab-model` 一致（该锁 `redistributable: false` 仅存 `.local`），BME280 上游 `BME280.cs` 源码也已按精确 commit 入锁 `bme280-upstream-model`（MIT）。
 
 ### 3.1 上游资产带锁缓存（可选工具）
 

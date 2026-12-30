@@ -263,3 +263,11 @@ dialog .tools { border-bottom: 1px solid var(--stroke) }
   .sheet { break-inside: avoid }
   .cell { print-color-adjust: exact }
 }
+
+.docsBody h3 { margin: 18px 0 8px; font-size: 15px; color: var(--ink) }
+.docsBody h3:first-child { margin-top: 4px }
+.docsBody ul, .docsBody ol { margin: 6px 0 10px; padding-left: 22px; line-height: 1.75; font-size: 14px; color: var(--ink) }
+.docsBody li { margin: 4px 0 }
+.docsBody p { color: var(--ink); line-height: 1.7 }
+.docsBody code { display: inline; background: #eaf3f1; color: #164e47; padding: 1px 5px; margin: 0; font-size: 12px; border-radius: 4px }
+.docsBody pre { background: #f3f7f6; border: 1px solid var(--stroke); color: var(--ink); padding: 10px 12px; border-radius: 8px; line-height: 1.65 }
