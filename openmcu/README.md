@@ -76,6 +76,7 @@ python lab.py mcp --elf path/to/firmware.elf --sensor aht20 --signals examples/p
 - 时钟模型加载 [platform/LabF103Rcc.cs](../platform/LabF103Rcc.cs)：HSE 就绪和 PLL 锁定立即成立，不模拟起振/锁定时间与 Flash 等待周期。未开 HSE 就等 PLL 锁定的固件会停在启动阶段并判 **BLOCKED/BOOT**，不会误判通过。
 - 板级检查读取每次采样前的 RCC 时钟使能、GPIOB_CRL、RCC_CFGR 与 I²C1 CR1/CR2/CCR/TRISE。失败码：`CLOCK_GATE`、`PIN_MODE`、`I2C_DISABLED`、`I2C_FREQUENCY`、`I2C_CCR`、`I2C_TRISE`；缺启动写入记录判 BLOCKED。
 - 预编译 ELF 按所选 `--clock` 运行（`run --elf` 会向 stderr 打印提醒），使用者须确认 ELF 编译目标晶振一致。CFGR 与所选时钟不符时报 `BLOCKED / CLOCK_PROFILE`（消息含实际 `CFGR=0x...` 值与常见原因）；未匹配到 CFGR 错配时保持原通用 BOOT 文案，以保证历史 `evidence.json` 复核（`check`）逐字一致。
+- **STM32F4 尖刺（实验性，独立于上述 CLI）**：运行 `python -m openmcu.f4_spike --output runs/f4-spike` 可在本机 Renode 上用本地最小描述 [platform/stm32f4.repl](../platform/stm32f4.repl)（无远端 SVD）和 [profiles.py](profiles.py) 的 `stm32f407-spike`（16 MHz HSI，CR2/CCR/TRISE = 16/80/17）测试 SHT45 对照矩阵。实测 6 组对照 6/6 符合预期（`good` PASS；`swapped`/`skip_crc`/`early` 分别报 `BYTE_ORDER`/`BAD_CRC_ACCEPTED`/`EARLY_READ`/`EARLY_NACK`；`divider`/`push_pull` 功能层虽 PASS，但 `wiring.check_wiring(..., profile=...)` 分支分别全项报 `I2C_CCR`/`PIN_MODE`），未新增 C# 外设模型，F103 默认路径未变。注意 `STM32F4_RCC` 必须配置 `rtcPeripheral`，且 `STM32_GPIOPort` 不保存 OTYPER（尖刺改用 GPIOB 写钩子捕获）。F4 未接入 `lab.py run/qualify`、网页或 MCP；结果写入本机 `runs/`，不进随包证据。
 
 ## 4. 接入外部驱动、ELF 与周期变量
 

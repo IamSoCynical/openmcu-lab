@@ -138,6 +138,22 @@ python lab.py inspect --clock 72
 | `repair <批次>` | 在隔离副本上尝试一次有明确对应关系的换算修复 | 原用例与额外 8 组均通过且复现了旧错误才返回 0，有失败返回 1，证据或源码不足返回 2 |
 | `swap` | 单独连接各候选，复核同一批输入 | 退出语义见上方换型与预检 |
 
+### 上游模型复用尖刺：STM32F4（实验性，未接入主命令）
+
+```powershell
+python -m openmcu.f4_spike --output runs/f4-spike
+```
+
+这条独立入口用于验证“复用上游 Renode 平台映射 + 一份板级 profile + 不改总线故障注入与功能判定逻辑”的扩展路线是否省维护成本。它只读取 `firmware/` 源文件并在输出目录的隔离副本里做 F4 适配，**不改变** `lab.py run/qualify`、网页或 MCP 的 STM32F103C8 默认链路；F4 目前也不是 `lab.py` 或网页里可选的板型。
+
+尖刺使用本地最小平台描述 [platform/stm32f4.repl](platform/stm32f4.repl)（外设地址与模型类取自本机 Renode 1.17.1 `cpus/stm32f4.repl`，不含远端 `ApplySVD`，挂 Renode 内置 SHT45），板级参数集中在 [openmcu/profiles.py](openmcu/profiles.py) 的 `stm32f407-spike`（Cortex-M4、16 MHz HSI，I²C1 CR2.FREQ=16、CCR=80、TRISE=17，USART1 在 `0x40011000`）。板级检查通过 `wiring.check_wiring(..., profile=...)` 的可选分支执行；不传 `profile` 时 F103 分支和快照字段保持原样。2026-12-30 本机实测（Renode 1.17.1，6 组固件各跑 20 ℃、40 ℃、`temp_crc`、`absent`、`busy`、`max_delay` 共 6 步）6/6 符合预设：
+
+- 参考版 `good` 功能 PASS 且板级快照全过；`swapped` 报 `BYTE_ORDER`、`skip_crc` 报 `BAD_CRC_ACCEPTED`、`early` 报 `EARLY_READ`/`EARLY_NACK`，这些缺陷版板级快照均为 OK。
+- `divider`（CCR 改为 160）和 `push_pull`（清掉 OTYPER 开漏位）在功能判定中仍 PASS（模拟器不模拟 CCR 分频与电气开漏），但 F4 板级检查分别全部报 `I2C_CCR` 和 `PIN_MODE`。
+- 改动量：`board.c` 隔离副本 diff 为 +26/−20 行，链接脚本 13 行，本地最小 `.repl` 43 行，新增 C# 外设模型 0 个；单组仿真约 6.2–6.7 秒。每个版本证据保存在本机 `runs/f4-spike/`（含 `summary.json`、`report.md` 与 `board-f4.patch`，不进 Git 和体验 zip）。
+
+上游模型实测边界：`cpus/stm32f4.repl` 自带远端 SVD 下载语句（离线复算必须剔除或本地化）；`STM32F4_RCC` 不配 `rtcPeripheral` 时加载平台会卡住，补上本地 RTC 实例即可；Renode 1.17.1 的 `STM32_GPIOPort` 不存储 OTYPER（offset 0x4 写入报 unhandled），尖刺未改 C# 模型，而是挂 `sysbus.gpioPortB` 写钩子记录固件的 OTYPER 写入用于开漏审计。通用的资产下载锁工具 `tools/fetch_asset.py` 和把 `mcu_profile` 接入 `lab.py` 主构建链仍未实现。
+
 ### 到货前检查选型
 
 ```powershell
@@ -321,7 +337,7 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 - `--variant cube` 或 `qualify --cube` 使用本地 STM32CubeF1。设置 `STM32CUBE_F1` 指向含 Drivers 的目录，或使用已安装的 PlatformIO 包。本次核对版本为 1.8.7。[STM32CubeF1](https://github.com/STMicroelectronics/STM32CubeF1)
 - SHT45 的 `--variant sensirion` 或 `qualify --sensirion` 通过 [适配层](firmware/cube/vendor.c) 对接 Cube HAL，依次查找 SHT4X_DIR、.local/embedded-i2c-sht4x 和随包源码。仅用 `--project examples/sht45/sensirion` 可在寄存器版运行原厂驱动。
 - 只有 `mcp` 命令依赖 Python 包 `mcp>=2.3,<3`（执行 `pip install -r requirements-mcp.txt`，缺包时命令给出安装提示并以退出码 2 结束）。只有实物串口采集依赖 `pyserial>=3.5,<4`（`pip install -r requirements-uart.txt`）。
-- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（50 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
+- 用 `python -W error::DeprecationWarning -m unittest discover -s tests -v` 运行判定器回归测试（58 项，在 Python 3.13 下无弃用警告）。重新生成随包体验 zip 用 `python tools/build_preview_zip.py`：脚本固定收录范围、检查脱敏与 Markdown 相对链接，并在解压副本中跑完全部单测和各 demo 批次的 `check` 后才替换 `../OpenMCU-Lab-preview.zip`。用 `python lab.py qualify --cube --sensirion --rounds 10 --jobs 8` 做完整对照。内存有限时可把并发降低到 1 或 2。
 - `python lab.py qualify --sensor aht20 --cube` 和 `python lab.py qualify --sensor bme280 --cube` 检查新器件。去掉 `--cube` 即可仅使用 ARM GCC 和 Renode 做对照。分发示例使用 OPENMCU_STRIP_DEBUG=1 重新构建，删除 ELF 调试段中的本机路径。
 - `python lab.py qualify --wiring` 检查板级配置对照，不需要 Cube。`python lab.py qualify --cube --wiring --clock 72` 另需 STM32CubeF1，72 MHz 配置每次运行的 Renode 启动时间约为 8 MHz 的两倍。`python lab.py check demo/wiring` 与 `python lab.py check demo/clock72` 复核随包证据。
 
