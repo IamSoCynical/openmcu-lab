@@ -6,7 +6,7 @@
 
 **每次更新或修改代码、参数、界面、MCP 工具、时钟/板级模型、测试或打包内容时，必须在同一次提交中同步修改文档，包括本地文档，不能只改代码。** 文档未同步的修改视为未完成。
 
-本地文档指项目根目录的 [README.md](README.md)、包内操作手册 [openmcu/README.md](openmcu/README.md)，以及工作区上一级目录的产品计划 `../嵌入式验证平台产品计划.md`（本地文件，不在 Git 仓库内，修改产品范围或验收口径时同样要改）。改了 `openmcu/` 内行为时，`openmcu/README.md` 与根 `README.md` 都要核对；若两者内容受影响，须同时更新并重新生成 `../OpenMCU-Lab-preview.zip`，保证体验包内的文档与源码一致。
+本地文档指项目根目录的 [README.md](README.md)、包内操作手册 [openmcu/README.md](openmcu/README.md)，以及工作区上一级目录的产品计划 `../嵌入式验证平台产品计划.md`（本地文件，不在 Git 仓库内，修改产品范围或验收口径时同样要改）。改了 `openmcu/` 内行为时，`openmcu/README.md` 与根 `README.md` 都要核对；若两者内容受影响，须同时更新并用 `python tools/build_preview_zip.py` 重新生成 `../OpenMCU-Lab-preview.zip`（不要手工挑文件打 zip），保证体验包内的文档与源码一致。
 
 | 改动 | 同步更新 |
 |---|---|
@@ -22,7 +22,8 @@
 - 在同一次修改中更新受影响的文档。核对相对链接、命令参数和预期退出码。能安全复跑时执行文档中的关键命令，并记录实测范围。
 - 周期固件观察使用 openmcu/signals.py 和 examples/periodic/signals.json。涉及采样窗口、状态码或变量时，同时检查 demo/periodic 的错误和正确固件。
 - 板级配置检查使用 openmcu/wiring.py，时钟模型为 platform/LabF103Rcc.cs。修改任一项后，用 python lab.py qualify --wiring 和 python lab.py qualify --cube --wiring --clock 72 重跑两种时钟，再更新 demo/wiring 与 demo/clock72，并在 README 的时钟段落写明模型未模拟的内容。
-- 时钟在报告与实验台页面中不是装饰字段：openmcu/report.py 传给 test_plan 的 clock_mhz、report.js 的 drawSetup 期望值（8 MHz：8/40/9；72 MHz：36/180/37）必须与 index 的 clock_mhz 一致。实验台 /run 接受可选 clock（8 或 72）；与源实验同时钟走 replay 复用 ELF，跨时钟只能用 run_batch 重建 firmware_choices 内的内置版本，不能对外部 ELF、驱动或 SRAM 观察固件跨时钟重建。
+- 时钟在报告与实验台页面中不是装饰字段：openmcu/report.py 传给 test_plan 的 clock_mhz、report.js 的 drawSetup 期望值（8 MHz：8/40/9；72 MHz：36/180/37）必须与 index 的 clock_mhz 一致。实验台 /run 接受可选 clock（8 或 72）；与源实验同时钟走 replay 复用 ELF，跨时钟由 studio.run_cross_clock 处理：内置版本走 firmware_choices 源码重建，variant 为 project/driver 且在 index["projects"] 有已核对源码快照的通过 project_from_snapshot / driver 快照重建（can_rebuild_clock 判定）；无源码的外部预编译 ELF、带 signals 的 SRAM 观察实验、retest 基线和换型仍拒绝网页跨时钟。
+- judge.py 中通用 BOOT 文案与 evidence.json 其他字段会被 check_run 逐字重算比对，不能随意改写历史通用提示文案；新增时钟错配诊断只走新增的 CLOCK_PROFILE 分支或 stderr 提示。修改后必须对 demo/ 下所有 result.json 批次跑通 `python lab.py check`。
 - 明确标注结果来自仿真、合成注入、串口回放或真机。缺少真机记录时保留“待实测”。区分通过次数与符合预期的缺陷对照次数。
 - 保留 `runs/` 中的原始证据。更新演示时从已核对的记录生成报告，分享前检查本机路径，并用 `python lab.py check demo/comparison` 复核随附示例。用 `python tools/export_demo.py <批次目录> demo/<名称>` 复制批次，该命令替换日志中的本机路径、更新对应摘要并重新判定。
 - 更新体验包时核对其中的 README、代理约定、源码、上游许可证和演示版本，解压后检查相对链接及复现入口。用 python lab.py check demo/swap 和 python lab.py check demo/upstream 复算换型批次，后者含独立驱动的源文件和适配层摘要。

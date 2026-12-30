@@ -326,8 +326,18 @@ def inspect_run(directory, steps, process, sensor=SHT45, address=None, signals=N
         problem_code = "MEMORY"
         problem = "启动窗口结束时缺少内存观测，请核对 ELF 变量和启动时长。"
     elif not signals and boot != "READY":
-        problem_code = "BOOT"
-        problem = "启动窗口内未收到 READY，先检查串口及固件入口。"
+        found_gpio = re.findall(r"i2c1: LAB GPIO (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)", chunks[0])
+        cfgr = int(found_gpio[0][3]) if found_gpio else None
+        wrong_tree = (clock_mhz == 72 and cfgr is not None and cfgr & 0x3f3fff != 0x1d040a) or (
+            clock_mhz == 8 and cfgr is not None and bool(cfgr & 0x7ff))
+        if wrong_tree:
+            problem_code = "CLOCK_PROFILE"
+            problem = (f"固件在首次 I²C 访问后仍未正常上报 READY，且 CFGR={cfgr:#x} 与所选 {clock_mhz} MHz "
+                       "时钟配置不符；请确认固件晶振/PLL 配置与所选 clock 一致。")
+        else:
+            # Keep this generic BOOT wording stable: stored evidence is compared verbatim by check_run.
+            problem_code = "BOOT"
+            problem = "启动窗口内未收到 READY，先检查串口及固件入口。"
 
     startup = calibration = None
     if sensor != SHT45:

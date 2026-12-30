@@ -35,7 +35,8 @@ def bus_options(parser):
 def parser():
     cli = argparse.ArgumentParser(description="OpenMCU Lab · STM32F103C8 / SHT45 / AHT20 / BME280")
     sub = cli.add_subparsers(dest="action", required=True)
-    sub.add_parser("doctor", help="Find local tools and versions")
+    doctor = sub.add_parser("doctor", help="Check local tools and print setup guidance")
+    doctor.add_argument("--json", action="store_true", help="Print machine-readable tool status")
     agent = sub.add_parser("mcp", help="Serve the local lab over stdio (optional MCP SDK)")
     agent.add_argument("--elf", type=Path, help="Allow the agent to exercise this prebuilt image")
     agent.add_argument("--signals", type=Path, help="Observe an external periodic ELF through SRAM")
@@ -272,9 +273,13 @@ def main(args):
         serve(args.folder, args.port, args.open, args.project)
         return 0
     if args.action == "doctor":
-        for tool in (find_renode(), find_gcc()):
-            print(f"{version(tool)}\n  {tool}")
-        return 0
+        from openmcu.doctor import collect, format_text
+        report = collect()
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(format_text(report))
+        return report["exit"]
     if args.action in ("check", "report"):
         index = check_run(args.folder)
         print(f"Verified {len(index['entries'])} runs from raw evidence. Batch exit {index['exit']}.")
@@ -316,6 +321,8 @@ def main(args):
         if elf:
             prefix = "external"
             images = {"external": elf}
+            print(f"提示：外部预编译 ELF 将按 --clock {args.clock} MHz 仿真；请确认其晶振/PLL 编译配置一致，"
+                  "否则可能判为时钟配置不符或启动/初始化受阻。", file=sys.stderr)
         if driver:
             prefix = "driver"
         if project:

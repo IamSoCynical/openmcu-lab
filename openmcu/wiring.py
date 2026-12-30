@@ -33,9 +33,13 @@ def check_wiring(trace, timing, pclk_mhz=8):
     if not cr1 & 1:
         return snapshot, ("FAIL", "I2C_DISABLED", "I²C1 数据访问时 CR1.PE 为 0。")
     if pclk_mhz == 8 and cfgr & 0x7ff:
-        return snapshot, ("BLOCKED", "CLOCK_PROFILE", "时钟树与 8 MHz HSI 实验配置不同。")
+        return snapshot, ("BLOCKED", "CLOCK_PROFILE",
+                         f"固件时钟树 CFGR={cfgr:#x} 与所选时钟 8 MHz HSI 不符；"
+                         "预编译 ELF 的编译时钟须与所选 clock 一致，或用源码按目标时钟重建。")
     if pclk_mhz == 36 and cfgr & 0x3f3fff != 0x1d040a:
-        return snapshot, ("BLOCKED", "CLOCK_PROFILE", "时钟树与 HSE 8 MHz、PLL ×9、APB1 ÷2 配置不同。")
+        return snapshot, ("BLOCKED", "CLOCK_PROFILE",
+                         f"固件时钟树 CFGR={cfgr:#x} 与所选 72 MHz（8 MHz HSE ×9、APB1 ÷2）不符；"
+                         "常见原因是固件未切到 HSE/PLL ×9（如直接沿用 8 MHz 配置）或预编译 ELF 晶振假设不符。")
     if not set(_TIMING.values()).issubset(snapshot):
         return snapshot, ("BLOCKED", "SETUP_EVIDENCE", "缺少 CR2、CCR 或 TRISE 写入证据。")
     if snapshot["FREQ"] != pclk_mhz or snapshot["CR2"] & 63 != pclk_mhz:

@@ -847,7 +847,7 @@ function openEditor(jump) {
   $("clockSelect").onchange = () => {
     const chosen = Number($("clockSelect").value);
     $("editHint").textContent = chosen === clockMhz ? "重新运行已加载的固件，结果另存为新实验。" :
-      "切换为 " + chosen + " MHz 将从内置源码重新编译所选固件（约需数十秒）。";
+      "切换为 " + chosen + " MHz 将从内置源码或已核对的工程源码快照重新编译所选固件（外部预编译 ELF 不支持，约需数十秒）。";
   };
   $("target").replaceChildren(...variants.map(key => new Option(payload(key).label, key)));
   $("target").value = variant;

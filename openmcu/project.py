@@ -131,6 +131,25 @@ def read_project(path, *, nested=True):
                    license_path, transport)
 
 
+def project_from_snapshot(root, manifest):
+    """Rebuild a Project pointing at a previously verified snapshot directory."""
+    root = Path(root).resolve()
+    sources = tuple(Path(p) for p in manifest["sources"])
+    source_names = {p.as_posix() for p in sources}
+    rest = [name for name in manifest["files"]
+            if name not in source_names and Path(name).suffix.lower() not in (".h", ".inc")]
+    license_name = rest[0] if rest else None
+    headers = tuple(sorted(Path(name) for name in manifest["files"]
+                          if Path(name).suffix.lower() in (".h", ".inc")))
+    adapter = root / "openmcu_adapter.c" if "adapter_sha256" in manifest else None
+    return Project(root, device(manifest["sensor"]), sources, headers,
+                   tuple(Path(p) for p in manifest.get("include_dirs", [])),
+                   dict(manifest.get("defines", {})),
+                   Path(license_name) if license_name else None,
+                   manifest.get("transport", "register"), adapter,
+                   manifest.get("interface", "openmcu"))
+
+
 def inspect_project(path, name=None, address=None, clock_mhz=8):
     """Distinguish a reusable driver from the board and application it came with."""
     root = Path(path).resolve()

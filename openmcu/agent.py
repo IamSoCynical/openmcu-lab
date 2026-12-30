@@ -36,7 +36,7 @@ def start(elf=None, *, sensor=SHT45, address=None, project=None, signals=None):
     try:
         from mcp.server.mcpserver import MCPServer
     except ImportError as error:
-        raise RuntimeError("The optional MCP interface uses mcp==2.3.0") from error
+        raise RuntimeError('MCP 接口需要可选依赖 mcp>=2.3,<3；请先执行 pip install -r requirements-mcp.txt') from error
 
     server = MCPServer(
         name="OpenMCU Lab", version="0.2.0", log_level="WARNING",

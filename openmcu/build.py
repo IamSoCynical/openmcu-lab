@@ -209,17 +209,20 @@ def build_example(dest, gcc, variant, source=None, clock_mhz=8):
     compile_elf(dest, gcc, ["src/" + name for name in SOURCES if name.endswith(".c")], clock_mhz=clock_mhz)
 
 
-def cube_options(dest):
+def find_cube():
     packages = [p / "packages" / "framework-stm32cubef1" for p in platformio_roots()]
     if os.getenv("STM32CUBE_F1"):
         packages = [Path(os.environ["STM32CUBE_F1"])]
     for package in packages:
         drivers = package.resolve() / "Drivers"
-        hal = drivers / "STM32F1xx_HAL_Driver"
-        if (hal / "Src" / "stm32f1xx_hal_i2c.c").is_file():
-            break
-    else:
-        raise FileNotFoundError("Set STM32CUBE_F1 to the local STM32CubeF1 package root.")
+        if (drivers / "STM32F1xx_HAL_Driver" / "Src" / "stm32f1xx_hal_i2c.c").is_file():
+            return drivers
+    raise FileNotFoundError("Set STM32CUBE_F1 to the local STM32CubeF1 package root.")
+
+
+def cube_options(dest):
+    drivers = find_cube()
+    hal = drivers / "STM32F1xx_HAL_Driver"
     cmsis = drivers / "CMSIS"
     device = cmsis / "Device" / "ST" / "STM32F1xx"
     for name in ("board.c", "stm32f1xx_hal_conf.h"):

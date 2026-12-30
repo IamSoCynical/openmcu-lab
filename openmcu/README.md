@@ -6,14 +6,18 @@
 
 - 必需：Python 3.10+（仅看 HTML 报告只需浏览器）、Renode 1.17.1（仿真）、ARM GCC（`arm-none-eabi-gcc`，编译新驱动时需要）。
 - Renode 可放入 `.local/renode_1.17.1-portable/renode.exe` 或设置环境变量 `RENODE`；ARM GCC 加入 `PATH` 或设置 `ARM_GCC`。
-- 可选：STM32CubeF1（`--cube`，设 `STM32CUBE_F1`）、Python 包 `mcp==2.3.0`（仅 `mcp` 命令）、`pyserial==3.5`（仅实物串口采集）。
+- 可选：STM32CubeF1（`--cube`，设 `STM32CUBE_F1`）、Python 包 `mcp>=2.3,<3`（仅 `mcp` 命令，`pip install -r requirements-mcp.txt`）、`pyserial>=3.5,<4`（仅实物串口采集，`pip install -r requirements-uart.txt`）。
+
+`python lab.py doctor` 逐项列出必需/可选工具状态；缺 Renode 或 ARM GCC 时直接给出下载 URL、SHA-256、推荐解压路径和环境变量设法，必需工具齐备退出 0、否则退出 2。脚本可用 `python lab.py doctor --json` 取结构化结果。
 
 ```powershell
 python lab.py doctor
-python -m unittest discover -s tests
+python -W error::DeprecationWarning -m unittest discover -s tests   # 50 项
 python lab.py check demo/comparison
 python lab.py check demo/swap
 ```
+
+需要重打随包体验 zip 时，在项目根目录执行 `python tools/build_preview_zip.py`（自动脱敏检查、相对链接检查、解压跑单测与 demo `check`）。
 
 ## 2. 三条使用入口
 
@@ -28,7 +32,7 @@ python lab.py studio --project examples/aht20 --open   # 接入自己的工程�
 
 - 网页只绑定本机回环地址。关闭启动窗口或按 `Ctrl+C` 停止。
 - 「编辑场景」可改温湿度输入、导入/导出 JSON、选择时钟（8 MHz · HSI 或 72 MHz · HSE ×9）并重新运行。
-- 网页切换时钟仅限内置 `firmware_choices` 版本从源码重建；外部 ELF、接入驱动、SRAM 观察固件和换型实验跨时钟须改用 CLI `--clock`。
+- 网页切换时钟支持内置版本及带已核对源码快照（`projects` 记录）的接入驱动/自选解码器从源码重建；无源码的外部预编译 ELF、SRAM 周期观察固件和换型实验跨时钟须改用 CLI `--clock`。
 - 改同一工程代码时，把目录拖到 `OpenMCU-Lab.cmd` 启动，或加 `--project`；源文件变动后需重新「检查输入」再运行或复测。
 - 新实验写入 `runs/studio/`；本机对照批次来自 CLI `qualify` 输出目录。
 
@@ -71,7 +75,7 @@ python lab.py mcp --elf path/to/firmware.elf --sensor aht20 --signals examples/p
 - `--clock` 可用于 `run`、`qualify`、`compare`、`inspect`。
 - 时钟模型加载 [platform/LabF103Rcc.cs](../platform/LabF103Rcc.cs)：HSE 就绪和 PLL 锁定立即成立，不模拟起振/锁定时间与 Flash 等待周期。未开 HSE 就等 PLL 锁定的固件会停在启动阶段并判 **BLOCKED/BOOT**，不会误判通过。
 - 板级检查读取每次采样前的 RCC 时钟使能、GPIOB_CRL、RCC_CFGR 与 I²C1 CR1/CR2/CCR/TRISE。失败码：`CLOCK_GATE`、`PIN_MODE`、`I2C_DISABLED`、`I2C_FREQUENCY`、`I2C_CCR`、`I2C_TRISE`；缺启动写入记录判 BLOCKED。
-- 预编译 ELF 按所选 `--clock` 运行，使用者须自行确认 ELF 编译目标晶振一致。
+- 预编译 ELF 按所选 `--clock` 运行（`run --elf` 会向 stderr 打印提醒），使用者须确认 ELF 编译目标晶振一致。CFGR 与所选时钟不符时报 `BLOCKED / CLOCK_PROFILE`（消息含实际 `CFGR=0x...` 值与常见原因）；未匹配到 CFGR 错配时保持原通用 BOOT 文案，以保证历史 `evidence.json` 复核（`check`）逐字一致。
 
 ## 4. 接入外部驱动、ELF 与周期变量
 

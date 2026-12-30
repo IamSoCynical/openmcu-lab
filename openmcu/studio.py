@@ -11,9 +11,9 @@ from pathlib import Path
 from .bench import check_bus
 from .build import MUTATIONS, find_gcc, firmware_choices
 from .devices import device
-from .experiment import check_run, create_run, load_json, run_batch
+from .experiment import check_run, create_run, load_json, project_tree, run_batch
 from .imports import MAX_BODY, run_input, selected_input
-from .project import read_project
+from .project import project_from_snapshot, read_project
 from .repair import try_repair
 from .report import page, render
 from .scenarios import ROOT, parse_steps
@@ -81,10 +81,43 @@ def parse_request(body, published):
         raise ValueError("单器件实验支持一次复测一到两个固件。")
     sensor = device(reference.get("sensor", "sht45"))
     sensor.validate(steps)
-    if clock != base_clock and (reference.get("signals") or reference.get("retest_of")
-                                or not set(variants).issubset(firmware_choices(sensor))):
-        raise ValueError("只有内置固件能在实验台切换时钟重新构建；外部 ELF 或驱动请用命令行 --clock 指定。")
+    if clock != base_clock and not can_rebuild_clock(reference, sensor, variants):
+        raise ValueError("当前固件不支持在实验台切换时钟重新构建（支持内置版本及带已核对源码快照的驱动/工程；"
+                         "无源码的外部预编译 ELF 或 SRAM 周期实验请改用命令行 --clock）。")
     return folder, steps, variants, None, False, clock
+
+
+def can_rebuild_clock(reference, sensor, variants):
+    """Cross-clock rebuild is allowed for built-ins and verified project/driver snapshots."""
+    if reference.get("signals") or reference.get("retest_of"):
+        return False
+    projects = reference.get("projects", {})
+    for variant in variants:
+        if variant in firmware_choices(sensor):
+            continue
+        manifest = projects.get(variant, {})
+        if variant == "project" and manifest and manifest.get("interface") != "sht45-decoder":
+            continue
+        if variant == "driver" and manifest.get("interface") == "sht45-decoder":
+            continue
+        return False
+    return True
+
+
+def run_cross_clock(dest, src, steps, variants, clock, notify=None):
+    """Rebuild snapshot-backed driver/project variants or built-ins at another clock."""
+    previous = load_json(Path(src) / "result.json")
+    common = dict(jobs=2, clock_mhz=clock, notify=notify)
+    if "project" in variants and "project" not in firmware_choices(device(previous.get("sensor", "sht45"))):
+        manifest = previous["projects"]["project"]
+        project = project_from_snapshot(Path(src) / "project" / project_tree(manifest), manifest)
+        return run_batch(dest, steps, ["project"], project=project,
+                         address=previous.get("address"), **common)
+    if variants == ["driver"] and previous.get("projects", {}).get("driver", {}).get("interface") == "sht45-decoder":
+        driver = Path(src) / "driver" / project_tree(previous["projects"]["driver"]) / "sht45.c"
+        return run_batch(dest, steps, ["driver"], driver=driver, clock_mhz=clock, jobs=2, notify=notify)
+    return run_batch(dest, steps, variants, sensor=device(previous.get("sensor", "sht45")),
+                     address=previous.get("address"), **common)
 
 
 def most_recent():
@@ -241,11 +274,7 @@ def serve(folder=None, port=0, open_browser=False, connected=None):
                 else:
                     progress.reset(len(variants))
                     if clock != load_json(src / "result.json").get("clock_mhz", 8):
-                        previous = load_json(src / "result.json")
-                        index = run_batch(dest, steps, variants, jobs=2,
-                                          sensor=device(previous.get("sensor", "sht45")),
-                                          address=previous.get("address"),
-                                          clock_mhz=clock, notify=progress.update)
+                        index = run_cross_clock(dest, src, steps, variants, clock, progress.update)
                     else:
                         index = run_batch(dest, steps, variants, jobs=2, replay=src, notify=progress.update)
                 render(dest, index)

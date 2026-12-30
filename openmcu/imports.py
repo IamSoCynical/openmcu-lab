@@ -20,11 +20,21 @@ MAX_FILES = 512
 MAX_CONTENT = 6 * 1024 * 1024
 PROJECT_SUFFIXES = {".c", ".h", ".inc", ".ioc", ".uvproj", ".uvprojx"}
 PROJECT_NAMES = {"openmcu.json", "platformio.ini", "license"}
+RESERVED_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {f"{prefix}{n}" for prefix in ("COM", "LPT") for n in range(1, 10)}
+    | {"COM¹", "COM²", "COM³", "LPT¹", "LPT²", "LPT³"}
+)
 BUILTINS = {
     "sensirion": SHT45.example / "sensirion",
     "libdriver": device("aht20").example / "libdriver",
     "bosch": device("bme280").example / "bosch",
 }
+
+
+def is_reserved_name(part):
+    """Cross-platform Windows reserved-name check (Path.is_reserved is deprecated)."""
+    return part.partition(".")[0].upper() in RESERVED_NAMES
 
 
 def input_path(raw):
@@ -34,7 +44,7 @@ def input_path(raw):
     for part in raw.split("/"):
         if (not part or part.startswith(".") or part.endswith((" ", "."))
                 or not part.isprintable() or re.search(r'[\\:*?"<>|]', part)
-                or Path(part).is_reserved()):
+                or is_reserved_name(part)):
             raise ValueError("请使用目录内的相对文件名。")
     return Path(PurePosixPath(raw))
 
