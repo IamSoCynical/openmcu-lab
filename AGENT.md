@@ -25,5 +25,6 @@
 - 时钟在报告与实验台页面中不是装饰字段：openmcu/report.py 传给 test_plan 的 clock_mhz、report.js 的 drawSetup 期望值（8 MHz：8/40/9；72 MHz：36/180/37）必须与 index 的 clock_mhz 一致。实验台 /run 接受可选 clock（8 或 72）；与源实验同时钟走 replay 复用 ELF，跨时钟由 studio.run_cross_clock 处理：内置版本走 firmware_choices 源码重建，variant 为 project/driver 且在 index["projects"] 有已核对源码快照的通过 project_from_snapshot / driver 快照重建（can_rebuild_clock 判定）；无源码的外部预编译 ELF、带 signals 的 SRAM 观察实验、retest 基线和换型仍拒绝网页跨时钟。
 - judge.py 中通用 BOOT 文案与 evidence.json 其他字段会被 check_run 逐字重算比对，不能随意改写历史通用提示文案；新增时钟错配诊断只走新增的 CLOCK_PROFILE 分支或 stderr 提示。修改后必须对 demo/ 下所有 result.json 批次跑通 `python lab.py check`。
 - 明确标注结果来自仿真、合成注入、串口回放或真机。缺少真机记录时保留“待实测”。区分通过次数与符合预期的缺陷对照次数。
+- 模型与板卡扩展的文档纪律：产品计划「板卡与器件扩展的资产策略」记录了竞品核对与“下载上游模型 + 板级 profile”的扩展方案。其中 `mcu_profile`、资产下载锁、外部仿真后端（Wokwi/LabWired 等）尚未实现——未实测前在 README 或报告里只能写为“计划/边界说明”，不得写成已支持型号或功能。若未来引入上游模型或链接脚本资产：必须锁定精确 commit 与逐文件 SHA-256、保留 LICENSE 文本并在报告中注明模型来源与版本；日常 run/check 不得联网拉模型；许可未明确允许再分发的文件（如部分厂商 SVD）只放本机 `.local` 缓存，不进 Git 仓库和 `OpenMCU-Lab-preview.zip`。
 - 保留 `runs/` 中的原始证据。更新演示时从已核对的记录生成报告，分享前检查本机路径，并用 `python lab.py check demo/comparison` 复核随附示例。用 `python tools/export_demo.py <批次目录> demo/<名称>` 复制批次，该命令替换日志中的本机路径、更新对应摘要并重新判定。
 - 更新体验包时核对其中的 README、代理约定、源码、上游许可证和演示版本，解压后检查相对链接及复现入口。用 python lab.py check demo/swap 和 python lab.py check demo/upstream 复算换型批次，后者含独立驱动的源文件和适配层摘要。
