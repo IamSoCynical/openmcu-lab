@@ -1,0 +1,35 @@
+{"time": "2027-01-01T11:22:11+00:00", "event": "start", "pid": 27544, "total": 11}
+{"time": "2027-01-01T11:22:11+00:00", "event": "built", "variant": "good", "sha256": "2e8dfe2228cd8af9f7ed840715faa44b5f9562396c36d4ccc359fe08589313c3"}
+{"time": "2027-01-01T11:22:12+00:00", "event": "built", "variant": "stuck", "sha256": "7a4954e914714761ed4237285101667ac43f2fbf20eb82fd60223ca4973d0f9a"}
+{"time": "2027-01-01T11:22:13+00:00", "event": "built", "variant": "silent", "sha256": "746c8c480eae8780a765553cf855d5fe5d3ebdb497444c0351606cf227ed484e"}
+{"time": "2027-01-01T11:22:13+00:00", "event": "built", "variant": "early", "sha256": "f747b8a181c80739600f5d0703f8377edad07fa37f2b314e480c254197107bfd"}
+{"time": "2027-01-01T11:22:14+00:00", "event": "built", "variant": "swapped", "sha256": "17dbd355fa32c963e35ceee86712a53a1b76bf192a934933bd960f88e7a9a0a3"}
+{"time": "2027-01-01T11:22:14+00:00", "event": "built", "variant": "ignore_status", "sha256": "aa7069d9ec82fe0b90445976de3286fdd87d332965a2e97179023befc13a1f78"}
+{"time": "2027-01-01T11:22:15+00:00", "event": "built", "variant": "push_pull", "sha256": "c121ec8056653a344813337e57c52bcfe7717b95b5c4637451cd9acaa185f459"}
+{"time": "2027-01-01T11:22:16+00:00", "event": "built", "variant": "no_clock", "sha256": "f2f4ee09c4269f28dac130096f089e439d6e3d88abe9f051a0978cbe24389dbf"}
+{"time": "2027-01-01T11:22:16+00:00", "event": "built", "variant": "divider", "sha256": "1b7c0a7cfddae07b7cc07e78b25a0edc7a832d0c2def8159494a4c62f8190aec"}
+{"time": "2027-01-01T11:22:17+00:00", "event": "built", "variant": "rise", "sha256": "2ecf384f747c9c33959a49b7bdaedb0c41bdede17d4c917d057f83042ee4473c"}
+{"time": "2027-01-01T11:22:18+00:00", "event": "built", "variant": "clock_values", "sha256": "f7e201b51a1cda3793f16fd5cbaa183be96041171f61cc602a92ed2cdab1f74e"}
+{"time": "2027-01-01T11:22:18+00:00", "event": "running", "pid": 23920, "variant": "good", "round": 1}
+{"time": "2027-01-01T11:22:18+00:00", "event": "running", "pid": 17268, "variant": "stuck", "round": 1}
+{"time": "2027-01-01T11:22:18+00:00", "event": "running", "pid": 27612, "variant": "silent", "round": 1}
+{"time": "2027-01-01T11:22:18+00:00", "event": "running", "pid": 27528, "variant": "early", "round": 1}
+{"time": "2027-01-01T11:22:18+00:00", "event": "running", "pid": 23736, "variant": "swapped", "round": 1}
+{"time": "2027-01-01T11:22:18+00:00", "event": "running", "pid": 16552, "variant": "ignore_status", "round": 1}
+{"time": "2027-01-01T11:22:30+00:00", "event": "finish", "variant": "early", "verdict": "FAIL", "counts": {"FAIL": 10, "PASS": 2}, "codes": {"EARLY_READ": 10, "BUS_REPORTED": 2}, "process": {"pid": 27528, "exit": 0, "timeout": false, "seconds": 12.028}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:30+00:00", "event": "running", "pid": 22052, "variant": "push_pull", "round": 1}
+{"time": "2027-01-01T11:22:30+00:00", "event": "finish", "variant": "silent", "verdict": "BLOCKED", "counts": {"BLOCKED": 12}, "codes": {"BOOT": 12}, "process": {"pid": 27612, "exit": 0, "timeout": false, "seconds": 12.447}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:30+00:00", "event": "running", "pid": 25856, "variant": "no_clock", "round": 1}
+{"time": "2027-01-01T11:22:30+00:00", "event": "finish", "variant": "good", "verdict": "PASS", "counts": {"PASS": 12}, "codes": {"MEASURED": 9, "BUS_REPORTED": 2, "STALE_REJECTED": 1}, "process": {"pid": 23920, "exit": 0, "timeout": false, "seconds": 12.477}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:30+00:00", "event": "running", "pid": 18532, "variant": "divider", "round": 1}
+{"time": "2027-01-01T11:22:31+00:00", "event": "finish", "variant": "swapped", "verdict": "FAIL", "counts": {"FAIL": 9, "PASS": 3}, "codes": {"BYTE_ORDER": 9, "BUS_REPORTED": 2, "STALE_REJECTED": 1}, "process": {"pid": 23736, "exit": 0, "timeout": false, "seconds": 12.944}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:31+00:00", "event": "running", "pid": 28216, "variant": "rise", "round": 1}
+{"time": "2027-01-01T11:22:31+00:00", "event": "finish", "variant": "stuck", "verdict": "FAIL", "counts": {"PASS": 4, "FAIL": 8}, "codes": {"MEASURED": 1, "TEMPERATURE": 8, "BUS_REPORTED": 2, "STALE_REJECTED": 1}, "process": {"pid": 17268, "exit": 0, "timeout": false, "seconds": 12.998}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:31+00:00", "event": "running", "pid": 27040, "variant": "clock_values", "round": 1}
+{"time": "2027-01-01T11:22:31+00:00", "event": "finish", "variant": "ignore_status", "verdict": "FAIL", "counts": {"PASS": 11, "FAIL": 1}, "codes": {"MEASURED": 9, "BUS_REPORTED": 2, "BAD_STALE_ACCEPTED": 1}, "process": {"pid": 16552, "exit": 0, "timeout": false, "seconds": 13.323}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:43+00:00", "event": "finish", "variant": "divider", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"I2C_CCR": 12}, "process": {"pid": 18532, "exit": 0, "timeout": false, "seconds": 12.401}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:43+00:00", "event": "finish", "variant": "no_clock", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"CLOCK_GATE": 12}, "process": {"pid": 25856, "exit": 0, "timeout": false, "seconds": 12.683}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:43+00:00", "event": "finish", "variant": "push_pull", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"PIN_MODE": 12}, "process": {"pid": 22052, "exit": 0, "timeout": false, "seconds": 13.12}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:43+00:00", "event": "finish", "variant": "rise", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"I2C_TRISE": 12}, "process": {"pid": 28216, "exit": 0, "timeout": false, "seconds": 12.585}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:43+00:00", "event": "finish", "variant": "clock_values", "verdict": "FAIL", "counts": {"FAIL": 12}, "codes": {"I2C_FREQUENCY": 12}, "process": {"pid": 27040, "exit": 0, "timeout": false, "seconds": 12.743}, "matched": true, "round": 1}
+{"time": "2027-01-01T11:22:44+00:00", "event": "verified", "exit": 0, "seconds": 32.724}

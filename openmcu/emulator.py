@@ -6,7 +6,7 @@ import subprocess
 import time
 
 from .build import NO_WINDOW
-from .devices import AHT20, BME280, SHT45, RCC_MODEL, board_bytes
+from .devices import AHT20, BME280, HS3001, SHT45, RCC_MODEL, board_bytes
 from .profiles import F4_INSPECT, OTYPER_HOOK
 from .scenarios import MIN_WAIT_US, ROOT
 from .signals import observe_window, parse_signals
@@ -121,8 +121,9 @@ def profile_board_bytes(sensor, address, prof):
     if sensor == SHT45:
         return data
     decl = b"sht45: I2C.SHT45 @ i2c1 0x44"
-    model = "LabAht20" if sensor.key == "aht20" else "BME280"
-    line = f"{sensor.key}: I2C.{model} @ i2c1 {sensor.address(address):#x}".encode("ascii")
+    model = {"aht20": "I2C.LabAht20", "bme280": "I2C.BME280",
+             "hs3001": "Sensors.HS3001"}[sensor.key]
+    line = f"{sensor.key}: {model} @ i2c1 {sensor.address(address):#x}".encode("ascii")
     if data.count(decl) != 1:
         raise ValueError("Unexpected profile repl sensor declaration")
     return data.replace(decl, line)
@@ -204,13 +205,15 @@ def peripheral_script(steps, sensor, address, signals):
         lines.append(captured_hook(steps[0].trim, "ix - 2"))
         startup_hook = "$captured"
     # BME280 is register-based. With a one-byte FIFO the controller fetches
-    # additional bytes as needed for 1, 7, 8 and 26-byte reads.
-    boot_ms = 530 if sensor == AHT20 else 30
+    # additional bytes as needed for 1, 7, 8 and 26-byte reads. HS3001 always
+    # serves one four-byte frame per Read call, so every burst consumes
+    # exactly one model frame and no bytes linger between transactions.
+    boot_ms = 530 if sensor == AHT20 else 100 if sensor == HS3001 else 30
     lines.extend([
         "machine LoadPlatformDescription $ORIGIN/lab.repl",
         "sysbus LoadELF $ORIGIN/firmware.elf",
         "sysbus.cpu PerformanceInMips 8",
-        "sysbus.i2c1 I2CReadCount 1",
+        "sysbus.i2c1 I2CReadCount 4" if sensor == HS3001 else "sysbus.i2c1 I2CReadCount 1",
         'log "LAB AUDIT 1"',
         WRITE_HOOK.format(mode="normal", nack_byte=-1, inspect=INSPECT_I2C),
         WRITE_HOOK.format(mode="absent", nack_byte=address << 1, inspect=INSPECT_I2C),

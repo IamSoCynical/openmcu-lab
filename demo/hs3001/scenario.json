@@ -1,0 +1,75 @@
+[
+  {
+    "name": "室温基准",
+    "temp": 25,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "温度下降",
+    "temp": 20,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "温度跳变",
+    "temp": 40,
+    "rh": 60,
+    "fault": "none"
+  },
+  {
+    "name": "湿度量纲",
+    "temp": 28.25,
+    "rh": 63,
+    "fault": "none"
+  },
+  {
+    "name": "负温与低湿",
+    "temp": -12.34,
+    "rh": 29.5,
+    "fault": "none"
+  },
+  {
+    "name": "低温下界",
+    "temp": -40,
+    "rh": 0,
+    "fault": "none"
+  },
+  {
+    "name": "高温上界",
+    "temp": 85,
+    "rh": 100,
+    "fault": "none"
+  },
+  {
+    "name": "地址无应答",
+    "temp": 17,
+    "rh": 43,
+    "fault": "absent"
+  },
+  {
+    "name": "通信恢复",
+    "temp": 17,
+    "rh": 43,
+    "fault": "none"
+  },
+  {
+    "name": "读地址无应答",
+    "temp": 14,
+    "rh": 60,
+    "fault": "busy"
+  },
+  {
+    "name": "独立复核点",
+    "temp": 31.73,
+    "rh": 81.25,
+    "fault": "none"
+  },
+  {
+    "name": "陈旧帧拒绝",
+    "temp": 22.5,
+    "rh": 55.17,
+    "fault": "frame",
+    "raw": "634E60F8"
+  }
+]

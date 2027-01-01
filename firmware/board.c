@@ -170,6 +170,24 @@ bool i2c_write(uint8_t address, const uint8_t *data, uint32_t length)
     return true;
 }
 
+bool i2c_request(uint8_t address)
+{
+    // Zero-length write: only the address byte leaves the controller.
+    // The HS300x measurement request (MR) is exactly this transaction.
+    if (address > 0x7f || !address_sensor(address, 0)) {
+        return false;
+    }
+    I2C_CR1 |= STOP;
+    // A pending STOP must finish before the next transaction starts.
+    for (unsigned i = 0; i < 128; ++i) {
+        if (!(I2C_CR1 & STOP)) {
+            return true;
+        }
+    }
+    I2C_CR1 |= STOP;
+    return (I2C_CR1 & STOP) == 0;
+}
+
 bool i2c_read(uint8_t address, uint8_t *data, uint32_t length)
 {
     if (!data || !length || address > 0x7f || !address_sensor(address, length)) {

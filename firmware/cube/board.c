@@ -94,6 +94,13 @@ bool i2c_write(uint8_t address, const uint8_t *data, uint32_t length)
            HAL_I2C_Master_Transmit(&bus, address << 1, (uint8_t *)data, length, 20) == HAL_OK;
 }
 
+bool i2c_request(uint8_t address)
+{
+    // Zero-length write transaction (the HS300x measurement request).
+    return address <= 0x7f &&
+           HAL_I2C_Master_Transmit(&bus, address << 1, NULL, 0, 20) == HAL_OK;
+}
+
 bool i2c_read(uint8_t address, uint8_t *data, uint32_t length)
 {
     return data && length && length <= UINT16_MAX && address <= 0x7f &&

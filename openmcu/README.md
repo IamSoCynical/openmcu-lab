@@ -12,7 +12,7 @@
 
 ```powershell
 python lab.py doctor
-python -W error::DeprecationWarning -m unittest discover -s tests   # 50 项
+python -W error::DeprecationWarning -m unittest discover -s tests   # 74 项
 python lab.py check demo/comparison
 python lab.py check demo/swap
 ```
@@ -105,7 +105,7 @@ python lab.py mcp --elf path/to/firmware.elf --sensor aht20 --signals examples/p
 ]
 ```
 
-可用 `fault`：`temp_crc`、`rh_crc`、`crc`（AHT20）、`sensor_busy`（AHT20）、`absent`、`busy`、`frame`（给 `raw` 十六进制回放）、`max_delay`（8.3 ms 最慢转换）。模板见 `scenarios/sht45.json`、`aht20.json`、`bme280.json`、`recovery.json`、`timing.json`。
+可用 `fault`：`temp_crc`、`rh_crc`、`crc`（AHT20）、`sensor_busy`（AHT20）、`absent`、`busy`、`frame`（给 `raw` 十六进制回放，HS3001 支持 4 字节帧并按状态位给出 OK/BUSY 预期）、`max_delay`（8.3 ms 最慢转换）。模板见 `scenarios/sht45.json`、`aht20.json`、`bme280.json`、`hs3001.json`、`recovery.json`、`timing.json`。
 
 ## 6. 证据目录与结果解读
 
@@ -113,4 +113,4 @@ python lab.py mcp --elf path/to/firmware.elf --sensor aht20 --signals examples/p
 - 判定状态区分 **PASS / FAIL / BLOCKED**：BLOCKED 表示环境、启动或证据不足，不能当作驱动功能失败。
 - 页面上方及报告 `clock_mhz` 必须与板级面板期望值一致（8 MHz：8/40/9；72 MHz：36/180/37）。
 - 仿真与真机结论分开记录：引脚电气特性、上拉、实际起振、测量精度、热漂移和长期稳定性仍需上板实测。可用 `python lab.py uart --log <日志>` 或 `--port COMx` 做串口复核。
-- 模型与板卡扩展边界：现阶段只支持 STM32F103C8 + SHT45/AHT20/BME280。未来扩展计划复用 Renode 本机或上游开源 `.repl` 与 C# 模型（锁定 commit 与逐文件哈希并保留许可证），CMSIS-SVD 只含寄存器描述不含行为、且部分厂商许可限制再分发，不能直接随手打包进仓库。总线故障注入多数挂在 I²C 读写钩子上，与传感器模型内部解耦；完整扩展策略与待验证尖刺方案见本地产品计划的[板卡与器件扩展的资产策略](../../嵌入式验证平台产品计划.md)。
+- 模型与板卡扩展边界：现阶段支持 STM32F103C8 + SHT45/AHT20/BME280/HS3001（HS3001 的 F4 profile 尚未开放，`--mcu stm32f407 --sensor hs3001` 会被拒）。扩展流程已实战验证：锁上游模型（`tools/fetch_asset.py --repo`，HS3001 走真实 HTTP 路径入锁）→ 小步接入 emulator/judge（HS3001 的判定分支与 SHT45 同构：测量请求是零字节写、数据帧 4 字节、无 CRC、状态位在湿度字节高 2 位）→ `qualify --wiring` 全矩阵 → `export_demo.py` 导出 → 文档同步。`.repl` 模型类名带命名空间前缀（`Sensors.HS3001`）；写 `I2C.HS3001` 会让 Renode 1.17.1 平台加载卡死。CMSIS-SVD 只含寄存器描述不含行为、且部分厂商许可限制再分发，不能直接随手打包进仓库。总线故障注入多数挂在 I²C 读写钩子上，与传感器模型内部解耦；完整扩展策略见本地产品计划的[板卡与器件扩展的资产策略](../../嵌入式验证平台产品计划.md)。

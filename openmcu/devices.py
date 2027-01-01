@@ -67,7 +67,12 @@ AHT20 = Sensor("aht20", "AHT20", (0x38,), 7, 85, 2.2, 5.5, 80000, 81, 12,
                "ASAIR AHT20 v1.0（2021-05）· 表 2、3、§7.4、§8", "0xAC 33 00")
 BME280 = Sensor("bme280", "BME280", (0x76, 0x77), 8, 85, 1.71, 3.6, 9300, 10, 14,
                 (*COMMON, "frame"), "Bosch BME280 v1.24 · §1.1、§6.2、§9.1", "0xF4 ← 0x25")
-SENSORS = {s.key: s for s in (SHT45, AHT20, BME280)}
+# The measurement wait covers the 33.9 ms worst-case RH+T conversion at the
+# default 14-bit resolution (HS300x datasheet R36DS0010EU0701, section 6.4).
+HS3001 = Sensor("hs3001", "HS3001", (0x44,), 4, 85, 2.3, 5.5, 33900, 35, 6,
+                (*COMMON, "frame"), "Renesas HS300x R36DS0010EU0701（2021-08）· §6.5、6.6、6.7、7",
+                "测量请求（零字节写）→ 等待 → 读 4 字节")
+SENSORS = {s.key: s for s in (SHT45, AHT20, BME280, HS3001)}
 
 
 def device(name):
@@ -104,6 +109,8 @@ def board_bytes(sensor, address, clock_mhz=8):
     declaration = b"sht45: I2C.SHT45 @ i2c1 0x44"
     if data.count(declaration) != 1:
         raise ValueError("Unexpected STM32 board description")
-    model = "LabAht20" if sensor == AHT20 else "BME280"
-    line = f"{sensor.key}: I2C.{model} @ i2c1 {sensor.address(address):#x}"
+    # Keep the AHT20/BME280 declarations byte-for-byte for historical replay.
+    model = {"aht20": "I2C.LabAht20", "bme280": "I2C.BME280",
+             "hs3001": "Sensors.HS3001"}[sensor.key]
+    line = f"{sensor.key}: {model} @ i2c1 {sensor.address(address):#x}"
     return data.replace(declaration, line.encode("ascii"))

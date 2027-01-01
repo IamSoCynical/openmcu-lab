@@ -1,0 +1,859 @@
+{
+  "verdict": "FAIL",
+  "boot": "READY",
+  "counts": {
+    "FAIL": 9,
+    "PASS": 3
+  },
+  "codes": {
+    "BYTE_ORDER": 9,
+    "BUS_REPORTED": 2,
+    "STALE_REJECTED": 1
+  },
+  "hints": [
+    "多个样本符合高低字节倒置的计算结果。检查温度寄存器拼接，保留原始帧校验顺序。"
+  ],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 266864DC OK 10206 6001",
+      "tx": [
+        [
+          136,
+          136,
+          100086
+        ],
+        [
+          137,
+          137,
+          135100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          38,
+          38
+        ],
+        [
+          2,
+          104,
+          104
+        ],
+        [
+          3,
+          100,
+          100
+        ],
+        [
+          4,
+          220,
+          220
+        ]
+      ],
+      "original": "266864DC",
+      "delivered": "266864DC",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 2501,
+        "rh": 6001
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "266864DC",
+        "temp": 10206,
+        "rh": 6001
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 2,
+      "name": "温度下降",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 26685D18 OK -2430 6001",
+      "tx": [
+        [
+          136,
+          136,
+          160086
+        ],
+        [
+          137,
+          137,
+          195100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          38,
+          38
+        ],
+        [
+          2,
+          104,
+          104
+        ],
+        [
+          3,
+          93,
+          93
+        ],
+        [
+          4,
+          24,
+          24
+        ]
+      ],
+      "original": "26685D18",
+      "delivered": "26685D18",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 2001,
+        "rh": 6001
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "26685D18",
+        "temp": -2430,
+        "rh": 6001
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 3,
+      "name": "温度跳变",
+      "temp": 40,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 26687C34 OK -617 6001",
+      "tx": [
+        [
+          136,
+          136,
+          220086
+        ],
+        [
+          137,
+          137,
+          255100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          38,
+          38
+        ],
+        [
+          2,
+          104,
+          104
+        ],
+        [
+          3,
+          124,
+          124
+        ],
+        [
+          4,
+          52,
+          52
+        ]
+      ],
+      "original": "26687C34",
+      "delivered": "26687C34",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 4006,
+        "rh": 6001
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "26687C34",
+        "temp": -617,
+        "rh": 6001
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 4,
+      "name": "湿度量纲",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 285469F4 OK 11754 6302",
+      "tx": [
+        [
+          136,
+          136,
+          280086
+        ],
+        [
+          137,
+          137,
+          315100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          40,
+          40
+        ],
+        [
+          2,
+          84,
+          84
+        ],
+        [
+          3,
+          105,
+          105
+        ],
+        [
+          4,
+          244,
+          244
+        ]
+      ],
+      "original": "285469F4",
+      "delivered": "285469F4",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 2829,
+        "rh": 6302
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "285469F4",
+        "temp": 11754,
+        "rh": 6302
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 5,
+      "name": "负温与低湿",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 12E42AEC OK 11222 2952",
+      "tx": [
+        [
+          136,
+          136,
+          340086
+        ],
+        [
+          137,
+          137,
+          375100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          18,
+          18
+        ],
+        [
+          2,
+          228,
+          228
+        ],
+        [
+          3,
+          42,
+          42
+        ],
+        [
+          4,
+          236,
+          236
+        ]
+      ],
+      "original": "12E42AEC",
+      "delivered": "12E42AEC",
+      "wait_us": 35014,
+      "reference": {
+        "temp": -1233,
+        "rh": 2952
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "12E42AEC",
+        "temp": 11222,
+        "rh": 2952
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 6,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 00000010 OK -2969 0",
+      "tx": [
+        [
+          136,
+          136,
+          400086
+        ],
+        [
+          137,
+          137,
+          435100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          16,
+          16
+        ]
+      ],
+      "original": "00000010",
+      "delivered": "00000010",
+      "wait_us": 35014,
+      "reference": {
+        "temp": -3996,
+        "rh": 0
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "00000010",
+        "temp": -2969,
+        "rh": 0
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 7,
+      "name": "高温上界",
+      "temp": 85,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 3FFFC270 OK 3268 10000",
+      "tx": [
+        [
+          136,
+          136,
+          460086
+        ],
+        [
+          137,
+          137,
+          495100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          63,
+          63
+        ],
+        [
+          2,
+          255,
+          255
+        ],
+        [
+          3,
+          194,
+          194
+        ],
+        [
+          4,
+          112,
+          112
+        ]
+      ],
+      "original": "3FFFC270",
+      "delivered": "3FFFC270",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 8533,
+        "rh": 10000
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "3FFFC270",
+        "temp": 3268,
+        "rh": 10000
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+    },
+    {
+      "index": 8,
+      "name": "地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          136,
+          138,
+          520086
+        ]
+      ],
+      "rx": [],
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 1B855874 OK 3499 4300",
+      "tx": [
+        [
+          136,
+          136,
+          580086
+        ],
+        [
+          137,
+          137,
+          615100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          27,
+          27
+        ],
+        [
+          2,
+          133,
+          133
+        ],
+        [
+          3,
+          88,
+          88
+        ],
+        [
+          4,
+          116,
+          116
+        ]
+      ],
+      "original": "1B855874",
+      "delivered": "1B855874",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 1701,
+        "rh": 4300
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "1B855874",
+        "temp": 3499,
+        "rh": 4300
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。",
+      "recovery": false
+    },
+    {
+      "index": 10,
+      "name": "读地址无应答",
+      "temp": 14,
+      "rh": 60,
+      "fault": "busy",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          136,
+          136,
+          640086
+        ],
+        [
+          137,
+          139,
+          675100
+        ]
+      ],
+      "rx": [],
+      "wait_us": 35014,
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "PASS",
+      "code": "BUS_REPORTED",
+      "message": "已核对仿真地址无应答，固件报告了通信错误。"
+    },
+    {
+      "index": 11,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 342A6F50 OK 1184 8151",
+      "tx": [
+        [
+          136,
+          136,
+          700086
+        ],
+        [
+          137,
+          137,
+          735100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          52,
+          52
+        ],
+        [
+          2,
+          42,
+          42
+        ],
+        [
+          3,
+          111,
+          111
+        ],
+        [
+          4,
+          80,
+          80
+        ]
+      ],
+      "original": "342A6F50",
+      "delivered": "342A6F50",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 3175,
+        "rh": 8151
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "342A6F50",
+        "temp": 1184,
+        "rh": 8151
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "BYTE_ORDER",
+      "message": "交换温度高低字节可复算出该错误值，优先检查拼接顺序。",
+      "recovery": false
+    },
+    {
+      "index": 12,
+      "name": "陈旧帧拒绝",
+      "temp": 22.5,
+      "rh": 55.17,
+      "fault": "frame",
+      "raw": "634E60F8",
+      "expected": "BUSY",
+      "uart": "SAMPLE 634E60F8 BUSY",
+      "tx": [
+        [
+          136,
+          136,
+          760086
+        ],
+        [
+          137,
+          137,
+          795100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          35,
+          99
+        ],
+        [
+          2,
+          108,
+          78
+        ],
+        [
+          3,
+          96,
+          96
+        ],
+        [
+          4,
+          248,
+          248
+        ]
+      ],
+      "original": "236C60F8",
+      "delivered": "634E60F8",
+      "wait_us": 35014,
+      "observed": {
+        "status": "BUSY",
+        "raw": "634E60F8"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 4278190080,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "PASS",
+      "code": "STALE_REJECTED",
+      "message": "状态位显示数据已过期，固件拒绝了旧读数。"
+    }
+  ],
+  "warnings": [
+    "i2c1: Child address changed to 0x45, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."
+  ],
+  "startup": {
+    "tx": [
+      [
+        136,
+        136,
+        2002
+      ],
+      [
+        137,
+        137,
+        42007
+      ]
+    ],
+    "rx": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        3,
+        62,
+        62
+      ],
+      [
+        4,
+        16,
+        16
+      ]
+    ]
+  },
+  "variant": "swapped",
+  "label": "字节序颠倒",
+  "process": {
+    "pid": 23736,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 12.944
+  },
+  "files": {
+    "01.uart": "50930a7dd6d99877a1908cfd0bc7a6080e6be8334f0163b9b8038bbc26963504",
+    "02.uart": "77e8b780f14de9c04341a1e67674b9eb99063fc32ff2c0672889f1fc49cc603b",
+    "03.uart": "4e66311ca3257047154c790a0554397e293dc830f66b51e42ab050c9017ca39a",
+    "04.uart": "566315db1d455e6c3c873826e0b949722fcfcb51b704907ae74467d10e6a6255",
+    "05.uart": "297ea62604d47a572632e7fc88f46cee588cd04d0cc6278287e770ee646efaae",
+    "06.uart": "0cc13f25e92252ea83cf7d8ec3eccdf9e36baa10d3c2850d049c2622ed5cbb7b",
+    "07.uart": "ee928bd855e6c7d794101d4c753599cabdd0048e93a5a1604720a31c111c31ce",
+    "08.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "09.uart": "93f5dfb60f29df35ba03ddf20e12648440d1b4b0285578d80d6040a0272fb1ab",
+    "10.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "11.uart": "b10fb887a680a6a2d031d124d5a53e64d2066ffe4ce278a365e0dfc0fb39e15d",
+    "12.uart": "7152a17b0d4f9cd32c4304a6cf2a4b2962e54857f70296d8e6450388643a9328",
+    "boot.uart": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5",
+    "firmware.elf": "17dbd355fa32c963e35ceee86712a53a1b76bf192a934933bd960f88e7a9a0a3",
+    "lab.repl": "2291cc9f3475a5c5b783291cebafd5c8ec5e0b326a7d9ad4fc14a2901692a8dd",
+    "lab.resc": "0239d3d3ccdf07882f8bd234eb48fb5a16cf35b67dd0c91c9cfb7673d5b80d89",
+    "renode.log": "c48166f7cd8bb526ed7ed4d897f02fc18967b4c2a494a63258ea0d27ade0e02b"
+  },
+  "matched": true
+}

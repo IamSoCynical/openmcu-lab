@@ -2,6 +2,7 @@
 
 import struct
 from dataclasses import dataclass
+from fractions import Fraction
 
 from .scenarios import checksum
 
@@ -83,3 +84,52 @@ def bme_stimulus_matches(step, frame):
     expected_humidity = int(20650 + 17900 * step.rh / 100)
     return (int.from_bytes(frame[3:6], "big") == expected_adc << 4
             and int.from_bytes(frame[6:], "big") == expected_humidity)
+
+
+def hs300_stale(frame):
+    # HS300x datasheet section 6.7: 00 valid, 01 stale, 1x command/reset mode.
+    return (frame[0] & 0xC0) != 0
+
+
+def hs300_values(frame):
+    """Temperature and humidity in hundredths, per HS300x datasheet section 7."""
+    if len(frame) != 4:
+        raise ValueError("HS3001 needs status, two humidity and two temperature bytes")
+    humidity = ((frame[0] & 0x3F) << 8) | frame[1]
+    temperature = (((frame[2] << 8) | frame[3]) >> 2) & 0x3FFF
+    return (temperature * 16500 + 8191) // 16383 - 4000, (humidity * 10000 + 8191) // 16383
+
+
+def _hs300_code(value, offset, scale):
+    """Replicate Renode 1.17.1 HS3001.ConvertMeasurement for one channel.
+
+    The physical value is snapped to the 14-bit resolution grid
+    (value_count / floor(value_count / value)), converted, clamped and
+    rounded half to even — the same decimal pipeline the C# model runs.
+    """
+    v = Fraction(str(value))
+    if v == 0:
+        snapped = Fraction(0)
+    else:
+        step = (Fraction(16384) / v).__floor__()
+        snapped = Fraction(0) if step == 0 else Fraction(16384, step)
+    converted = Fraction(16383) * (snapped + offset) / scale
+    clamped = max(Fraction(0), min(Fraction(16383), converted))
+    return round(clamped)  # round(Fraction) rounds halves to even like C# Math.Round
+
+
+def hs300_stimulus_matches(step, frame):
+    """Check the model's own bytes, not the MCU result, against the stimulus."""
+    if hs300_stale(frame):
+        return False
+    humidity = _hs300_code(step.rh, 0, 100)
+    temperature = _hs300_code(step.temp, 40, 165) << 2
+    return (int.from_bytes(frame[0:2], "big") == humidity
+            and int.from_bytes(frame[2:4], "big") == temperature)
+
+
+def hs300_frame(temp, rh):
+    """The four bytes the Renode 1.17.1 model serves for one stimulus pair."""
+    humidity = _hs300_code(rh, 0, 100)
+    word = _hs300_code(temp, 40, 165) << 2
+    return bytes((humidity >> 8, humidity & 0xFF, word >> 8, word & 0xFF))

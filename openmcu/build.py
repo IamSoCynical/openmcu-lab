@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .devices import AHT20, BME280, SHT45
+from .devices import AHT20, BME280, HS3001, SHT45
 from .profiles import linker_script, port_f4_board
 from .scenarios import ROOT
 
@@ -42,6 +42,18 @@ CONTROLS = {
         "good": None, "stuck": _STUCK, "silent": _SILENT,
         "early": ("adapter.c", "delay_ms(10);", "delay_ms(1);"),
         "scale": ("adapter.c", "(data.humidity * 100u + 512u) / 1024u", "data.humidity / 10u"),
+    },
+    # The 14-bit conversion needs 33.9 ms; the early control reads after 1 ms.
+    # The stuck control masks at the baseline: 25 °C decodes to 25.01 °C here.
+    HS3001.key: {
+        "good": None,
+        "stuck": ("adapter.c", "    return SAMPLE_OK;",
+                  "    reading->temperature_centi = 2501;\n    return SAMPLE_OK;"),
+        "silent": _SILENT,
+        "early": ("adapter.c", "delay_ms(35);", "delay_ms(1);"),
+        "swapped": ("hs3001.c", "(((frame[2] << 8) | frame[3]) >> 2) & 0x3FFFu",
+                    "(((frame[3] << 8) | frame[2]) >> 2) & 0x3FFFu"),
+        "ignore_status": ("adapter.c", "if (hs3001_stale(frame))", "if (false)"),
     },
 }
 WIRING_CONTROLS = {

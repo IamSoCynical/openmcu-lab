@@ -5,13 +5,13 @@ from collections import Counter
 from dataclasses import asdict
 
 from .conversion import (RENODE_CALIBRATION, Calibration, aht_crc, aht_values,
-                         bme_stimulus_matches)
-from .devices import AHT20, BME280, SHT45
+                         bme_stimulus_matches, hs300_stimulus_matches, hs300_values)
+from .devices import AHT20, BME280, HS3001, SHT45
 from .scenarios import MIN_WAIT_US, physical_values, valid_checksums
 from .signals import resolve_signals, sample_memory
 from .wiring import check_wiring, update_timing
 
-SAMPLE = re.compile(r"SAMPLE ([A-Fa-f0-9]{12,16}) (CRC_ERROR|BUSY|OK (-?\d{1,7}) (-?\d{1,7}))")
+SAMPLE = re.compile(r"SAMPLE ([A-Fa-f0-9]{8,16}) (CRC_ERROR|BUSY|OK (-?\d{1,7}) (-?\d{1,7}))")
 EXPECTED_WRITE = [0x88, 0xFD, 0x89]
 BLOCKED = "BLOCKED"
 FAIL = "FAIL"
@@ -27,7 +27,7 @@ def parse_uart(text, sensor=SHT45):
     if not match:
         return None
     frame, status, temp, rh = match.groups()
-    if len(frame) != sensor.frame_bytes * 2 or (status == "BUSY" and sensor != AHT20):
+    if len(frame) != sensor.frame_bytes * 2 or (status == "BUSY" and sensor not in (AHT20, HS3001)):
         return None
     if temp is None:
         return {"status": status, "raw": frame.upper()}
@@ -60,12 +60,17 @@ def assess_output(record, step, delivered, sensor=SHT45, expected=None):
     if observed["status"] != step.expected_status:
         if step.expected_status == "CRC_ERROR" and observed["status"] == "OK":
             return FAIL, "BAD_CRC_ACCEPTED", "注入的校验错误已到达固件，但固件接受了该帧。"
+        if (step.expected_status == "BUSY" and observed["status"] == "OK"
+                and sensor == HS3001):
+            return FAIL, "BAD_STALE_ACCEPTED", "状态位显示数据已过期，但固件接受了旧读数。"
         return FAIL, "WRONG_STATUS", f"预期 {step.expected_status}，固件返回 {observed['status']}。"
     if observed["status"] == "CRC_ERROR":
         return PASS, "CRC_REJECTED", "已核对损坏的帧，固件拒绝了无效读数。"
     if observed["status"] == "BUS_ERROR":
         return PASS, "BUS_REPORTED", "已核对仿真地址无应答，固件报告了通信错误。"
     if observed["status"] == "BUSY":
+        if sensor == HS3001:
+            return PASS, "STALE_REJECTED", "状态位显示数据已过期，固件拒绝了旧读数。"
         return PASS, "BUSY_REJECTED", "状态字显示测量未结束，固件报告忙态并丢弃旧值。"
 
     if expected is None:
@@ -74,6 +79,10 @@ def assess_output(record, step, delivered, sensor=SHT45, expected=None):
         swapped = delivered[1::-1] + delivered[2:]
         if sensor == SHT45 and observed["temp"] == physical_values(swapped)[0]:
             return FAIL, "BYTE_ORDER", "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
+        if sensor == HS3001:
+            swapped = delivered[:2] + bytes(reversed(delivered[2:4])) + delivered[4:]
+            if observed["temp"] == hs300_values(swapped)[0]:
+                return FAIL, "BYTE_ORDER", "交换温度高低字节可复算出该错误值，优先检查拼接顺序。"
         return FAIL, "TEMPERATURE", "固件温度与原始字节独立换算结果不一致。"
     if observed["rh"] != expected[1]:
         return FAIL, "HUMIDITY", "固件湿度与原始字节独立换算结果不一致。"
@@ -184,6 +193,13 @@ def startup_evidence(trace, sensor, address, trim_hex=None):
                 or event_order(trace) != "TR"):
             return evidence, "需等待上电 100 ms 并读回 AHT20 状态 0x18，当前记录不足。"
         return evidence, None
+    if sensor == HS3001:
+        # One request-fetch cycle discards the first, invalid measurement.
+        if (written != [w, r] or len(received) != 4
+                or tx[1][2] - tx[0][2] < sensor.wait_us
+                or event_order(trace) != "TTRRRR"):
+            return evidence, "需一次测量请求（写事务）、等待至少 35 ms 后读 4 字节丢弃，当前记录不足。"
+        return evidence, None
     expected = [w, 0xD0, r, w, 0xE0, 0xB6, w, 0xF3, r, w, 0x88, r, w, 0xE1, r, w, 0xF2, 1]
     order = "TTTR" + "TTT" + "TTTR" + "TTT" + "R" * 26 + "TTT" + "R" * 7 + "TTT"
     if (written != expected or len(received) != 35 or received[:2] != b"\x60\x00"
@@ -199,7 +215,62 @@ def startup_evidence(trace, sensor, address, trim_hex=None):
     return evidence, None
 
 
+def judge_hs3001(record, step, trace, sensor, address):
+    """HS3001: a zero-length write requests the conversion, then one fetch."""
+    tx, rx = record["tx"], record["rx"]
+    w, r = address << 1, (address << 1) | 1
+    sent = [item[0] for item in tx]
+    reached = [item[1] for item in tx]
+    nack = f"0x{address ^ 1:X}, but target is not registered"
+    if step.fault == "absent":
+        if (sent != [w] or reached != [w ^ 2] or rx or nack not in trace):
+            return BLOCKED, "MISSED_INJECTION", "未证实空地址注入和无应答，无法判定本次恢复。"
+        return assess_output(record, step, b"", sensor)
+    if sent == [w]:
+        return BLOCKED, "INCOMPLETE_COMMAND", "总线命令不完整，检查设备地址及驱动的读取路径。"
+    if sent != [w, r]:
+        return FAIL, "COMMAND", f"本例约定 {sensor.part} 采样命令 {sensor.command}，请核对实际写入序列。"
+    if step.fault == "busy":
+        if (reached != [w, r ^ 2] or rx or nack not in trace):
+            return BLOCKED, "MISSED_INJECTION", "未证实读地址无应答，无法判定本次恢复。"
+        record["wait_us"] = tx[1][2] - tx[0][2]
+        return assess_output(record, step, b"", sensor)
+    if reached != sent:
+        return BLOCKED, "BAD_TRACE", "采样命令被意外改变。"
+    if [item[0] for item in rx] != list(range(1, sensor.frame_bytes + 1)):
+        return BLOCKED, "INCOMPLETE_FRAME", f"读取记录应含 {sensor.frame_bytes} 个连续字节。"
+    if event_order(trace) != "TTRRRR":
+        return BLOCKED, "BAD_TRACE", "寄存器读写顺序与本次采样协议不符。"
+    original = bytes(row[1] for row in rx)
+    delivered = bytes(row[2] for row in rx)
+    record["original"] = original.hex().upper()
+    record["delivered"] = delivered.hex().upper()
+    if step.raw:
+        if delivered != bytes.fromhex(step.raw):
+            return BLOCKED, "FRAME_NOT_DELIVERED", "实际送达的帧与先前的串口记录不同。"
+    elif any(old != new for _, old, new in rx):
+        return BLOCKED, "MISSED_INJECTION", "实际送入固件的字节与场景要求不一致。"
+    record["wait_us"] = tx[1][2] - tx[0][2]
+    if record["wait_us"] < sensor.wait_us:
+        decoded = observation(record, sensor)
+        if not decoded:
+            return BLOCKED, "NO_OBSERVATION", "提前请求后未获得可判定的串口记录。"
+        record["observed"] = decoded
+        return FAIL, "EARLY_READ", f"固定等待不足，当前 {sensor.part} 场景要求至少 {sensor.wait_us / 1000:g} ms。"
+    if step.raw:
+        values = (round(step.temp * 100), round(step.rh * 100))
+    else:
+        if not hs300_stimulus_matches(step, original):
+            return BLOCKED, "STIMULUS", "HS3001 原始帧与设定刺激不符，先检查刺激条件。"
+        values = hs300_values(original)
+    if step.expected_status == "OK":
+        record["reference"] = dict(temp=values[0], rh=values[1])
+    return assess_output(record, step, delivered, sensor, values)
+
+
 def judge_peripheral(record, step, trace, sensor, address, calibration):
+    if sensor == HS3001:
+        return judge_hs3001(record, step, trace, sensor, sensor.address(address))
     tx, rx = record["tx"], record["rx"]
     w, r = address << 1, (address << 1) | 1
     command = [w, 0xAC, 0x33, 0, r] if sensor == AHT20 else [w, 0xF4, 0x25, w, 0xF7, r]

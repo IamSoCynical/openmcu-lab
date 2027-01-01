@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .build import (CONTROLS, SOURCES, WIRING_CONTROLS, build_cube, build_example, check_elf, find_gcc,
                     find_renode, firmware_choices, sha, version)
-from .devices import AHT20, RCC_MODEL, SHT45, board_bytes, device
+from .devices import AHT20, HS3001, RCC_MODEL, SHT45, board_bytes, device
 from .emulator import profile_board_bytes, script, simulate
 from .judge import BLOCKED, FAIL, inspect_run
 from .profiles import F4_WIRING_VARIANTS, profile as mcu_profile_by_key, variants_for
@@ -36,6 +36,7 @@ LABELS = {
     "after": "修改后",
     "project": "独立驱动工程",
     "ignore_busy": "忽略忙状态",
+    "ignore_status": "忽略状态位",
     "overflow": "32 位乘法溢出",
     "scale": "湿度量纲错误",
     "push_pull": "引脚误设推挽",
@@ -74,6 +75,25 @@ def expected_codes(variant, sensor=SHT45, mcu_profile=None):
 
 def peripheral_codes(variant, sensor):
     # Freeze the expected outcomes separately from the simulator and the verdict code.
+    if sensor == HS3001:
+        # Steps 8/10 are bus faults, step 12 replays a stale-status frame.
+        count = 12
+        if variant == "silent":
+            return ["BOOT"] * count
+        faults = {8: "BUS_REPORTED", 10: "BUS_REPORTED", 12: "STALE_REJECTED"}
+        result = []
+        for i in range(1, count + 1):
+            code = faults.get(i, "MEASURED")
+            if variant == "early" and code != "BUS_REPORTED":
+                code = "EARLY_READ"
+            elif variant == "stuck" and code == "MEASURED" and i != 1:
+                code = "TEMPERATURE"
+            elif variant == "swapped" and code == "MEASURED":
+                code = "BYTE_ORDER"
+            elif variant == "ignore_status" and code == "STALE_REJECTED":
+                code = "BAD_STALE_ACCEPTED"
+            result.append(code)
+        return result
     if sensor == AHT20:
         faults = {4: "CRC_REJECTED", 6: "BUSY_REJECTED", 8: "BUS_REPORTED", 10: "BUS_REPORTED"}
         count = 14

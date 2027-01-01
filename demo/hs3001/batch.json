@@ -1,0 +1,199 @@
+{
+  "run": "20270101-192211-controls-29eepi0y",
+  "created_utc": "2027-01-01T11:22:11+00:00",
+  "mode": "qualify",
+  "renode": "Renode v1.17.1",
+  "compiler": "arm-none-eabi-gcc.exe (xPack GNU Arm Embedded GCC x86_64) 12.3.1 20230626",
+  "scenario_sha256": "f08a0c44218f13e93d5f5ebe7a68ec8d3675716f8b553f01078b0a5bba517a71",
+  "experiment_sha256": "0239d3d3ccdf07882f8bd234eb48fb5a16cf35b67dd0c91c9cfb7673d5b80d89",
+  "sensor": "hs3001",
+  "address": 68,
+  "projects": {
+    "good": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "stuck": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "4b0ee3efd6db1b77d03c65e59fd645fa421afbf196715a622f34c185b33fe6cc",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "silent": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "early": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "781a0fce70e6a7e17165f2d2719b4cea66c21c4b74897a517592538d0127872f",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "swapped": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "08d1cfdd9535617d47086888c7adfe5c8412fbede719b32af17261a34c15a415",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "ignore_status": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "a54b10f84ad777530daaaf66c3629f4cd3e0ba0079974adcdadab9aa85636e52",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "push_pull": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "no_clock": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "divider": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "rise": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    },
+    "clock_values": {
+      "sensor": "hs3001",
+      "transport": "register",
+      "sources": [
+        "adapter.c",
+        "hs3001.c"
+      ],
+      "include_dirs": [],
+      "defines": {},
+      "files": {
+        "adapter.c": "1ddc5fe22ec1d1156bbad26f719f8fd8783e4176a824785c15a019f62babd06d",
+        "hs3001.c": "07af59b41a77d6bd04a9d15554508dc131db067e57de2a2f02e515287e6c4082",
+        "hs3001.h": "49cadc8d7ff9b49b8491e3611cf45291f946186048c47c7875f136a745d00bd2"
+      }
+    }
+  },
+  "audit": true,
+  "board_sha256": "2291cc9f3475a5c5b783291cebafd5c8ec5e0b326a7d9ad4fc14a2901692a8dd",
+  "model_sha256": null,
+  "steps": 12,
+  "rounds": 1,
+  "jobs": 6,
+  "images": {
+    "good": "2e8dfe2228cd8af9f7ed840715faa44b5f9562396c36d4ccc359fe08589313c3",
+    "stuck": "7a4954e914714761ed4237285101667ac43f2fbf20eb82fd60223ca4973d0f9a",
+    "silent": "746c8c480eae8780a765553cf855d5fe5d3ebdb497444c0351606cf227ed484e",
+    "early": "f747b8a181c80739600f5d0703f8377edad07fa37f2b314e480c254197107bfd",
+    "swapped": "17dbd355fa32c963e35ceee86712a53a1b76bf192a934933bd960f88e7a9a0a3",
+    "ignore_status": "aa7069d9ec82fe0b90445976de3286fdd87d332965a2e97179023befc13a1f78",
+    "push_pull": "c121ec8056653a344813337e57c52bcfe7717b95b5c4637451cd9acaa185f459",
+    "no_clock": "f2f4ee09c4269f28dac130096f089e439d6e3d88abe9f051a0978cbe24389dbf",
+    "divider": "1b7c0a7cfddae07b7cc07e78b25a0edc7a832d0c2def8159494a4c62f8190aec",
+    "rise": "2ecf384f747c9c33959a49b7bdaedb0c41bdede17d4c917d057f83042ee4473c",
+    "clock_values": "f7e201b51a1cda3793f16fd5cbaa183be96041171f61cc602a92ed2cdab1f74e"
+  },
+  "entries": [],
+  "wiring_controls": true
+}

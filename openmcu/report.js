@@ -20,14 +20,17 @@ const fields = {
   aht20: ["状态字", "湿度 [19:12]", "湿度 [11:4]", "湿度 [3:0] · 温度 [19:16]",
           "温度 [15:8]", "温度 [7:0]", "整帧校验"],
   bme280: ["气压 MSB", "气压 LSB", "气压 XLSB", "温度 MSB", "温度 LSB", "温度 XLSB",
-           "湿度 MSB", "湿度 LSB"]
+           "湿度 MSB", "湿度 LSB"],
+  hs3001: ["状态·湿度 [13:8]", "湿度 [7:0]", "温度 [15:8]", "温度 [7:2] · 00"]
 };
 const limits = {
   sht45: "Renode SHT45 可直接返回数据，额外检查固定等待策略。最慢转换场景按 8.3 ms 窗口模拟无应答，帧回放直接送入 6 个指定字节。",
   aht20: "本地 AHT20 模型模拟上电已校准、单次测量、80 ms 等待和忙状态。CRC 覆盖状态与数据。未校准器件及忙态轮询策略待验证。",
-  bme280: "Renode BME280 使用合成校准参数。按 0x88 和 0xE1 两段实读数据复算温湿度，气压仅作占位。读地址故障后，脚本清理模型残留的寄存器指针。"
+  bme280: "Renode BME280 使用合成校准参数。按 0x88 和 0xE1 两段实读数据复算温湿度，气压仅作占位。读地址故障后，脚本清理模型残留的寄存器指针。",
+  hs3001: "Renode HS3001 在读突发时返回 4 字节有效帧。测量请求为零字节写，模型不计时：14 位转换最慢 33.9 ms 由固件等待与判定共同把关，陈旧状态位经帧回放检查。"
 };
 const presetNames = {sht45: "SHT45 基础验证", aht20: "AHT20 协议验证", bme280: "BME280 补偿验证",
+                     hs3001: "HS3001 状态位验证",
                      swap: "换型共用输入", timing: "最慢转换对照", recovery: "连续异常与恢复"};
 const drivers = {"bosch-bme280":"Bosch SensorAPI","sensirion-sht4x":"Sensirion SHT4x",
                  "libdriver-aht20":"LibDriver AHT20",project:"独立工程", external:"外部 ELF"};
@@ -62,7 +65,7 @@ function payload(key) {
 }
 let selected = Math.max(0, payload(variant).rows.findIndex(row => row.verdict !== "PASS"));
 const scenario = payload(variant).rows.map(({name, temp, rh, fault, raw, trim}) => ({name, temp, rh, fault, raw, trim}));
-const rawLimits = {sht45:[-45,130],aht20:[-50,150],bme280:[-40,85]};
+const rawLimits = {sht45:[-45,130],aht20:[-50,150],bme280:[-40,85],hs3001:[-40,85]};
 let running = false;
 let staged = null;
 let invalidBus = false;

@@ -1,0 +1,854 @@
+{
+  "verdict": "FAIL",
+  "boot": "READY",
+  "counts": {
+    "FAIL": 12
+  },
+  "codes": {
+    "PIN_MODE": 12
+  },
+  "hints": [],
+  "rows": [
+    {
+      "index": 1,
+      "name": "室温基准",
+      "temp": 25,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 266864DC OK 2501 6001",
+      "tx": [
+        [
+          136,
+          136,
+          100086
+        ],
+        [
+          137,
+          137,
+          135100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          38,
+          38
+        ],
+        [
+          2,
+          104,
+          104
+        ],
+        [
+          3,
+          100,
+          100
+        ],
+        [
+          4,
+          220,
+          220
+        ]
+      ],
+      "original": "266864DC",
+      "delivered": "266864DC",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 2501,
+        "rh": 6001
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "266864DC",
+        "temp": 2501,
+        "rh": 6001
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 2,
+      "name": "温度下降",
+      "temp": 20,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 26685D18 OK 2001 6001",
+      "tx": [
+        [
+          136,
+          136,
+          160086
+        ],
+        [
+          137,
+          137,
+          195100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          38,
+          38
+        ],
+        [
+          2,
+          104,
+          104
+        ],
+        [
+          3,
+          93,
+          93
+        ],
+        [
+          4,
+          24,
+          24
+        ]
+      ],
+      "original": "26685D18",
+      "delivered": "26685D18",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 2001,
+        "rh": 6001
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "26685D18",
+        "temp": 2001,
+        "rh": 6001
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 3,
+      "name": "温度跳变",
+      "temp": 40,
+      "rh": 60,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 26687C34 OK 4006 6001",
+      "tx": [
+        [
+          136,
+          136,
+          220086
+        ],
+        [
+          137,
+          137,
+          255100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          38,
+          38
+        ],
+        [
+          2,
+          104,
+          104
+        ],
+        [
+          3,
+          124,
+          124
+        ],
+        [
+          4,
+          52,
+          52
+        ]
+      ],
+      "original": "26687C34",
+      "delivered": "26687C34",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 4006,
+        "rh": 6001
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "26687C34",
+        "temp": 4006,
+        "rh": 6001
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 4,
+      "name": "湿度量纲",
+      "temp": 28.25,
+      "rh": 63,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 285469F4 OK 2829 6302",
+      "tx": [
+        [
+          136,
+          136,
+          280086
+        ],
+        [
+          137,
+          137,
+          315100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          40,
+          40
+        ],
+        [
+          2,
+          84,
+          84
+        ],
+        [
+          3,
+          105,
+          105
+        ],
+        [
+          4,
+          244,
+          244
+        ]
+      ],
+      "original": "285469F4",
+      "delivered": "285469F4",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 2829,
+        "rh": 6302
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "285469F4",
+        "temp": 2829,
+        "rh": 6302
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 5,
+      "name": "负温与低湿",
+      "temp": -12.34,
+      "rh": 29.5,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 12E42AEC OK -1233 2952",
+      "tx": [
+        [
+          136,
+          136,
+          340086
+        ],
+        [
+          137,
+          137,
+          375100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          18,
+          18
+        ],
+        [
+          2,
+          228,
+          228
+        ],
+        [
+          3,
+          42,
+          42
+        ],
+        [
+          4,
+          236,
+          236
+        ]
+      ],
+      "original": "12E42AEC",
+      "delivered": "12E42AEC",
+      "wait_us": 35014,
+      "reference": {
+        "temp": -1233,
+        "rh": 2952
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "12E42AEC",
+        "temp": -1233,
+        "rh": 2952
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 6,
+      "name": "低温下界",
+      "temp": -40,
+      "rh": 0,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 00000010 OK -3996 0",
+      "tx": [
+        [
+          136,
+          136,
+          400086
+        ],
+        [
+          137,
+          137,
+          435100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          16,
+          16
+        ]
+      ],
+      "original": "00000010",
+      "delivered": "00000010",
+      "wait_us": 35014,
+      "reference": {
+        "temp": -3996,
+        "rh": 0
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "00000010",
+        "temp": -3996,
+        "rh": 0
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 7,
+      "name": "高温上界",
+      "temp": 85,
+      "rh": 100,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 3FFFC270 OK 8533 10000",
+      "tx": [
+        [
+          136,
+          136,
+          460086
+        ],
+        [
+          137,
+          137,
+          495100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          63,
+          63
+        ],
+        [
+          2,
+          255,
+          255
+        ],
+        [
+          3,
+          194,
+          194
+        ],
+        [
+          4,
+          112,
+          112
+        ]
+      ],
+      "original": "3FFFC270",
+      "delivered": "3FFFC270",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 8533,
+        "rh": 10000
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "3FFFC270",
+        "temp": 8533,
+        "rh": 10000
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 8,
+      "name": "地址无应答",
+      "temp": 17,
+      "rh": 43,
+      "fault": "absent",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          136,
+          138,
+          520086
+        ]
+      ],
+      "rx": [],
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 9,
+      "name": "通信恢复",
+      "temp": 17,
+      "rh": 43,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 1B855874 OK 1701 4300",
+      "tx": [
+        [
+          136,
+          136,
+          580086
+        ],
+        [
+          137,
+          137,
+          615100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          27,
+          27
+        ],
+        [
+          2,
+          133,
+          133
+        ],
+        [
+          3,
+          88,
+          88
+        ],
+        [
+          4,
+          116,
+          116
+        ]
+      ],
+      "original": "1B855874",
+      "delivered": "1B855874",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 1701,
+        "rh": 4300
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "1B855874",
+        "temp": 1701,
+        "rh": 4300
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。",
+      "recovery": false
+    },
+    {
+      "index": 10,
+      "name": "读地址无应答",
+      "temp": 14,
+      "rh": 60,
+      "fault": "busy",
+      "expected": "BUS_ERROR",
+      "uart": "BUS_ERROR",
+      "tx": [
+        [
+          136,
+          136,
+          640086
+        ],
+        [
+          137,
+          139,
+          675100
+        ]
+      ],
+      "rx": [],
+      "wait_us": 35014,
+      "observed": {
+        "status": "BUS_ERROR"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    },
+    {
+      "index": 11,
+      "name": "独立复核点",
+      "temp": 31.73,
+      "rh": 81.25,
+      "fault": "none",
+      "expected": "OK",
+      "uart": "SAMPLE 342A6F50 OK 3175 8151",
+      "tx": [
+        [
+          136,
+          136,
+          700086
+        ],
+        [
+          137,
+          137,
+          735100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          52,
+          52
+        ],
+        [
+          2,
+          42,
+          42
+        ],
+        [
+          3,
+          111,
+          111
+        ],
+        [
+          4,
+          80,
+          80
+        ]
+      ],
+      "original": "342A6F50",
+      "delivered": "342A6F50",
+      "wait_us": 35014,
+      "reference": {
+        "temp": 3175,
+        "rh": 8151
+      },
+      "observed": {
+        "status": "OK",
+        "raw": "342A6F50",
+        "temp": 3175,
+        "rh": 8151
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。",
+      "recovery": false
+    },
+    {
+      "index": 12,
+      "name": "陈旧帧拒绝",
+      "temp": 22.5,
+      "rh": 55.17,
+      "fault": "frame",
+      "raw": "634E60F8",
+      "expected": "BUSY",
+      "uart": "SAMPLE 634E60F8 BUSY",
+      "tx": [
+        [
+          136,
+          136,
+          760086
+        ],
+        [
+          137,
+          137,
+          795100
+        ]
+      ],
+      "rx": [
+        [
+          1,
+          35,
+          99
+        ],
+        [
+          2,
+          108,
+          78
+        ],
+        [
+          3,
+          96,
+          96
+        ],
+        [
+          4,
+          248,
+          248
+        ]
+      ],
+      "original": "236C60F8",
+      "delivered": "634E60F8",
+      "wait_us": 35014,
+      "observed": {
+        "status": "BUSY",
+        "raw": "634E60F8"
+      },
+      "wiring": {
+        "CR2": 8,
+        "CCR": 40,
+        "TRISE": 9,
+        "APB2ENR": 16397,
+        "APB1ENR": 2097152,
+        "GPIOB_CRL": 3137339392,
+        "CFGR": 0,
+        "CR1": 1,
+        "FREQ": 8
+      },
+      "verdict": "FAIL",
+      "code": "PIN_MODE",
+      "message": "PB6 未配置为复用开漏输出，检查 GPIOB_CRL。"
+    }
+  ],
+  "warnings": [
+    "i2c1: Child address changed to 0x45, but target is not registered",
+    "i2c1: Unhandled write to offset 0x0. Unhandled bits: [10] when writing value 0x501. Tags: ACK (0x1).",
+    "i2c1: Unhandled write to offset 0x1C. Unhandled bits: [3, 5] when writing value 0x28. Tags: CCR (0x28).",
+    "i2c1: Unhandled write to offset 0x20. Unhandled bits: [0, 3] when writing value 0x9. Tags: TRISE (0x9)."
+  ],
+  "startup": {
+    "tx": [
+      [
+        136,
+        136,
+        2002
+      ],
+      [
+        137,
+        137,
+        42007
+      ]
+    ],
+    "rx": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        3,
+        62,
+        62
+      ],
+      [
+        4,
+        16,
+        16
+      ]
+    ]
+  },
+  "variant": "push_pull",
+  "label": "引脚误设推挽",
+  "process": {
+    "pid": 22052,
+    "exit": 0,
+    "timeout": false,
+    "seconds": 13.12
+  },
+  "files": {
+    "01.uart": "67f6f0df2dda463e6d2149fb18edf12145c8fe7845e65ec86e0a0837113eb8b2",
+    "02.uart": "b837f298d99cfb6043c6e7cd018d0457497caacfb64014b0f91b9a84e95e9641",
+    "03.uart": "67d27e4a17c7b89ca54ef70d8c5a7019792e4c59584409eafaee6364814ba883",
+    "04.uart": "d8c800ed8cbd604ee109558735675bc5fa52bfbb493b3a695d229c6b28b9cabe",
+    "05.uart": "56a7fdd81eed0ca146f337cf59c1e4c61270c69a7cace415a11bb1cb234dfc15",
+    "06.uart": "029fe659953f8937800ba5bdf5f14b7e05faab777838b39874a1dd44d94469cb",
+    "07.uart": "78615c7620a1b3bc3e19e4e97e1c612e747cd3d94824bec36f9fb079c058204f",
+    "08.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "09.uart": "647d9635449ad6dd3ad8b723000f26b43810ba26bf335a9c6a0d05876ea6879e",
+    "10.uart": "57c49cf3346c38968eff71807d58f400f29d177c47f7d7bc2e47729085017e73",
+    "11.uart": "dc67cb86fd74a84b6643206b7806d5e62492c8752961fc8bc3a62a995049aff7",
+    "12.uart": "7152a17b0d4f9cd32c4304a6cf2a4b2962e54857f70296d8e6450388643a9328",
+    "boot.uart": "3dfa3fb239f56c778a1e9b33eb31328349edd155a95806dac4378904e88527e5",
+    "firmware.elf": "c121ec8056653a344813337e57c52bcfe7717b95b5c4637451cd9acaa185f459",
+    "lab.repl": "2291cc9f3475a5c5b783291cebafd5c8ec5e0b326a7d9ad4fc14a2901692a8dd",
+    "lab.resc": "0239d3d3ccdf07882f8bd234eb48fb5a16cf35b67dd0c91c9cfb7673d5b80d89",
+    "renode.log": "acafe43b7ff4c49a1e619b039255dfd818caef11daa9a431bc0971436fbe01a3"
+  },
+  "matched": true
+}

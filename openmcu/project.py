@@ -9,7 +9,7 @@ from pathlib import Path
 from .build import (CONTROLS, RUNTIME, WIRING_CONTROLS, compile_elf, cube_options, firmware_choices,
                     mutate, sha)
 from .profiles import linker_script, port_f4_board
-from .devices import AHT20, BME280, SHT45, Sensor, device
+from .devices import AHT20, BME280, HS3001, SHT45, Sensor, device
 from .discovery import discover
 from .scenarios import ROOT
 
@@ -194,6 +194,9 @@ def test_plan(sensor, address, project=None, clock_mhz=8):
     elif sensor == AHT20:
         covers.extend(["上电状态 0x18", "忙状态拒绝旧数据", "整帧 CRC"])
         pending.extend(["未校准器件初始化", "轮询重试策略"])
+    elif sensor == HS3001:
+        covers.extend(["测量请求写事务", "35 ms 转换等待", "状态位与陈旧数据拒绝"])
+        pending.extend(["编程模式与分辨率设置", "实测精度"])
     else:
         covers.extend(["温度 CRC", "湿度 CRC", "固定等待时间"])
         pending.append("实际忙态轮询")

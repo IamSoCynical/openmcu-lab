@@ -29,8 +29,10 @@ class Step:
         if not self.name.isprintable():
             raise ValueError("Scenario labels must be printable")
         if self.fault == "frame":
-            if not isinstance(self.raw, str) or not re.fullmatch(r"(?:[a-fA-F0-9]{2}){6,8}", self.raw):
-                raise ValueError("A captured frame needs 6, 7 or 8 bytes of hex")
+            if not isinstance(self.raw, str) or not re.fullmatch(r"(?:[a-fA-F0-9]{2}){4,8}", self.raw):
+                raise ValueError("A captured frame needs 4, 6, 7 or 8 bytes of hex")
+            if len(self.raw) == 8 and int(self.raw[:2], 16) >> 6 > 1:
+                raise ValueError("HS3001 status bits 1x mean command or reset mode, not data")
             t, rh = captured_values(bytes.fromhex(self.raw), self.trim)
             if (self.temp, self.rh) != (t / 100, rh / 100):
                 raise ValueError("The reference values must be derived from the recorded bytes")
@@ -38,7 +40,7 @@ class Step:
             raise ValueError("Captured frames cannot be combined with fault injection")
         limits = (-40, 125)
         if self.raw:
-            limits = {12: (-45, 130), 14: (-50, 150), 16: (-40, 85)}[len(self.raw)]
+            limits = {8: (-40, 85), 12: (-45, 130), 14: (-50, 150), 16: (-40, 85)}[len(self.raw)]
         for value, low, high, label in ((self.temp, *limits, "temp"), (self.rh, 0, 100, "rh")):
             if type(value) not in (int, float) or not low <= value <= high:
                 raise ValueError(f"{label} must be a number in [{low}, {high}]")
@@ -65,6 +67,9 @@ class Step:
             return "CRC_ERROR"
         if self.raw:
             raw = bytes.fromhex(self.raw)
+            if len(raw) == 4:
+                # HS3001 status bits: 00 valid, 01 stale (1x is rejected on input).
+                return "BUSY" if raw[0] >> 6 == 1 else "OK"
             if len(raw) == 6 and not valid_checksums(raw):
                 return "CRC_ERROR"
             if len(raw) == 7 and checksum(raw[:6]) != raw[6]:
@@ -120,7 +125,9 @@ def physical_values(frame):
 
 
 def captured_values(frame, trim=None):
-    from .conversion import Calibration, aht_values
+    from .conversion import Calibration, aht_values, hs300_values
+    if len(frame) == 4:
+        return hs300_values(frame)
     if len(frame) == 8:
         if not isinstance(trim, str) or not re.fullmatch(r"[a-fA-F0-9]{66}", trim):
             raise ValueError("BME280 replay requires both calibration blocks, 33 bytes in hex")

@@ -4,8 +4,8 @@ import math
 import re
 import time
 
-from .conversion import aht_crc
-from .devices import AHT20, BME280, SHT45, device
+from .conversion import aht_crc, hs300_stale
+from .devices import AHT20, BME280, HS3001, SHT45, device
 from .judge import BLOCKED, FAIL, PASS, parse_uart
 from .scenarios import MAX_STEPS, Step, captured_values, valid_checksums
 
@@ -93,8 +93,13 @@ def check_uart_line(text, sensor=SHT45, trim=None):
         return FAIL, "BUSY_REPORTED" if item["status"] == "BUSY" else "BUSY_ACCEPTED"
     if sensor == BME280 and trim is None:
         return BLOCKED, "MISSING_CALIBRATION"
-    crc_ok = sensor == BME280 or (aht_crc(frame) if sensor == AHT20 else valid_checksums(frame))
+    if sensor == HS3001:
+        crc_ok = not hs300_stale(frame)
+    else:
+        crc_ok = sensor == BME280 or (aht_crc(frame) if sensor == AHT20 else valid_checksums(frame))
     if not crc_ok:
+        if sensor == HS3001:
+            return FAIL, "STALE_REJECTED" if item["status"] == "BUSY" else "BAD_STALE_ACCEPTED"
         return FAIL, "CORRUPT_REJECTED" if item["status"] == "CRC_ERROR" else "BAD_CRC_ACCEPTED"
     if item["status"] != "OK":
         return FAIL, "VALID_DATA_REJECTED"
@@ -134,7 +139,7 @@ def review(lines, source, sensor=SHT45, trim=None):
     return {
         "source": source, "verdict": verdict, "rows": rows, "sensor": sensor.key, "trim": trim,
         "scope": "UART consistency only, temperature and RH within one display count. "
-                 "CRC on SHT45 and AHT20. BME280 needs captured trim data.",
+                 "CRC on SHT45 and AHT20, status bits on HS3001. BME280 needs captured trim data.",
         "pending": ["physical reference accuracy", "electrical timing", "observed bus traffic"],
     }
 

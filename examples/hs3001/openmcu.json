@@ -1,0 +1,4 @@
+{
+  "sensor": "hs3001",
+  "sources": ["adapter.c", "hs3001.c"]
+}

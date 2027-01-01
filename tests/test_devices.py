@@ -8,8 +8,9 @@ import unittest
 from pathlib import Path
 
 from openmcu.bench import check_bus, compare_bus, recorded_steps, review
-from openmcu.conversion import Calibration, RENODE_CALIBRATION, aht_crc, aht_values, signed12
-from openmcu.devices import AHT20, BME280, SHT45
+from openmcu.conversion import (Calibration, RENODE_CALIBRATION, aht_crc, aht_values,
+                                hs300_frame, hs300_stale, hs300_values, signed12)
+from openmcu.devices import AHT20, BME280, HS3001, SHT45
 from openmcu.diagnosis import diagnose
 from openmcu.discovery import read_configuration
 from openmcu.emulator import script
@@ -80,6 +81,29 @@ class PhysicalFrames(unittest.TestCase):
             parse_steps([{**step.record(), "trim": "ff"}])
         self.assertIn("position = ix - 2", script([step], BME280))
 
+    def test_hs3001_status_bits_and_model_frames(self):
+        # The Renode 1.17.1 model snaps the stimulus to the 14-bit grid, so
+        # 25 °C decodes to 25.01 °C. The replication matches byte for byte.
+        frame = hs300_frame(25, 60)
+        self.assertEqual(frame.hex().upper(), "266864DC")
+        self.assertEqual(hs300_values(frame), (2501, 6001))
+        self.assertEqual(hs300_values(bytes.fromhex("00000010")), (-3996, 0))
+        self.assertFalse(hs300_stale(frame))
+        stale = bytes.fromhex("634E60F8")
+        self.assertTrue(hs300_stale(stale))
+        self.assertEqual(hs300_values(stale), (2250, 5517))
+        step = Step("陈旧", 22.5, 55.17, "frame", stale.hex().upper())
+        self.assertEqual(step.expected_status, "BUSY")
+        fresh = Step("有效", 22.5, 55.17, "frame", "234E60F8")
+        self.assertEqual(fresh.expected_status, "OK")
+        with self.assertRaises(ValueError):
+            Step("命令态", 1, 1, "frame", "C34E60F8")
+        self.assertEqual(parse_uart(f"SAMPLE {stale.hex().upper()} BUSY", HS3001)["status"], "BUSY")
+        self.assertIsNone(parse_uart(f"SAMPLE {stale.hex().upper()} BUSY", SHT45))
+        replayed = recorded_steps(review([f"SAMPLE {stale.hex().upper()} BUSY"], "file", HS3001))[0]
+        self.assertEqual((replayed.temp, replayed.rh), (22.5, 55.17))
+        HS3001.validate([replayed, step, fresh])
+
     def test_boot_calibration_cannot_be_assumed(self):
         trace = (DEMO / "bme280/good/r01/renode.log").read_text(encoding="utf-8").split("LAB CASE 1")[0]
         self.assertIsNone(startup_evidence(trace, BME280, 0x76)[1])
@@ -101,9 +125,13 @@ class PhysicalFrames(unittest.TestCase):
 class SelectionAndProject(unittest.TestCase):
     def test_swap_does_not_count_other_candidates_as_occupied(self):
         pre = compare_bus(select_sensors(), ["adc=0x44"], 3.3, 20)
-        self.assertEqual([v["verdict"] for v in pre.values()], ["FAIL","FAIL","PASS"])
+        self.assertEqual([v["verdict"] for v in pre.values()],
+                         ["FAIL","FAIL","PASS","FAIL"])
         self.assertFalse(pre["aht20"]["conflicts"])
         self.assertEqual(pre["bme280"]["available_alternates"], ["0x77"])
+        # HS3001 defaults to the same address as the occupied slot.
+        self.assertEqual(pre["hs3001"]["conflicts"],
+                         [{"address": "0x44", "devices": ["HS3001", "adc"]}])
         self.assertEqual(check_bus(["x=0x76"], sensor=BME280, address=0x77)["verdict"], "PASS")
         with self.assertRaises(ValueError):
             check_bus([], sensor=BME280, address=0x44)
@@ -111,7 +139,8 @@ class SelectionAndProject(unittest.TestCase):
             select_sensors(["bme280","bme280"])
 
     def test_timing_budget_boundaries(self):
-        for sensor, wait, floor in [(SHT45,10,10.81),(AHT20,81,82.08),(BME280,10,11.26)]:
+        for sensor, wait, floor in [(SHT45,10,10.81),(AHT20,81,82.08),(BME280,10,11.26),
+                                    (HS3001,34,34.54)]:
             self.assertEqual(check_bus([],3.3,floor,wait,sensor=sensor)["verdict"], "FAIL")
             self.assertEqual(check_bus([],3.3,floor+0.01,wait,sensor=sensor)["verdict"], "PASS")
         self.assertEqual(check_bus([],3.3,86.2,85,sensor=AHT20,bus_bytes=14)["verdict"],"FAIL")
