@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 PLAN_NAME = "嵌入式验证平台产品计划.md"
 ROOT_FILES = [
-    "lab.py", "README.md", "AGENT.md", "AGENTS.md",
+    "lab.py", "README.md", "AGENT.md", "AGENTS.md", "LICENSE",
     ".gitignore", ".gitattributes", "OpenMCU-Lab.cmd",
     "requirements-mcp.txt", "requirements-uart.txt",
 ]
