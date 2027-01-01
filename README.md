@@ -4,7 +4,7 @@
 
 **第一次体验**　打开[换型实验](demo/swap/index.html)，把周期从 20 改为 2000 ms，再清空已占用地址。候选数量会从 1 变成 2，再变成 3。点 BME280 的第 01 项，环境设定 60 %RH，模型寄存器按校准参数反算得到 60.23 %RH，固件输出也是 60.23 %RH。修改这些预检条件会即时刷新候选，原始采样证据保留在下方。实际重跑使用本地实验台。
 
-**当前验证范围**　同一条直连 I²C1 上每次只接一个候选，地址清单用于计算冲突。测量时间由模拟器寄存器时间戳和总线时钟数估算。三颗芯片的精度、真实上拉、引脚复用、电气波形、供电裕量、热漂移与长期稳定性均待实测。未来扩展新型号不从零自研全套外设/器件模型：计划优先复用 Renode 本机或上游开源 `.repl` 与 C# 模型（锁定版本与哈希、核对许可证），把自研力量集中在总线故障注入、独立换算与寄存器审计；该扩展方案与竞品核对（Wokwi、LabWired、Proteus 等）已记入本地产品计划的「板卡与器件扩展的资产策略」，目前尚未实现，现阶段支持范围不变。
+**当前验证范围**　同一条直连 I²C1 上每次只接一个候选，地址清单用于计算冲突。测量时间由模拟器寄存器时间戳和总线时钟数估算。四颗芯片（SHT45、AHT20、BME280、HS3001）的精度、真实上拉、引脚复用、电气波形、供电裕量、热漂移与长期稳定性均待实测。扩展新型号不从零自研全套外设/器件模型：复用 Renode 本机或上游开源 `.repl` 与 C# 模型（锁定版本与哈希、核对许可证），把自研力量集中在总线故障注入、独立换算与寄存器审计。该策略已按 [HS3001](demo/hs3001/index.html) 完成首次全链路实战（见上文「资产锁」与扩展边界说明）。
 
 ## 打开这次实验
 
@@ -393,6 +393,11 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 - [SHT45 模型](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/I2C/SHT45.cs) 与 [STM32F1 I²C 模型](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/I2C/STM32F1_I2C.cs) 对应 Renode 1.17.1。平台采用独立的 [本地板卡描述](platform/stm32f103.repl)，仅映射示例需要的寄存器和外设。
 - [ASAIR AHT20 英文手册 v1.0](https://github.com/libdriver/aht20/blob/a47c19545a8885d6c9a2fd7294157dfc623da1b0/datasheet/aht20_datasheet.pdf) 的表 2、表 3、§4.4、§7.4 与 §8 用于核对等待、状态位、CRC、自热和换算。[本地模型](platform/LabAht20.cs)
 - [Bosch BME280 手册 1.24](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf) 的 §4.2、§6.2、§9.1 用于核对补偿、地址及等待时间。[Renode BME280 模型](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/I2C/BME280.cs)
+- [Renesas HS300x 数据手册 R36DS0010EU0701](https://www.renesas.cn/zh/document/dst/hs3xxx-datasheet) 的 §6.4–6.7 与 §7 用于核对测量请求（零字节写）、4 字节数据帧、状态位、14 位转换最慢 33.9 ms 及换算公式。[Renode HS3001 模型](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/Sensors/HS3001.cs)
 - [Sensirion 1.1.0](https://github.com/Sensirion/embedded-i2c-sht4x/tree/8e16a39098725bd53284b9a68268567f1315a1b4) · [BSD-3-Clause](examples/sht45/sensirion/LICENSE)
 - [LibDriver v1.0.6](https://github.com/libdriver/aht20/tree/a47c19545a8885d6c9a2fd7294157dfc623da1b0) · [MIT](examples/aht20/libdriver/LICENSE)
 - [Bosch SensorAPI v3.5.1](https://github.com/boschsensortec/BME280_SensorAPI/tree/3ba9abb813660f900365b56e15cac5b7848bb6c4) · [BSD-3-Clause](examples/bme280/bosch/LICENSE)
+
+## 许可证
+
+本项目以 MIT 许可证发布，见 [LICENSE](LICENSE)。随包携带的第三方驱动与模型源码保留各自许可证与版权声明（见上文来源条目）。Renode 本体不随本文档分发，需自行从官方渠道获取。
