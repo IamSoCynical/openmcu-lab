@@ -4,8 +4,10 @@ Usage (from project root):
     python tools/mcp_smoke.py
 
 Spawns `lab.py mcp` using the same Python interpreter, performs a real MCP handshake,
-lists tools, calls describe_lab, runs one F103 good build and one F4 (stm32f407) good build,
-then calls read_evidence and independently verifies both saved batches with check_run.
+lists tools, calls describe_lab, runs one F103 good build and two F4 (stm32f407) good builds,
+then calls read_evidence and independently verifies all saved batches with check_run.
+It also exercises the AI repair loop end to end: a swapped-temperature run, diagnose_run,
+try_fix (repair plus disjoint holdout inputs) and retest_driver with a rebuilt replacement.
 """
 
 import asyncio
@@ -62,11 +64,38 @@ async def run():
                     raise AssertionError(f"Evidence mismatch for {out['run']}: {read.keys()}")
                 checks.append({"part": part, "mcu": mcu, "verdict": out["verdict"],
                                "counts": out["counts"], "check_ok": True, "read_evidence_ok": True})
+            # Repair loop: fail -> diagnose -> fix with holdout inputs -> retest with new build.
+            bad = parse_payload(await session.call_tool(
+                "run_experiment", {"part": "sht45", "firmware": "swapped"}))
+            if bad.get("verdict") != "FAIL":
+                raise AssertionError(f"MCP swapped run should fail: {bad}")
+            diagnosis = parse_payload(await session.call_tool("diagnose_run", {"run": bad["run"]}))
+            if not diagnosis.get("issues", {}).get("BYTE_ORDER"):
+                raise AssertionError(f"MCP diagnose_run missed BYTE_ORDER: {diagnosis}")
+            fixed = parse_payload(await session.call_tool(
+                "try_fix", {"run": bad["run"], "variant": "swapped"}))
+            holdout = fixed.get("holdout_changes", {})
+            if (fixed.get("verdict") != "PASS" or fixed.get("exit") != 0
+                    or fixed.get("hypothesis") != "byte_order"
+                    or not holdout.get("fixed") or holdout.get("still_failing")):
+                raise AssertionError(f"MCP try_fix did not verify the repair: {fixed}")
+            check_run(ROOT / "runs" / "agent" / fixed["run"])
+            retested = parse_payload(await session.call_tool(
+                "retest_driver", {"run": bad["run"], "firmware": "good"}))
+            if retested.get("exit") != 0 or not retested.get("changes", {}).get("fixed"):
+                raise AssertionError(f"MCP retest_driver did not confirm the replacement: {retested}")
+            check_run(ROOT / "runs" / "agent" / retested["run"])
+            repair = {"failed_run": bad["run"], "diagnosis_issues": diagnosis["issues"],
+                      "fixed_run": fixed["run"], "hypothesis": fixed["hypothesis"],
+                      "holdout_fixed": len(holdout.get("fixed", [])),
+                      "retest_run": retested["run"], "retest_exit": retested["exit"],
+                      "check_ok": True}
             return {
                 "mcp_server": {"name": init.server_info.name, "version": init.server_info.version},
                 "tools": sorted(names),
                 "describe_lab_part": desc["plan"]["sensor"],
                 "runs": checks,
+                "repair_loop": repair,
             }
 
 

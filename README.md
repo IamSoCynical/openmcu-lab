@@ -349,7 +349,7 @@ python lab.py uart --sensor bme280 --log demo/bme280/good/r01/01.uart --trim 008
 
 ## AI 调用
 
-基础方式为命令行加 `--json`。也可运行 `python lab.py mcp`，由支持 stdio 的客户端调用（需 Python 包 `mcp>=2.3,<3`，安装见 `pip install -r requirements-mcp.txt`）。新版 SDK 在线联调已补测：在隔离虚拟环境 `.local/mcp-venv` 安装 `mcp 2.4.1` 后，用装有该包的解释器运行 `python tools/mcp_smoke.py`，实测完成真实 stdio 初始化握手、列出全部 8 个工具、`describe_lab`，并分别对 F103 SHT45、F4 SHT45、F4 BME280 调用 `run_experiment` 均得到 PASS，返回的批次在客户端独立执行 `check_run` 与 `read_evidence` 全部一致（F4 SHT45 12/12、F4 BME280 11/11）。启动时使用 `--elf path/to/firmware.elf --sensor aht20` 或 `--project examples/bme280/bosch` 为进程指定本地输入。选择 `firmware=external` 或 `firmware=project` 触发。工具负责仿真与复核，源码修改由调用它的 AI 或开发者执行。
+基础方式为命令行加 `--json`。也可运行 `python lab.py mcp`，由支持 stdio 的客户端调用（需 Python 包 `mcp>=2.3,<3`，安装见 `pip install -r requirements-mcp.txt`）。新版 SDK 在线联调已补测：在隔离虚拟环境 `.local/mcp-venv` 安装 `mcp 2.4.1` 后，用装有该包的解释器运行 `python tools/mcp_smoke.py`，实测完成真实 stdio 初始化握手、列出全部 8 个工具、`describe_lab`，并分别对 F103 SHT45、F4 SHT45、F4 BME280 调用 `run_experiment` 均得到 PASS，返回的批次在客户端独立执行 `check_run` 与 `read_evidence` 全部一致（F4 SHT45 12/12、F4 BME280 11/11）。同一冒烟脚本还完整走通了 AI 修复闭环：`run_experiment(swapped)` 判 FAIL → `diagnose_run` 识别 8 项 `BYTE_ORDER` → `try_fix` 在原输入 12/12 通过且 8 个未参与诊断的额外输入全部修复 → `retest_driver` 重建替换固件退出码 0，两批结果均由客户端 `check_run` 复核。启动时使用 `--elf path/to/firmware.elf --sensor aht20` 或 `--project examples/bme280/bosch` 为进程指定本地输入。选择 `firmware=external` 或 `firmware=project` 触发。工具负责仿真与复核，源码修改由调用它的 AI 或开发者执行。
 
 | 工具 | 用途 |
 |---|---|

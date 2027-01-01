@@ -69,7 +69,7 @@ python lab.py mcp --elf path/to/firmware.elf --sensor aht20 --signals examples/p
 - `describe_lab` 与 `run_experiment` 支持 `clock`（8 或 72）参数；`clock=72` 对随包固件从源码以 PLL ×9 重建。`run_experiment` 另支持可选 `mcu`（`stm32f103` 默认 / `stm32f407`），`mcu="stm32f407"` 可对 SHT45/AHT20/BME280 运行 F4 16 MHz profile。
 - 外部固件用 `firmware="external"`（配 `--elf`），工程驱动用 `firmware="project"`（配 `--project`）。
 - 基础集成也可直接调 CLI 加 `--json` 解析输出，不依赖 `mcp` 包。
-- 在线联调已实测：在隔离环境安装 `mcp 2.4.1` 后，用该解释器执行 `python tools/mcp_smoke.py` 完成 stdio 握手、8 工具检查及 3 次 `run_experiment`（F103 SHT45、F4 SHT45、F4 BME280 均 PASS，并经 `check_run` 与 `read_evidence` 复核）。
+- 在线联调已实测：在隔离环境安装 `mcp 2.4.1` 后，用该解释器执行 `python tools/mcp_smoke.py` 完成 stdio 握手、8 工具检查、3 次 `run_experiment`（F103 SHT45、F4 SHT45、F4 BME280 均 PASS，并经 `check_run` 与 `read_evidence` 复核），并走通修复闭环（`run_experiment(swapped)` FAIL → `diagnose_run` 报 8 项 `BYTE_ORDER` → `try_fix` 主输入与 8 个额外 holdout 输入全部修复 → `retest_driver` 退出码 0，两批均经 `check_run` 复核）。
 
 ## 3. 时钟与板级配置规则
 
