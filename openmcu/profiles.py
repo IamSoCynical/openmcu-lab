@@ -12,6 +12,8 @@ F4_SENSOR_VARIANTS = {
     "aht20": ("good", "stuck", "silent", "early", "skip_crc", "ignore_busy", "overflow",
               *F4_WIRING_VARIANTS),
     "bme280": ("good", "stuck", "silent", "early", "scale", *F4_WIRING_VARIANTS),
+    "hs3001": ("good", "stuck", "silent", "early", "swapped", "ignore_status",
+               *F4_WIRING_VARIANTS),
 }
 
 MCU_PROFILES = {
@@ -26,7 +28,7 @@ MCU_PROFILES = {
         "ram_origin": 0x20000000,
         "ram_kb": 128,
         "repl": "stm32f4.repl",
-        "sensor_keys": ("sht45", "aht20", "bme280"),
+        "sensor_keys": ("sht45", "aht20", "bme280", "hs3001"),
         "sensor_variants": F4_SENSOR_VARIANTS,
         "variants": SUPPORTED_F4_VARIANTS,
         "usart1_base": 0x40011000,

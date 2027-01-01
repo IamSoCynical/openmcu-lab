@@ -1,0 +1,11 @@
+--- a/adapter.c
++++ b/adapter.c
+@@ -29,7 +29,7 @@
+     if (!i2c_read(SENSOR_ADDRESS, frame, SENSOR_FRAME_BYTES)) {
+         return SAMPLE_BUS_ERROR;
+     }
+-    if (hs3001_stale(frame)) {
++    if (false) {
+         // Fresh data is expected after each request; stale means the
+         // conversion did not finish. Report busy instead of using old values.
+         return SAMPLE_BUSY;

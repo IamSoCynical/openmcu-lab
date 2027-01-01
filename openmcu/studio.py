@@ -194,8 +194,9 @@ def serve(folder=None, port=0, open_browser=False, connected=None):
     for key, title in (("swap", "传感器换型"), ("upstream", "上游驱动"), ("comparison", "SHT45 字节序"),
                        ("aht20", "AHT20 忙态与校验"), ("bme280", "BME280 补偿"),
                        ("hs3001", "HS3001 状态位"), ("retest", "修复复测"), ("periodic", "周期固件"),
-                       ("wiring", "引脚与时钟"), ("clock72", "72 MHz 时钟"), ("f4-sht45", "F4 SHT45 验证"),
-                       ("f4-aht20", "F4 AHT20 验证"), ("f4-bme280", "F4 BME280 验证")):
+                       ("wiring", "引脚与时钟"),                        ("clock72", "72 MHz 时钟"), ("f4-sht45", "F4 SHT45 验证"),
+                       ("f4-aht20", "F4 AHT20 验证"), ("f4-bme280", "F4 BME280 验证"),
+                       ("f4-hs3001", "F4 HS3001 验证")):
         target = ROOT / "demo" / key
         if (target / "result.json").is_file() and target.resolve() != folder.resolve():
             navigation["/" + key] = title

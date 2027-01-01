@@ -1,0 +1,11 @@
+--- a/hs3001.c
++++ b/hs3001.c
+@@ -11,7 +11,7 @@
+ void hs3001_decode(const uint8_t frame[4], int32_t *temp, int32_t *rh)
+ {
+     const uint32_t humidity = ((frame[0] & 0x3Fu) << 8) | frame[1];
+-    const uint32_t temperature = (((frame[2] << 8) | frame[3]) >> 2) & 0x3FFFu;
++    const uint32_t temperature = (((frame[3] << 8) | frame[2]) >> 2) & 0x3FFFu;
+     // Datasheet section 7, scaled to hundredths. Both 14-bit products stay
+     // below 2^31, and the +8191 bias rounds halves away from zero.
+     *temp = (int32_t)((temperature * 16500u + 8191u) / 16383u) - 4000;
